@@ -8,6 +8,7 @@
  */
 
 import { error } from '@sveltejs/kit';
+import { peersOf } from '$lib/offline/catalogue';
 import { loadWithMirror } from '$lib/offline/source';
 
 export const load = ({ fetch, url, params }) => {
@@ -19,7 +20,9 @@ export const load = ({ fetch, url, params }) => {
     return {
       lens,
       photos: snapshot.photos.filter((photo) => photo.lensId === id),
-      entries: snapshot.entries.filter((entry) => entry.lensId === id)
+      entries: snapshot.entries.filter((entry) => entry.lensId === id),
+      documents: snapshot.documents.filter((document) => document.lensId === id),
+      peers: peersOf(snapshot.lenses)
     };
   });
 };

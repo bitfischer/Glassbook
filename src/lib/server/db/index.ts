@@ -20,6 +20,7 @@ for (const directory of [
   paths.originals,
   paths.thumbnails,
   paths.gallery,
+  paths.documents,
   paths.backups
 ]) {
   fs.mkdirSync(directory, { recursive: true });

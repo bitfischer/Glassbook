@@ -9,6 +9,9 @@
 
 import { z } from 'zod';
 
+// The content security policy forbids eval, so Zod must not probe for it.
+z.config({ jitless: true });
+
 const optionalInt = z.preprocess(
   (value) => (value === '' || value === null || value === undefined ? undefined : Number(value)),
   z.number().int().nonnegative().optional()
@@ -23,6 +26,30 @@ export const conditions = ['mint', 'excellent', 'good', 'fair', 'poor'] as const
 export const ownerships = ['owned', 'sold', 'wishlist', 'borrowed'] as const;
 export const focalTypes = ['prime', 'zoom'] as const;
 export const lensEntryTypes = ['note', 'memory'] as const;
+export const documentKinds = ['receipt', 'manual', 'service', 'other'] as const;
+export type DocumentKind = (typeof documentKinds)[number];
+
+const optionalText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .optional()
+    .transform((value) => value || undefined);
+
+const optionalMoney = z.preprocess(
+  (value) => (value === '' || value === null || value === undefined ? undefined : Number(value)),
+  z.number().nonnegative().max(100_000_000).optional()
+);
+
+export function splitTags(value: string | null | undefined): string[] {
+  const seen = new Map<string, string>();
+  for (const part of (value ?? '').split(',')) {
+    const tag = part.trim().replace(/\s+/g, ' ');
+    if (tag && !seen.has(tag.toLowerCase())) seen.set(tag.toLowerCase(), tag);
+  }
+  return [...seen.values()];
+}
 
 const optionalEntryDate = z
   .string()
@@ -103,10 +130,16 @@ export const lensSchema = z
       .string()
       .optional()
       .transform((v) => v || undefined),
-    purchasePrice: z.preprocess(
-      (v) => (v === '' || v === undefined ? undefined : Number(v)),
-      z.number().nonnegative().max(100_000_000).optional()
-    ),
+    purchasePrice: optionalMoney,
+    estimatedValue: optionalMoney,
+    storageLocation: optionalText(120),
+    tags: z
+      .string()
+      .max(500)
+      .optional()
+      .transform((value) => splitTags(value).join(', ') || undefined),
+    // Only submitted for records that already carry a description; absent leaves it untouched.
+    notes: z.string().trim().max(20_000).optional(),
     currency: z
       .string()
       .trim()

@@ -50,6 +50,7 @@ describe('database migrations', () => {
         'app_settings',
         'daily_challenges',
         'daily_lenses',
+        'lens_documents',
         'lens_entries',
         'lens_entry_photos',
         'lens_photos',
@@ -66,7 +67,7 @@ describe('database migrations', () => {
           count: number;
         }
       ).count
-    ).toBe(2);
+    ).toBe(3);
 
     migrate(database, { migrationsFolder });
     expect(
@@ -75,7 +76,7 @@ describe('database migrations', () => {
           count: number;
         }
       ).count
-    ).toBe(2);
+    ).toBe(3);
     sqlite.close();
   });
 

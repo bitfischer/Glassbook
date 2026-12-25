@@ -1,0 +1,110 @@
+<!--
+  Glassbook
+  Copyright 2026 bitfischer.de
+
+  @author  bitfischer.de
+  @version 1.0.0
+  @license MIT
+-->
+
+<script lang="ts">
+  import type { LensView } from '$lib/catalogue-types';
+  import FocalRuler from '$lib/components/FocalRuler.svelte';
+  import { collectionInsights, type Tally } from '$lib/insights';
+  import { peersOf } from '$lib/offline/catalogue';
+  import { money } from '$lib/optics';
+
+  let { lenses }: { lenses: LensView[] } = $props();
+  const insights = $derived(collectionInsights(lenses));
+  const peers = $derived(peersOf(lenses));
+</script>
+
+{#snippet bars(rows: (Tally & { range?: string })[])}
+  {@const top = Math.max(1, ...rows.map((row) => row.count))}
+  <ul class="bars">
+    {#each rows as row}
+      <li class:empty-row={!row.count}>
+        <span
+          >{row.label}{#if row.range}<small>{row.range}</small>{/if}</span
+        >
+        <span class="bar" aria-hidden="true"
+          ><i style:width={`${(row.count / top) * 100}%`}></i></span
+        >
+        <strong>{row.count}</strong>
+      </li>
+    {/each}
+  </ul>
+{/snippet}
+
+<div class="overview">
+  <section class="overview-wide">
+    <h2>Focal range</h2>
+    {#if peers.length}
+      <FocalRuler lenses={peers} />
+    {:else}
+      <p class="muted">No owned or borrowed lens here has a focal length.</p>
+    {/if}
+  </section>
+
+  <section>
+    <h2>Coverage</h2>
+    {@render bars(insights.bands)}
+  </section>
+
+  <section>
+    <h2>Money</h2>
+    {#if insights.money.length}
+      {#each insights.money as total}
+        <dl class="totals">
+          <div>
+            <dt>Paid</dt>
+            <dd>{money(total.paid, total.currency)}</dd>
+          </div>
+          <div>
+            <dt>Current value</dt>
+            <dd>{total.value ? money(total.value, total.currency) : 'Not recorded'}</dd>
+          </div>
+        </dl>
+      {/each}
+      <p class="muted">
+        Owned lenses only: {insights.priced} of {insights.owned} have a price, {insights.valued} a current
+        value.
+      </p>
+    {:else}
+      <p class="muted">No prices or values recorded yet.</p>
+    {/if}
+  </section>
+
+  <section>
+    <h2>Mounts</h2>
+    {@render bars(insights.mounts)}
+  </section>
+
+  <section>
+    <h2>Makers</h2>
+    {@render bars(insights.makers)}
+  </section>
+
+  {#if insights.decades.length}
+    <section>
+      <h2>Released</h2>
+      {@render bars(insights.decades)}
+    </section>
+  {/if}
+
+  {#if insights.gaps.length}
+    <section>
+      <h2>Still to record</h2>
+      {#each insights.gaps as gap}
+        <details class="gap">
+          <summary><span>{gap.label}</span><strong>{gap.lenses.length}</strong></summary>
+          <ul>
+            {#each gap.lenses as lens}
+              <li><a href={`/lenses/${lens.id}`}>{lens.manufacturer} {lens.model}</a></li>
+            {/each}
+          </ul>
+        </details>
+      {/each}
+    </section>
+  {/if}
+</div>

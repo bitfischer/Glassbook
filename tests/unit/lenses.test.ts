@@ -91,8 +91,35 @@ describe('collection filters', () => {
     expect(lenses.map((lens) => lens.model)).toEqual([`${suiteId} Prime 50`]);
   });
 
-  it('limits quick search to manufacturer and model', () => {
-    expect(listLenses(new URLSearchParams({ q: `${suiteId} SERIAL` }))).toEqual([]);
+  it('searches serial numbers, with every word required in any order', () => {
+    const found = listLenses(new URLSearchParams({ q: `serial ${suiteId}` }));
+    expect(found.map((lens) => lens.model)).toEqual([`${suiteId} Prime 50`]);
+    expect(listLenses(new URLSearchParams({ q: `${suiteId} nowhere` }))).toEqual([]);
+  });
+
+  it('searches storage location, tags and journal text, ignoring accents', () => {
+    const id = createTestLens({
+      manufacturer: 'Codex Optics',
+      model: `${suiteId} Archive 85`,
+      focalType: 'prime',
+      focalMinMm: '85',
+      storageLocation: 'Dry cabinet, shelf 2',
+      tags: 'Portrait,  portrait , adapted',
+      estimatedValue: '240'
+    });
+    createLensEntry(id, lensEntrySchema.parse({ type: 'memory', body: 'Fog over Zürich' }));
+
+    for (const q of ['dry cabinet', 'adapted', 'zurich fog']) {
+      const found = listLenses(new URLSearchParams({ q: `${suiteId} ${q}` }));
+      expect(found.map((lens) => lens.id)).toEqual([id]);
+    }
+    const phrase = (q: string) =>
+      listLenses(new URLSearchParams({ q: `${suiteId} ${q}` })).map((lens) => lens.id);
+    expect(phrase('"shelf 2"')).toEqual([id]);
+    expect(phrase('"2 shelf"')).toEqual([]);
+    const [tagged] = listLenses(new URLSearchParams({ tag: 'PORTRAIT', q: suiteId }));
+    expect(tagged).toMatchObject({ id, tags: 'Portrait, adapted', estimatedValueMinor: 24000 });
+    sqlite.prepare('DELETE FROM lenses WHERE id = ?').run(id);
   });
 
   it('filters zoom lenses by lens type only', () => {

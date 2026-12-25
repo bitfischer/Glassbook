@@ -32,11 +32,12 @@ async function dataPaths() {
     originals: path.join(root, 'originals'),
     gallery: path.join(root, 'gallery'),
     thumbnails: path.join(root, 'thumbnails'),
+    documents: path.join(root, 'documents'),
     backups: path.join(root, 'backups')
   };
   await Promise.all(
-    [paths.originals, paths.gallery, paths.thumbnails, paths.backups].map((directory) =>
-      fs.mkdir(directory)
+    [paths.originals, paths.gallery, paths.thumbnails, paths.documents, paths.backups].map(
+      (directory) => fs.mkdir(directory)
     )
   );
   return paths;
@@ -255,5 +256,48 @@ describe('backup restoration', () => {
       })
     ).rejects.toThrow('missing original image');
     expect(current.prepare('SELECT name FROM manufacturers').get()).toEqual({ name: 'Keep Me' });
+  });
+
+  it('restores attached documents and rejects a backup that is missing one', async () => {
+    const sourcePaths = await dataPaths();
+    const source = migratedDatabase(sourcePaths.database);
+    source.prepare('INSERT INTO manufacturers (name) VALUES (?)').run('Paper Optics');
+    source
+      .prepare(
+        `INSERT INTO lenses (manufacturer_id, model, created_at, updated_at)
+         VALUES (1, 'With receipt', 1, 1)`
+      )
+      .run();
+    source
+      .prepare(
+        `INSERT INTO lens_documents
+          (lens_id, storage_key, original_name, mime_type, size_bytes, created_at)
+         VALUES (1, 'receipt-key', 'receipt.pdf', 'application/pdf', 4, 1)`
+      )
+      .run();
+    source.close();
+
+    const currentPaths = await dataPaths();
+    const current = migratedDatabase(currentPaths.database);
+    openDatabases.push(current);
+    const options = {
+      sqlite: current,
+      paths: currentPaths,
+      maxBytes: 10 * 1024 * 1024,
+      migrationsFolder
+    };
+
+    await expect(restoreBackup(await backupFile(sourcePaths.database), options)).rejects.toThrow(
+      'missing document receipt.pdf'
+    );
+
+    const packed = await archive([
+      { name: 'glassbook.db', contents: await fs.readFile(sourcePaths.database) },
+      { name: 'documents/receipt-key', contents: '%PDF' }
+    ]);
+    await restoreBackup(new File([Uint8Array.from(packed)], 'with-document.tar.gz'), options);
+    await expect(
+      fs.readFile(path.join(currentPaths.documents, 'receipt-key'), 'utf8')
+    ).resolves.toBe('%PDF');
   });
 });

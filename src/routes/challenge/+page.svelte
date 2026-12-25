@@ -9,6 +9,7 @@
 
 <script lang="ts">
   import { SvelteSet } from 'svelte/reactivity';
+  import FocalRuler from '$lib/components/FocalRuler.svelte';
   import {
     composeChallenge,
     challengeDimensions,
@@ -56,6 +57,8 @@
       window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1150
     );
   }
+  // Nine blades of an iris, each a chord from the rim past the opening.
+  const blades = Array.from({ length: 9 }, (_, i) => i * 40);
   function showDaily() {
     challenge = data.dailyChallenge;
     daily = true;
@@ -72,7 +75,6 @@
 <div class="challenge-page">
   <header class="challenge-header">
     <div>
-      <p class="eyebrow">A reason to go out and look</p>
       <h1>
         <span class="challenge-title-full">Photography challenge</span>
         <span class="challenge-title-compact">Challenge</span>
@@ -84,27 +86,32 @@
       >{/if}
   </header>
   <div class="challenge-layout">
-    <section class="wheel-panel card" aria-labelledby="wheel-title">
-      <p class="eyebrow">{daily ? 'Challenge of the day' : 'Free spin'}</p>
-      <h2 id="wheel-title">Spin the idea wheel</h2>
+    <section class="wheel-panel" aria-labelledby="wheel-title">
+      <h2 id="wheel-title">{daily ? 'Challenge of the day' : 'Free spin'}</h2>
       <div class="wheel-wrap" data-swipe-navigation-exempt>
-        <span class="wheel-pointer" aria-hidden="true"></span>
-        <div class="challenge-wheel" class:spinning style={`--turns:${turns}`} aria-hidden="true">
-          <div class="wheel-center">GB</div>
+        <div class="challenge-wheel" class:spinning style={`--turns:${turns}`}>
+          <svg viewBox="-100 -100 200 200" aria-hidden="true">
+            <circle class="dial-rim" r="96" />
+            <circle class="dial-scale" r="88" pathLength="360" />
+            {#each blades as angle}
+              <path
+                class="dial-blade"
+                transform={`rotate(${angle})`}
+                d="M0 -78 A78 78 0 0 1 67.5 -39 L26 15 Z"
+              />
+            {/each}
+          </svg>
         </div>
+        <p class="dial-reading" aria-hidden="true">{challenge.focalLength.label}</p>
       </div>
-      <button
-        class="button spin-button quiet-on-phone"
-        type="button"
-        onclick={spin}
-        disabled={spinning}>{spinning ? 'Spinning…' : 'Spin a new challenge'}</button
+      <button class="button spin-button" type="button" onclick={spin} disabled={spinning}
+        >{spinning ? 'Spinning…' : 'Spin a new challenge'}</button
       >
-      <p class="muted wheel-note">
-        Locked ingredients stay in place. Free spins never replace today’s challenge.
+      <p class="wheel-note">
+        Lock a part to keep it through the next spin. Free spins never replace today’s challenge.
       </p>
     </section>
-    <section class="challenge-result card" aria-labelledby="result-title" aria-busy={spinning}>
-      <p class="eyebrow">{daily ? 'Today’s brief' : 'Your new brief'}</p>
+    <section class="challenge-result" aria-labelledby="result-title" aria-busy={spinning}>
       <h2 id="result-title">Photograph {challenge.subject.label.toLowerCase()}.</h2>
       <p class="challenge-intro">
         Use <strong>{challenge.technique.label.toLowerCase()}</strong> with a
@@ -112,52 +119,53 @@
         feeling. Work at <strong>{challenge.focalLength.label}</strong> in
         <strong>{challenge.lighting.label.toLowerCase()}</strong>.
       </p>
-      <aside class="challenge-rule">
-        <span>Creative rule</span><strong>{challenge.constraint.label}</strong>
-        <p>{challenge.constraint.hint}</p>
-      </aside>
-      <div class="lens-match">
-        <span>Glass to reach for</span>
-        {#if challenge.matchingLenses.length}
-          <ul class="lens-match-list">
-            {#each challenge.matchingLenses.slice(0, 6) as lens}
-              <li><a href={'/lenses/' + lens.id}>{lens.name}</a></li>
-            {/each}
-          </ul>
-          {#if challenge.matchingLenses.length > 6}
-            <details class="lens-match-more">
-              <summary>Show all {challenge.matchingLenses.length}</summary>
-              <ul class="lens-match-list">
-                {#each challenge.matchingLenses.slice(6) as lens}
-                  <li><a href={'/lenses/' + lens.id}>{lens.name}</a></li>
-                {/each}
-              </ul>
-            </details>
-          {/if}
-        {:else}
-          <p>
-            No owned lens covers {challenge.focalLength.label}; treat it as an invitation to
-            improvise.
-          </p>
-        {/if}
-      </div>
-      <div class="challenge-ingredients">
+      <p class="challenge-rule">
+        <strong>{challenge.constraint.label}.</strong>
+        {challenge.constraint.hint}
+      </p>
+
+      <dl class="challenge-ingredients">
         {#each challengeDimensions as dimension}
-          <article>
-            <div><span>{labels[dimension]}</span><strong>{challenge[dimension].label}</strong></div>
-            <button
-              class="lock-button"
-              class:locked={locked.has(dimension)}
-              type="button"
-              aria-pressed={locked.has(dimension)}
-              aria-label={`${locked.has(dimension) ? 'Unlock' : 'Lock'} ${labels[dimension]}`}
-              onclick={() => toggleLock(dimension)}
-              >{locked.has(dimension) ? 'Locked' : 'Lock'}</button
-            >
-          </article>
+          <div class:locked={locked.has(dimension)}>
+            <dt>{labels[dimension]}</dt>
+            <dd>{challenge[dimension].label}</dd>
+            <dd>
+              <button
+                class="ghost small lock-button"
+                type="button"
+                aria-pressed={locked.has(dimension)}
+                aria-label={`${locked.has(dimension) ? 'Unlock' : 'Lock'} ${labels[dimension]}`}
+                onclick={() => toggleLock(dimension)}
+                >{locked.has(dimension) ? 'Locked' : 'Lock'}</button
+              >
+            </dd>
+          </div>
         {/each}
-      </div>
+      </dl>
     </section>
   </div>
+
+  <section class="lens-section lens-match" aria-labelledby="match-title">
+    <h2 id="match-title">Glass to reach for</h2>
+    {#if challenge.matchingLenses.length}
+      <ul class="lens-match-list">
+        {#each challenge.matchingLenses as lens (lens.id)}
+          <li><a href={'/lenses/' + lens.id}>{lens.name}</a></li>
+        {/each}
+      </ul>
+    {:else}
+      <p class="muted">
+        No owned lens covers {challenge.focalLength.label}; treat it as an invitation to improvise.
+      </p>
+    {/if}
+    {#if data.lenses.length}
+      <FocalRuler
+        lenses={data.lenses}
+        highlight={challenge.matchingLenses.map((lens) => lens.id)}
+        target={challenge.focalLength.mm}
+        label="Your lenses against today's focal length"
+      />
+    {/if}
+  </section>
   <p class="sr-only" aria-live="polite">{announcement}</p>
 </div>

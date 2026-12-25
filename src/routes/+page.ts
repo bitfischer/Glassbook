@@ -8,7 +8,7 @@
  */
 
 import { loadWithMirror } from '$lib/offline/source';
-import { pickStory, summarize } from '$lib/offline/catalogue';
+import { homeArchive, pickStory, summarize } from '$lib/offline/catalogue';
 
 export const load = ({ fetch, url }) =>
   loadWithMirror(fetch, url, '/api/home', (snapshot) => {
@@ -18,6 +18,7 @@ export const load = ({ fetch, url }) =>
     return {
       lensOfTheDay,
       story: lensOfTheDay ? pickStory(lensOfTheDay, entries) : null,
-      summary: summarize(snapshot.lenses)
+      summary: summarize(snapshot.lenses),
+      ...homeArchive(snapshot.lenses, snapshot.entries)
     };
   });

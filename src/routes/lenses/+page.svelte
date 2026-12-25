@@ -9,36 +9,30 @@
 
 <script lang="ts">
   import { goto } from '$app/navigation';
+  import CollectionOverview from '$lib/components/CollectionOverview.svelte';
   import LensCardPhotos from '$lib/components/LensCardPhotos.svelte';
-  import { onDestroy, tick } from 'svelte';
+  import { focalLabel, money } from '$lib/optics';
+  import { onDestroy } from 'svelte';
 
   let { data } = $props();
 
   let filtersOpen = $state(false);
-  let searchOpen = $state(false);
   let quickSearch = $derived(data.query.q ?? '');
-  let quickSearchInput = $state<HTMLInputElement>();
   let searchTimer: ReturnType<typeof setTimeout>;
-  const currentView = $derived(data.query.view === 'list' ? 'list' : 'grid');
+  const currentView = $derived(
+    data.query.view === 'list' || data.query.view === 'overview' ? data.query.view : 'grid'
+  );
   const dateSortActive = $derived(!data.query.sort || data.query.sort === 'added');
   const dateOrder = $derived(data.query.order === 'asc' ? 'asc' : 'desc');
-  const activeFilterCount = $derived(
-    [
-      data.query.q,
-      data.query.manufacturer,
-      data.query.ownership,
-      data.query.focalType,
-      data.query.focal,
-      data.query.era,
-      data.query.photo
-    ].filter(Boolean).length
-  );
   const filterChips = $derived(
     (
       [
         ['q', data.query.q ? `Search: ${data.query.q}` : ''],
         ['manufacturer', data.query.manufacturer ?? ''],
-        ['ownership', data.query.ownership ? `Ownership: ${data.query.ownership}` : ''],
+        ['mount', data.query.mount ?? ''],
+        ['ownership', data.query.ownership ? `Status: ${data.query.ownership}` : ''],
+        ['condition', data.query.condition ? `Condition: ${data.query.condition}` : ''],
+        ['tag', data.query.tag ? `Tag: ${data.query.tag}` : ''],
         [
           'focalType',
           data.query.focalType === 'zoom' ? 'Zoom' : data.query.focalType ? 'Prime' : ''
@@ -49,6 +43,7 @@
       ] as [string, string][]
     ).filter(([, label]) => label)
   );
+  const activeFilterCount = $derived(filterChips.filter(([key]) => key !== 'q').length);
   const queryHref = (updates: Record<string, string>) => {
     // Local, non-reactive throwaway used only to serialise the query string.
     // eslint-disable-next-line svelte/prefer-svelte-reactivity
@@ -61,28 +56,12 @@
     }
     return `?${params.toString()}`;
   };
-  const viewHref = (view: 'grid' | 'list') => queryHref({ view });
+  const viewHref = (view: 'grid' | 'list' | 'overview') => queryHref({ view });
   const dateSortHref = () =>
     queryHref({
       sort: 'added',
       order: dateSortActive && dateOrder === 'desc' ? 'asc' : 'desc'
     });
-
-  async function toggleSearch() {
-    if (searchOpen) {
-      closeSearch();
-      return;
-    }
-
-    searchOpen = true;
-    await tick();
-    quickSearchInput?.focus();
-  }
-
-  function closeSearch() {
-    searchOpen = false;
-    quickSearchInput = undefined;
-  }
 
   function commitSearch() {
     clearTimeout(searchTimer);
@@ -102,18 +81,6 @@
   }
 
   onDestroy(() => clearTimeout(searchTimer));
-
-  function focal(lens: (typeof data.lenses)[number]) {
-    if (!lens.focalMinMm) return null;
-    return lens.focalMaxMm && lens.focalMaxMm !== lens.focalMinMm
-      ? `${lens.focalMinMm}–${lens.focalMaxMm} mm`
-      : `${lens.focalMinMm} mm`;
-  }
-
-  function era(lens: (typeof data.lenses)[number]) {
-    if (lens.releaseYear === null) return null;
-    return lens.releaseYear < 2000 ? 'Vintage' : 'Modern';
-  }
 </script>
 
 <svelte:head><title>Collection · Glassbook</title></svelte:head>
@@ -121,37 +88,21 @@
 <h1 class="sr-only">Collection</h1>
 <div class="filter-panel">
   <div class="collection-actions" data-swipe-navigation-exempt>
-    <button
-      class="search-toggle ghost"
-      type="button"
-      aria-expanded={searchOpen}
-      aria-controls="quick-search"
-      onclick={toggleSearch}
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="11" cy="11" r="6" />
-        <path d="m16 16 4 4" />
-      </svg>
-      <span class="search-label">Search</span>
-    </button>
-    <div class="quick-search-wrap" class:open={searchOpen}>
-      <input
-        id="quick-search"
-        class="quick-search"
-        type="search"
-        aria-label="Search by manufacturer or model"
-        placeholder="Search manufacturer or model"
-        value={quickSearch}
-        bind:this={quickSearchInput}
-        oninput={scheduleSearch}
-        onkeydown={(event) => {
-          if (event.key === 'Enter') {
-            event.preventDefault();
-            commitSearch();
-          }
-        }}
-      />
-    </div>
+    <input
+      id="quick-search"
+      class="quick-search"
+      type="search"
+      aria-label="Search the archive"
+      placeholder="Search model, serial, shelf, memory"
+      value={quickSearch}
+      oninput={scheduleSearch}
+      onkeydown={(event) => {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          commitSearch();
+        }
+      }}
+    />
     <button
       class="filter-toggle ghost"
       type="button"
@@ -169,6 +120,7 @@
     <div class="view-toggle" role="group" aria-label="Collection view">
       <a class:active={currentView === 'grid'} href={viewHref('grid')}>Grid</a>
       <a class:active={currentView === 'list'} href={viewHref('list')}>List</a>
+      <a class:active={currentView === 'overview'} href={viewHref('overview')}>Overview</a>
     </div>
     <a
       class="sort-toggle button ghost"
@@ -220,7 +172,36 @@
         </select>
       </label>
       <label>
-        <span class="muted">Ownership</span>
+        <span class="muted">Mount</span>
+        <select name="mount">
+          <option value="">All</option>
+          {#each data.facets.mounts as item}
+            <option value={item.name} selected={data.query.mount === item.name}>{item.name}</option>
+          {/each}
+        </select>
+      </label>
+      <label>
+        <span class="muted">Condition</span>
+        <select name="condition">
+          <option value="">All</option>
+          {#each ['mint', 'excellent', 'good', 'fair', 'poor'] as value}
+            <option {value} selected={data.query.condition === value}>{value}</option>
+          {/each}
+        </select>
+      </label>
+      <label>
+        <span class="muted">Tag</span>
+        <select name="tag">
+          <option value="">All</option>
+          {#each data.facets.tags as value}
+            <option {value} selected={data.query.tag?.toLowerCase() === value.toLowerCase()}
+              >{value}</option
+            >
+          {/each}
+        </select>
+      </label>
+      <label>
+        <span class="muted">Status</span>
         <select name="ownership">
           <option value="">All</option>
           {#each ['owned', 'sold', 'wishlist', 'borrowed'] as value}
@@ -285,9 +266,12 @@
       ><strong>{data.lenses.length}</strong>
       {data.lenses.length === 1 ? 'lens' : 'lenses'} shown</span
     >
+    <a href="/export.csv" data-sveltekit-reload data-online-only>Export all as spreadsheet</a>
     {#if data.lenses.length !== data.summary.total}<span>{data.summary.total} in archive</span>{/if}
   </div>
-  {#if currentView === 'grid'}
+  {#if currentView === 'overview'}
+    <CollectionOverview lenses={data.lenses} />
+  {:else if currentView === 'grid'}
     <section class="lens-grid" aria-label="Lenses">
       {#each data.lenses as lens}
         <a class="lens-card card" href={`/lenses/${lens.id}`}>
@@ -296,7 +280,7 @@
               <LensCardPhotos photoIds={lens.photoIds} />
             {:else}
               <span class="lens-plate" aria-hidden="true">
-                <span class="lens-plate-focal">{focal(lens) || lens.manufacturer}</span>
+                <span class="lens-plate-focal">{focalLabel(lens) || lens.manufacturer}</span>
                 {#if lens.apertureMin}<span class="lens-plate-aperture">ƒ/{lens.apertureMin}</span
                   >{/if}
                 <span class="lens-plate-note">No photo yet</span>
@@ -304,51 +288,63 @@
             {/if}
           </div>
           <div class="lens-content">
-            <span class="eyebrow">{lens.manufacturer}</span>
+            <span class="maker">{lens.manufacturer}</span>
             <h2>{lens.model}</h2>
-            <div class="lens-chips">
-              <span class="badge">{lens.focalType === 'prime' ? 'Prime' : 'Zoom'}</span>
-              {#if era(lens)}<span class="badge">{era(lens)}</span>{/if}
-            </div>
-            <div class="meta">
-              {#if focal(lens)}<span>{focal(lens)}</span>{/if}
+            <div class="engraving">
+              {#if focalLabel(lens)}<span>{focalLabel(lens)}</span>{/if}
               {#if lens.apertureMin}<span>ƒ/{lens.apertureMin}</span>{/if}
               {#if lens.mount}<span>{lens.mount}</span>{/if}
             </div>
+            {#if lens.ownership !== 'owned'}<span class="badge">{lens.ownership}</span>{/if}
           </div>
         </a>
       {/each}
     </section>
   {:else}
-    <section class="lens-list" aria-label="Lenses">
-      {#each data.lenses as lens}
-        <a class="lens-row card" href={`/lenses/${lens.id}`}>
-          <div class="lens-row-cover">
-            {#if lens.coverId}
-              <img src={`/images/${lens.coverId}/thumbnail`} alt="" loading="lazy" />
-            {:else}
-              <span class="lens-placeholder aperture-mark" aria-hidden="true"></span>
-            {/if}
-          </div>
-          <div class="lens-row-main">
-            <span class="eyebrow">{lens.manufacturer}</span>
-            <h2>{lens.model}</h2>
-            <div class="lens-chips lens-row-chips">
-              <span class="badge">{lens.focalType === 'prime' ? 'Prime' : 'Zoom'}</span>
-              {#if era(lens)}<span class="badge">{era(lens)}</span>{/if}
-            </div>
-            <div class="meta lens-row-meta">
-              {#if focal(lens)}<span>{focal(lens)}</span>{/if}
-              {#if lens.apertureMin}<span>ƒ/{lens.apertureMin}</span>{/if}
-              {#if lens.mount}<span>{lens.mount}</span>{/if}
-            </div>
-          </div>
-          <div class="lens-row-side">
-            {#if lens.releaseYear}<span>{lens.releaseYear}</span>{/if}
-          </div>
-        </a>
-      {/each}
-    </section>
+    <div class="ledger-wrap" data-swipe-navigation-exempt>
+      <table class="ledger">
+        <thead>
+          <tr>
+            <th scope="col">Lens</th>
+            <th scope="col">Focal length</th>
+            <th scope="col">Aperture</th>
+            <th scope="col">Mount</th>
+            <th scope="col">Serial number</th>
+            <th scope="col">Stored in</th>
+            <th scope="col">Condition</th>
+            <th scope="col" class="amount">Value</th>
+          </tr>
+        </thead>
+        <tbody>
+          {#each data.lenses as lens (lens.id)}
+            {@const value = lens.estimatedValueMinor ?? lens.purchasePriceMinor}
+            <tr>
+              <th scope="row">
+                <a href={`/lenses/${lens.id}`}>
+                  <span class="ledger-thumb">
+                    {#if lens.coverId}
+                      <img src={`/images/${lens.coverId}/thumbnail`} alt="" loading="lazy" />
+                    {:else}
+                      <span class="lens-placeholder aperture-mark" aria-hidden="true"></span>
+                    {/if}
+                  </span>
+                  <span><strong>{lens.model}</strong><small>{lens.manufacturer}</small></span>
+                </a>
+              </th>
+              <td data-label="Focal length">{focalLabel(lens) ?? ''}</td>
+              <td data-label="Aperture">{lens.apertureMin ? `ƒ/${lens.apertureMin}` : ''}</td>
+              <td data-label="Mount">{lens.mount ?? ''}</td>
+              <td data-label="Serial number">{lens.serialNumber ?? ''}</td>
+              <td data-label="Stored in">{lens.storageLocation ?? ''}</td>
+              <td data-label="Condition">{lens.condition}</td>
+              <td data-label="Value" class="amount"
+                >{value === null ? '' : money(value, lens.currency)}</td
+              >
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+    </div>
   {/if}
 {:else}
   <section class="empty card">

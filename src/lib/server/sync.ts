@@ -12,6 +12,7 @@ import type { LensPhotoView } from '$lib/catalogue-types';
 import { SNAPSHOT_FORMAT, type Snapshot } from '$lib/offline/snapshot';
 import { getDailyChallenge, localChallengeDay } from '$lib/server/challenges';
 import { sqlite } from '$lib/server/db';
+import { listDocuments } from '$lib/server/documents';
 import { listLensEntries } from '$lib/server/lens-entries';
 import { getLensOfTheDay, listLenses } from '$lib/server/lenses';
 
@@ -46,6 +47,7 @@ export function buildSnapshot(user: Snapshot['user']): Snapshot {
       )
       .all() as LensPhotoView[],
     entries: lenses.flatMap((lens) => listLensEntries(lens.id)),
+    documents: listDocuments(),
     dailyLens: today && day ? { day: day.day, lensId: day.lensId } : null,
     dailyChallenge: { day: challengeDay, challenge: getDailyChallenge(challengeDay) }
   };

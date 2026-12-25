@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "next\",avenir,\"segoe ui\",\"century gothic\",system-ui,sans-serif",
+        "createdAt": "2026-12-25T13:33:59.163Z",
+        "reason": "false positive: the walkthrough page uses the DESIGN.md body stack verbatim; decided by Claude"
+      }
+    ]
+  }
+}

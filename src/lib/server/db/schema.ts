@@ -92,6 +92,9 @@ export const lenses = sqliteTable(
       .notNull()
       .default('owned'),
     notes: text('notes'),
+    storageLocation: text('storage_location'),
+    estimatedValueMinor: integer('estimated_value_minor'),
+    tags: text('tags'),
     createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
     updatedAt: integer('updated_at', { mode: 'timestamp_ms' }).notNull()
   },
@@ -167,6 +170,28 @@ export const lensPhotos = sqliteTable(
     createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull()
   },
   (table) => [index('photos_lens_position_idx').on(table.lensId, table.position)]
+);
+
+export const lensDocuments = sqliteTable(
+  'lens_documents',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    lensId: integer('lens_id')
+      .notNull()
+      .references(() => lenses.id, { onDelete: 'cascade' }),
+    storageKey: text('storage_key').notNull(),
+    originalName: text('original_name').notNull(),
+    mimeType: text('mime_type').notNull(),
+    sizeBytes: integer('size_bytes').notNull(),
+    kind: text('kind', { enum: ['receipt', 'manual', 'service', 'other'] })
+      .notNull()
+      .default('other'),
+    createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull()
+  },
+  (table) => [
+    uniqueIndex('lens_documents_storage_key_idx').on(table.storageKey),
+    index('lens_documents_lens_idx').on(table.lensId)
+  ]
 );
 
 export const lensEntries = sqliteTable(

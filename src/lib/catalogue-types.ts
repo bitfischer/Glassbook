@@ -33,6 +33,11 @@ export type LensView = {
   condition: string;
   ownership: string;
   notes: string | null;
+  storageLocation: string | null;
+  estimatedValueMinor: number | null;
+  tags: string | null;
+  // Everything the quick search looks through: names, serial, journal and file names.
+  searchText: string;
   createdAt: number;
   updatedAt: number;
   coverId: number | null;
@@ -60,6 +65,23 @@ export type LensPhotoView = {
   isCover: number;
 };
 
+export type LensDocumentView = {
+  id: number;
+  lensId: number;
+  originalName: string;
+  mimeType: string;
+  sizeBytes: number;
+  kind: 'receipt' | 'manual' | 'service' | 'other';
+  createdAt: number;
+};
+
+export type PeerLens = {
+  id: number;
+  name: string;
+  focalMinMm: number;
+  focalMaxMm: number;
+};
+
 export type CollectionSummary = {
   total: number;
   owned: number;
@@ -71,4 +93,5 @@ export type Facets = {
   manufacturers: { name: string }[];
   mounts: { name: string }[];
   years: { year: number }[];
+  tags: string[];
 };

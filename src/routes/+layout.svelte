@@ -174,16 +174,22 @@
     void navigateBySwipe(primaryPages[nextIndex], deltaX < 0 ? 'forward' : 'back');
   }
 
-  const summary = $derived(
-    'summary' in page.data
-      ? (page.data.summary as {
-          total: number;
-          owned: number;
-          manufacturers: number;
-        })
-      : undefined
-  );
+  let searchInput = $state<HTMLInputElement>();
+
+  // "/" jumps to the search field, as long as nothing else is being typed into.
+  function shortcut(event: KeyboardEvent) {
+    if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.target instanceof Element && event.target.closest('input, textarea, select')) return;
+    const field = searchInput?.offsetParent
+      ? searchInput
+      : document.querySelector<HTMLInputElement>('#quick-search');
+    if (!field) return;
+    event.preventDefault();
+    field.focus();
+  }
 </script>
+
+<svelte:window onkeydown={shortcut} />
 
 <svelte:head>
   <title>Glassbook</title>
@@ -209,20 +215,21 @@
           <BrandLogo variant="mark" class="brand-logo-compact" />
         </a>
       </div>
-      {#if summary}
-        <div class="topbar-center">
-          <section class="topbar-chips" aria-label="Collection summary">
-            <div class="topbar-chip"><strong>{summary.total}</strong><span>Lenses</span></div>
-            {#if summary.owned !== summary.total}
-              <div class="topbar-chip"><strong>{summary.owned}</strong><span>Owned</span></div>
-            {/if}
-            <div class="topbar-chip">
-              <strong>{summary.manufacturers}</strong><span>Makers</span>
-            </div>
-          </section>
-        </div>
-      {/if}
       <div class="topbar-navigation">
+        {#if pathname !== '/lenses' && !isFormRoute}
+          <form class="global-search" action="/lenses" method="GET" role="search">
+            <NavIcon name="search" />
+            <input
+              bind:this={searchInput}
+              name="q"
+              type="search"
+              aria-label="Search the archive"
+              placeholder="Search the archive"
+              autocomplete="off"
+            />
+            <kbd aria-hidden="true">/</kbd>
+          </form>
+        {/if}
         <a href="/lenses/new" class="button ghost small topbar-add-lens" data-online-only
           >Add lens</a
         >
@@ -240,7 +247,7 @@
           aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
           title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
         >
-          {theme === 'dark' ? '☀' : '☾'}
+          <NavIcon name={theme === 'dark' ? 'sun' : 'moon'} />
         </button>
       </div>
     </header>

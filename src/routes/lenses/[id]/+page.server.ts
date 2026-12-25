@@ -11,6 +11,7 @@ import { error, fail, redirect } from '@sveltejs/kit';
 import type { Actions } from './$types';
 import { sqlite } from '$lib/server/db';
 import { addPhoto, deletePhoto } from '$lib/server/images';
+import { addDocument, deleteDocument, listDocuments } from '$lib/server/documents';
 import { createLens, getLens } from '$lib/server/lenses';
 import {
   attachLensEntryPhoto,
@@ -101,6 +102,29 @@ export const actions = {
     await deletePhoto(photoId, id);
     return { photoDeleted: true };
   },
+  addDocument: async ({ params, request }) => {
+    const id = lensId(params.id);
+    if (!getLens(id)) throw error(404, 'Lens not found');
+    const data = await request.formData();
+    const file = data.get('document');
+    if (!(file instanceof File)) return fail(400, { documentError: 'Choose a file to attach.' });
+    try {
+      await addDocument(id, file, String(data.get('kind')));
+      return { documentAdded: true };
+    } catch (cause) {
+      return fail(400, {
+        documentError: cause instanceof Error ? cause.message : 'The file could not be attached.'
+      });
+    }
+  },
+  deleteDocument: async ({ params, request }) => {
+    const id = lensId(params.id);
+    const target = entryId((await request.formData()).get('documentId'));
+    if (!target || !(await deleteDocument(target, id))) {
+      return fail(404, { documentError: 'Document not found.' });
+    }
+    return { documentDeleted: true };
+  },
   duplicate: ({ params }) => {
     const lens = getLens(lensId(params.id));
     if (!lens) throw error(404, 'Lens not found');
@@ -123,6 +147,9 @@ export const actions = {
       releaseYear: lens.releaseYear ?? undefined,
       purchaseDate: undefined,
       purchasePrice: undefined,
+      estimatedValue: undefined,
+      storageLocation: lens.storageLocation ?? undefined,
+      tags: lens.tags ?? undefined,
       currency: lens.currency,
       condition: lens.condition as 'mint' | 'excellent' | 'good' | 'fair' | 'poor',
       ownership: lens.ownership as 'owned' | 'sold' | 'wishlist' | 'borrowed'
@@ -240,6 +267,7 @@ export const actions = {
       id: number;
     }[];
     for (const photo of photos) await deletePhoto(photo.id, id);
+    for (const document of listDocuments(id)) await deleteDocument(document.id, id);
     sqlite.prepare('DELETE FROM lenses WHERE id = ?').run(id);
     throw redirect(303, '/lenses');
   }

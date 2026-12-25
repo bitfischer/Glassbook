@@ -32,8 +32,12 @@
 - **Yours alone.** One SQLite file plus your photos. No account, no cloud, no tracking.
 - **Everything about a lens in one place.** Specifications, purchase details, condition, photos,
   notes, and dated memories.
-- **Made to be browsed.** Grid or list, instant search, and filters by manufacturer, ownership, type,
-  era, and focal length.
+- **Made to be browsed.** Grid, ledger or overview, search across serial numbers, storage places,
+  tags and journal text, and filters by manufacturer, mount, condition, tag, type, era, and focal
+  length. Press `/` to search; quote words to keep them together (`"shelf 2"`).
+- **See your range.** A focal-length ruler, aperture and angle-of-view graphics, coverage, value
+  totals, and a list of what is still to be recorded.
+- **Paperwork included.** Attach receipts, manuals and service slips to each lens.
 - **Lens of the day and a challenge wheel.** Rediscover what you own and get a photography assignment
   matched to your lenses.
 - **Insurance-ready.** Export a customizable PDF report of the whole collection.
@@ -151,13 +155,16 @@ right.
   dimensions, weight, filter thread, release year, purchase details, condition, ownership, currency,
   and notes.
 - Track lenses you own, have sold, want (wishlist), or have borrowed.
+- Record where each lens is stored, its current value and free-form tags.
+- Attach documents (PDF, image or text) to a lens.
 - Upload JPEG, PNG, or WebP photos, pick a cover, reorder them, and remove them.
 
 **Finding things**
 
 - Browse as a grid or a list, with multi-photo cards.
-- Quick-search by manufacturer or model.
-- Filter by manufacturer, ownership, lens type, era, and focal length.
+- Search makers, models, mounts, serial numbers, storage places, tags, notes, memories and file
+  names.
+- Filter by manufacturer, mount, ownership, condition, tag, lens type, era, and focal length.
 - Sort by catalogue fields or by date added.
 
 **Coming back to it**
@@ -170,7 +177,9 @@ right.
 **Housekeeping**
 
 - Maintain reusable manufacturer and mount values from Settings.
-- Export a customizable PDF insurance report for the full lens catalogue.
+- Export a customizable PDF insurance report, or the whole catalogue as a CSV spreadsheet.
+- Import lenses from a CSV file (comma or semicolon). Import only adds; lenses already catalogued
+  are skipped, and a file with a faulty row changes nothing.
 - Download a complete backup, or restore one, from Settings.
 - Install it as a Progressive Web App from a supporting browser.
 - Light or dark appearance, on desktop and mobile.
@@ -199,7 +208,7 @@ or deleted later. Nothing is required — a lens with no journal at all is perfe
 **Do this regularly.** Your catalogue lives on one machine, and Glassbook is not a backup service.
 
 While signed in, open **Settings → Download backup**. You get a single `.tar.gz` file containing a
-consistent snapshot of the database and every original photo you uploaded. Copy it somewhere that is
+consistent snapshot of the database, every original photo and every attached document. Copy it somewhere that is
 not the server — an external drive, another computer, wherever you keep things safe.
 
 Generated thumbnails and gallery images are deliberately left out; Glassbook rebuilds them from the
@@ -314,9 +323,9 @@ There is no email-based password reset, second account, role system, or built-in
 Protect the host, keep backups off the server, and use HTTPS before exposing Glassbook beyond a
 trusted network.
 
-The PWA caches only application assets and a connection-status page. Catalogue pages, images, and form
-submissions are network-only, so your collection is not left behind in the service-worker cache after
-logout. Installing Glassbook does **not** make the catalogue available offline.
+Installed as a PWA, Glassbook keeps a read-only copy of the catalogue, photos and documents on the
+device so they can be read while the server is unreachable. Signing out removes that copy. Anyone
+who can unlock the device can read it, so treat a phone like the catalogue itself.
 
 ## How your data is stored
 
@@ -327,6 +336,7 @@ the `glassbook-data` volume:
 data/
 ├── glassbook.db   # users, sessions, catalogue records, and image metadata
 ├── originals/     # uploaded source files, kept unchanged
+├── documents/     # receipts, manuals and other attachments
 ├── gallery/       # generated display-size WebP images
 ├── thumbnails/    # generated card thumbnails
 └── backups/       # temporary snapshots while a backup is streamed
@@ -355,22 +365,23 @@ Open `http://localhost:5173`. Note that `npm run dev` leaves authentication **of
 with `AUTH_ENABLED=true npm run dev`. With auth on, the first visit redirects to `/setup` to create the
 account.
 
-| Command                           | Purpose                                                       |
-| --------------------------------- | ------------------------------------------------------------- |
-| `npm run dev`                     | Start the Vite development server                             |
-| `npm run check`                   | Synchronize SvelteKit and run Svelte/TypeScript diagnostics   |
-| `npm run lint`                    | Check formatting and ESLint rules                             |
-| `npm run format`                  | Format the repository with Prettier                           |
-| `npm test`                        | Run the Vitest suite                                          |
-| `npm run test:unit`               | Run unit tests under `tests/unit`                             |
-| `npm run test:e2e`                | Run Playwright tests when end-to-end tests are present        |
-| `npm run build`                   | Create the production Node build                              |
-| `npm run preview`                 | Preview a production build locally                            |
-| `npm run start`                   | Run the built Node application                                |
-| `npm run db:generate`             | Generate a migration after changing the Drizzle schema        |
-| `npm run headers:sync`            | Sync licence headers with the version in `package.json`       |
-| `npm run images:rebuild`          | Recreate missing gallery images and thumbnails from originals |
-| `node scripts/optimize-brand.mjs` | Regenerate optimized UI and PWA brand assets                  |
+| Command                            | Purpose                                                       |
+| ---------------------------------- | ------------------------------------------------------------- |
+| `npm run dev`                      | Start the Vite development server                             |
+| `npm run check`                    | Synchronize SvelteKit and run Svelte/TypeScript diagnostics   |
+| `npm run lint`                     | Check formatting and ESLint rules                             |
+| `npm run format`                   | Format the repository with Prettier                           |
+| `npm test`                         | Run the Vitest suite                                          |
+| `npm run test:unit`                | Run unit tests under `tests/unit`                             |
+| `npm run test:e2e`                 | Run Playwright tests when end-to-end tests are present        |
+| `npm run build`                    | Create the production Node build                              |
+| `npm run preview`                  | Preview a production build locally                            |
+| `npm run start`                    | Run the built Node application                                |
+| `npm run db:generate`              | Generate a migration after changing the Drizzle schema        |
+| `npm run headers:sync`             | Sync licence headers with the version in `package.json`       |
+| `node scripts/seed-demo.mjs <url>` | Fill an empty instance with a fictional demo collection       |
+| `npm run images:rebuild`           | Recreate missing gallery images and thumbnails from originals |
+| `node scripts/optimize-brand.mjs`  | Regenerate optimized UI and PWA brand assets                  |
 
 `make build`, `make up`, and `make stop` are shortcuts for the Docker Compose equivalents.
 
@@ -437,7 +448,8 @@ the source.
 1. Stop Glassbook.
 2. Keep a copy of the current volume or data directory.
 3. Extract the archive.
-4. Put `glassbook.db` at the root of `DATA_DIR` and the image files under `originals/`.
+4. Put `glassbook.db` at the root of `DATA_DIR`, the image files under `originals/` and the
+   attachments under `documents/`.
 5. Make sure the runtime user can read and write every restored file. The container runs as UID 1000.
 6. Rebuild the derived images:
 
@@ -461,7 +473,7 @@ Legacy uncompressed `.tar` backups are still accepted. The adapter request limit
 
 - Run one Glassbook instance against one data directory. SQLite and local image storage are not
   designed here for multiple replicas sharing the same files.
-- Installing the PWA does not make the catalogue available offline.
+- The offline copy is read-only; changes need the server.
 - There is no password reset. Lose the password, and you restore from a backup or start over.
 
 ## License

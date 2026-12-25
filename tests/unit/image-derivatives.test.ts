@@ -12,7 +12,11 @@ import os from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
 import { afterEach, describe, expect, it } from 'vitest';
-import { ensureImageDerivatives, originalExtension } from '../../src/lib/server/image-derivatives';
+import {
+  ensureImageDerivatives,
+  ensureMediumImage,
+  originalExtension
+} from '../../src/lib/server/image-derivatives';
 
 const temporaryDirectories: string[] = [];
 
@@ -54,6 +58,17 @@ describe('image derivative recovery', () => {
     expect(gallery).toMatchObject({ format: 'webp', width: 1200, height: 800 });
     expect(thumbnail).toMatchObject({ format: 'webp', width: 640, height: 480 });
     await expect(ensureImageDerivatives(source, destinations)).resolves.toBe(0);
+  });
+
+  it('makes a mid-size copy of a large gallery image', async () => {
+    const directory = await temporaryDirectory();
+    const gallery = path.join(directory, 'gallery.webp');
+    await sharp({ create: { width: 1800, height: 900, channels: 3, background: '#204060' } })
+      .webp()
+      .toFile(gallery);
+    const medium = path.join(directory, 'medium.webp');
+    await ensureMediumImage(gallery, medium);
+    expect(await sharp(medium).metadata()).toMatchObject({ width: 1100, height: 550 });
   });
 
   it('repairs only the missing variant', async () => {

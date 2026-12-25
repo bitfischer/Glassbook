@@ -13,7 +13,8 @@ export const insuranceReportFieldIds = [
   'lensName',
   'vendor',
   'serialNumber',
-  'purchasePrice'
+  'purchasePrice',
+  'estimatedValue'
 ] as const;
 
 export type InsuranceReportField = (typeof insuranceReportFieldIds)[number];
@@ -24,6 +25,7 @@ export type InsuranceReportLens = {
   serialNumber: string | null;
   purchasePriceMinor: number | null;
   currency: string;
+  estimatedValueMinor?: number | null;
 };
 
 type ReportColumn = {
@@ -57,7 +59,13 @@ const reportColumns: ReportColumn[] = [
     weight: 1,
     value: (lens) => lens.serialNumber || 'Not recorded'
   },
-  { id: 'purchasePrice', label: 'Purchase price', weight: 1, value: formatPrice }
+  { id: 'purchasePrice', label: 'Purchase price', weight: 1, value: formatPrice },
+  {
+    id: 'estimatedValue',
+    label: 'Current value',
+    weight: 1,
+    value: (lens) => formatPrice({ ...lens, purchasePriceMinor: lens.estimatedValueMinor ?? null })
+  }
 ];
 
 export function selectedInsuranceReportFields(

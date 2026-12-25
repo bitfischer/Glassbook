@@ -117,7 +117,9 @@ It is not a generic SaaS dashboard (no cold blue-gray admin chrome, KPI-tile sty
 - Serif display, sans body, mono metadata: three voices with fixed jobs.
 - 2-4px corners and hairline borders; shapes are drafted, not bubbly.
 - Ambient shadows that lift on hover; the top bar is a blurred glass strip.
-- A faint horizontal ruling over the page background, like lined paper.
+- Flat paper background, with no ruling or glows.
+- Photos sit on a dark stage in both themes, because glass is read against black.
+- Engraved barrel scales (focal ruler, aperture scale, angle of view) are the signature graphics.
 - Light and dark themes both first-class, with a manual toggle and system default.
 
 ## Colors
@@ -130,7 +132,7 @@ A restrained, warm palette: paper and ink do the work, orange is the signature, 
 
 ### Secondary
 
-- **Optic Teal** (#1b6974; dark #4bb0bd): eyebrow labels, input focus border and ring, spec badges, locked wheel segments and soft background glows. It signals state and metadata, never primary action.
+- **Optic Teal** (#1b6974; dark #4bb0bd): eyebrow labels, input focus border and ring, spec badges, and soft background glows. It signals state and metadata, never primary action.
 
 ### Neutral
 
@@ -238,11 +240,20 @@ The iris-aperture mark with a serif wordmark. On hover of the brand link the ora
 
 ### Challenge Wheel (signature)
 
-A conic-segmented wheel with a center hub and pointer; segments can be locked in teal. Results lead with a creative-rule block (hairline orange-tinted border), then matching lenses as links, then the lockable ingredients.
+A nine-blade iris dial on the dark stage turns on each spin and reads out the focal length. The brief sits beside it, with the parts as ruled rows that can be locked (ink fill). Matching lenses follow, with today's focal length marked on the focal ruler.
 
 ### Lens of the day (home)
 
 A two-column feature card: a bounded 4:3 photo stage (max 68vh) with arrows, dots and pause over the image, beside the maker, name, specs, the latest memory or note in the serif, and the one filled `Open lens` button. It stacks under 760px.
+
+## Archive surfaces
+
+- **Stage** (`--stage` #121418, `--stage-ink`, `--stage-soft`, `--stage-line`): home feature, grid covers, thumbnails. The same in light and dark.
+- **Focal ruler:** logarithmic mm scale with one mark per owned or borrowed lens, zooms as bars. Each mark is a 44px target; crowded marks move to their own lane. Orange marks the lens in focus. Used on home, overview and lens page.
+- **Aperture scale and angle of view:** on the lens page plate only.
+- **Ledger:** the list view is a table with mono values; on phones each row becomes a labelled block.
+- **Global search:** in the top bar from 1200px; the collection page has its own field. `/` focuses it.
+- No tracked uppercase kicker above a page heading; makers are shown in sentence case (`.maker`).
 
 ## Do's and Don'ts
 

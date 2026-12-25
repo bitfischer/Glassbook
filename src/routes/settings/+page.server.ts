@@ -13,6 +13,7 @@ import type { Actions } from './$types';
 import { restoreBackup } from '$lib/server/backups';
 import { config, paths } from '$lib/server/config';
 import { sqlite } from '$lib/server/db';
+import { decodeText, importLenses } from '$lib/server/csv-import';
 import { chooseNewLensOfTheDay } from '$lib/server/lenses';
 import { destroySession, hashPassword } from '$lib/server/auth';
 import { isAuthenticationEnabled, setAuthenticationEnabled } from '$lib/server/auth-settings';
@@ -101,6 +102,22 @@ export const actions = {
       return fail(400, {
         message: `Restore failed: ${cause instanceof Error ? cause.message : 'Invalid backup archive.'}`,
         restoreError: true
+      });
+    }
+  },
+  importCsv: async ({ request }) => {
+    const data = await request.formData();
+    const file = data.get('file');
+    if (!(file instanceof File) || !file.size) {
+      return fail(400, { importError: 'Choose a CSV file.' });
+    }
+    if (file.size > 5 * 1024 * 1024) return fail(400, { importError: 'The file is over 5 MB.' });
+    try {
+      const text = decodeText(new Uint8Array(await file.arrayBuffer()));
+      return { report: importLenses(text, data.get('mode') === 'import') };
+    } catch (cause) {
+      return fail(400, {
+        importError: cause instanceof Error ? cause.message : 'The file could not be read.'
       });
     }
   },

@@ -15,7 +15,7 @@
 <svelte:head><title>Edit {data.lens.model} · Glassbook</title></svelte:head>
 <div class="page-header">
   <div>
-    <p class="eyebrow">{data.lens.manufacturer}</p>
+    <p class="maker">{data.lens.manufacturer}</p>
     <h1 class="form-title">Edit {data.lens.model}</h1>
   </div>
 </div>

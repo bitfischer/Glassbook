@@ -97,8 +97,15 @@ export async function addPhoto(lensId: number, file: File): Promise<number> {
 
 export function photoPath(
   photo: { storageKey: string; mimeType: string },
-  variant: 'original' | 'gallery' | 'thumbnail'
+  variant: 'original' | 'gallery' | 'medium' | 'thumbnail'
 ): { filename: string; mime: string } {
+  // Lives beside the gallery image, so a restore that swaps that folder drops it too.
+  if (variant === 'medium') {
+    return {
+      filename: path.join(paths.gallery, `${photo.storageKey}.medium.webp`),
+      mime: 'image/webp'
+    };
+  }
   if (variant === 'original') {
     return {
       filename: path.join(
@@ -147,7 +154,7 @@ export async function deletePhoto(photoId: number, lensId: number): Promise<void
     }
   })();
   await Promise.all(
-    (['original', 'gallery', 'thumbnail'] as const).map(async (variant) => {
+    (['original', 'gallery', 'medium', 'thumbnail'] as const).map(async (variant) => {
       try {
         await fs.rm(photoPath(photo, variant).filename, { force: true });
       } catch {

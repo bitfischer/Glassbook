@@ -58,6 +58,11 @@ async function fetchNavigation(request: Request): Promise<Response> {
 }
 
 async function offlineNavigation(url: URL): Promise<Response> {
+  // A document opens in its own tab, which is a navigation.
+  if (url.pathname.startsWith('/documents/')) {
+    const document = await caches.match(url.pathname, { cacheName: imageCacheName });
+    if (document) return document;
+  }
   const shell = appRoute.test(url.pathname) ? await caches.match(shellPath) : undefined;
   if (shell) {
     // The marker tells the client it was started without the server, so it skips the network.
@@ -89,11 +94,30 @@ worker.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (url.pathname.startsWith('/images/')) {
+  // PDF viewers may fetch the file again themselves, outside the navigation.
+  if (url.pathname.startsWith('/documents/')) {
     event.respondWith(
       caches
-        .match(request, { cacheName: imageCacheName })
+        .match(url.pathname, { cacheName: imageCacheName })
         .then((cached) => cached ?? fetch(request))
+    );
+    return;
+  }
+
+  if (url.pathname.startsWith('/images/')) {
+    event.respondWith(
+      caches.match(request, { cacheName: imageCacheName }).then(async (cached) => {
+        if (cached) return cached;
+        // Only the full-size image is mirrored, so it stands in for the mid-size one offline.
+        const full = url.pathname.replace(/\/medium$/, '/gallery');
+        try {
+          return await fetch(request);
+        } catch (cause) {
+          const fallback = await caches.match(full, { cacheName: imageCacheName });
+          if (full !== url.pathname && fallback) return fallback;
+          throw cause;
+        }
+      })
     );
   }
 });

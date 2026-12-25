@@ -97,7 +97,12 @@
         onclick={openLightbox}
         aria-label="Open photo full screen"
       >
-        <img src={`/images/${current.id}/gallery`} {alt} />
+        <img
+          src={`/images/${current.id}/gallery`}
+          srcset={`/images/${current.id}/medium 1100w, /images/${current.id}/gallery 1800w`}
+          sizes="(max-width: 1080px) 100vw, 800px"
+          {alt}
+        />
       </button>
       {#if count > 1}
         <button

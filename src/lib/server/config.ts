@@ -30,5 +30,6 @@ export const paths = {
   originals: path.join(config.dataDir, 'originals'),
   thumbnails: path.join(config.dataDir, 'thumbnails'),
   gallery: path.join(config.dataDir, 'gallery'),
+  documents: path.join(config.dataDir, 'documents'),
   backups: path.join(config.dataDir, 'backups')
 };

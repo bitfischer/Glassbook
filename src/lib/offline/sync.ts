@@ -21,10 +21,14 @@ export type SyncResult = 'updated' | 'unchanged' | 'unauthorized' | 'offline';
 let running: Promise<SyncResult> | undefined;
 let lastAttempt = 0;
 
-async function mirrorImages(snapshot: Snapshot) {
+// Photos and documents both live in one cache, so signing out clears them together.
+async function mirrorFiles(snapshot: Snapshot) {
   if (!('caches' in globalThis)) return;
   const cache = await caches.open(IMAGE_CACHE);
-  const wanted = new Set(snapshot.photos.flatMap((photo) => imagePaths(photo.id)));
+  const wanted = new Set([
+    ...snapshot.photos.flatMap((photo) => imagePaths(photo.id)),
+    ...snapshot.documents.map((document) => `/documents/${document.id}`)
+  ]);
 
   for (const request of await cache.keys()) {
     const { pathname } = new URL(request.url);
@@ -73,7 +77,7 @@ async function run(): Promise<SyncResult> {
   if (!snapshot) return 'offline';
 
   // Images first, so the record never claims photos that are not on the device yet.
-  await mirrorImages(snapshot);
+  await mirrorFiles(snapshot);
   const syncedAt = Date.now();
   if (result === 'updated' || !stored) await writeMirror({ etag, syncedAt, snapshot });
   else await writeMirror({ ...stored, syncedAt });

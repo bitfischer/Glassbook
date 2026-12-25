@@ -8,38 +8,49 @@
 -->
 
 <script lang="ts">
+  import { page } from '$app/state';
+  import AngleOfView from '$lib/components/AngleOfView.svelte';
+  import ApertureScale from '$lib/components/ApertureScale.svelte';
+  import FocalRuler from '$lib/components/FocalRuler.svelte';
   import Gallery from '$lib/components/Gallery.svelte';
+  import LensDocuments from '$lib/components/LensDocuments.svelte';
+  import { splitTags } from '$lib/domain';
+  import { focalLabel, money, parseAperture } from '$lib/optics';
 
   let { data, form } = $props();
+  function formatDate(value: string) {
+    return new Date(`${value}T00:00:00`).toLocaleDateString(undefined, {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+  }
   const display = (value: unknown, suffix = '') =>
     value === null || value === '' ? '—' : `${value}${suffix}`;
 
-  const focal = $derived(
-    data.lens.focalMinMm
-      ? data.lens.focalMaxMm && data.lens.focalMaxMm !== data.lens.focalMinMm
-        ? `${data.lens.focalMinMm}–${data.lens.focalMaxMm} mm`
-        : `${data.lens.focalMinMm} mm`
-      : '—'
-  );
+  const focal = $derived(focalLabel(data.lens) ?? '—');
+  const widest = $derived(parseAperture(data.lens.apertureMin));
+  const smallest = $derived(parseAperture(data.lens.apertureMax));
+  const amount = (minor: number | null) =>
+    minor === null ? '—' : money(minor, data.lens.currency);
+  let copied = $state(false);
+  async function copySerial() {
+    await navigator.clipboard?.writeText(data.lens.serialNumber ?? '');
+    copied = true;
+    setTimeout(() => (copied = false), 2000);
+  }
   const opticalFormula = $derived(
     data.lens.elements && data.lens.groups
       ? `${data.lens.elements} elements / ${data.lens.groups} groups`
       : '—'
-  );
-  const purchase = $derived(
-    data.lens.purchasePriceMinor === null
-      ? '—'
-      : (data.lens.purchasePriceMinor / 100).toLocaleString(undefined, {
-          style: 'currency',
-          currency: data.lens.currency
-        })
   );
   const specGroups = $derived([
     {
       title: 'Optical',
       rows: [
         ['Focal length', focal],
-        ['Aperture', data.lens.apertureMin ? `ƒ/${data.lens.apertureMin}` : '—'],
+        ['Maximum aperture', data.lens.apertureMin ? `ƒ/${data.lens.apertureMin}` : '—'],
+        ['Minimum aperture', data.lens.apertureMax ? `ƒ/${data.lens.apertureMax}` : '—'],
         ['Optical formula', opticalFormula],
         ['Mount', display(data.lens.mount)]
       ]
@@ -57,9 +68,9 @@
       title: 'Provenance',
       rows: [
         ['Release year', display(data.lens.releaseYear)],
-        ['Serial number', display(data.lens.serialNumber)],
         ['Condition', display(data.lens.condition)],
-        ['Purchase price', purchase]
+        ['Purchase date', data.lens.purchaseDate ? formatDate(data.lens.purchaseDate) : '—'],
+        ['Purchase price', amount(data.lens.purchasePriceMinor)]
       ]
     }
   ] satisfies { title: string; rows: [string, string][] }[]);
@@ -70,21 +81,26 @@
     if (form?.entryAction === 'create') newEntryType = String(form.entryValues?.type ?? 'note');
   });
   const entryError = (name: 'type' | 'eventDate' | 'body') => form?.entryErrors?.[name]?.[0];
-  const formatDate = (value: string) =>
-    new Date(`${value}T00:00:00`).toLocaleDateString(undefined, {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
-    });
 </script>
 
 <svelte:head><title>{data.lens.manufacturer} {data.lens.model} · Glassbook</title></svelte:head>
 
-<div class="page-header">
+{#if page.url.searchParams.has('photoError')}
+  <p class="error-banner" role="alert">
+    The lens is saved, but at least one photo could not be added. Try it again under Manage photos.
+  </p>
+{/if}
+
+<header class="lens-head">
   <div>
-    <p class="eyebrow">{data.lens.manufacturer}</p>
+    <p class="maker">{data.lens.manufacturer}</p>
     <h1>{data.lens.model.replace(/(\d)-(?=\d)/g, '$1\u2011')}</h1>
-    <span class="badge">{data.lens.ownership}</span>
+    <ul class="lens-marks" aria-label="Status and tags">
+      <li><span class="badge">{data.lens.ownership}</span></li>
+      {#each splitTags(data.lens.tags) as tag}
+        <li><a class="tag" href={`/lenses?tag=${encodeURIComponent(tag)}`}>{tag}</a></li>
+      {/each}
+    </ul>
   </div>
   <div class="form-actions">
     <form data-online-only method="POST" action="?/duplicate">
@@ -94,86 +110,74 @@
       >Edit lens</a
     >
   </div>
+</header>
+
+<div class="lens-hero">
+  <Gallery photos={data.photos} alt={`${data.lens.manufacturer} ${data.lens.model}`} />
+
+  <aside class="plate" aria-label="At a glance">
+    <p class="plate-figures">
+      <strong>{focal}</strong>
+      {#if data.lens.apertureMin}<strong>ƒ/{data.lens.apertureMin}</strong>{/if}
+    </p>
+    {#if widest}<ApertureScale {widest} {smallest} />{/if}
+    {#if data.lens.focalMinMm}
+      <AngleOfView
+        min={data.lens.focalMinMm}
+        max={data.lens.focalMaxMm ?? data.lens.focalMinMm}
+        mount={data.lens.mount}
+      />
+    {/if}
+    <dl class="plate-facts">
+      <div>
+        <dt>Serial number</dt>
+        <dd>
+          {#if data.lens.serialNumber}
+            <span>{data.lens.serialNumber}</span>
+            <button class="ghost small" type="button" onclick={copySerial}
+              >{copied ? 'Copied' : 'Copy'}</button
+            >
+          {:else}<span class="unset">Not recorded</span>{/if}
+        </dd>
+      </div>
+      <div>
+        <dt>Stored in</dt>
+        <dd>
+          {#if data.lens.storageLocation}{data.lens.storageLocation}{:else}<span class="unset"
+              >Not recorded</span
+            >{/if}
+        </dd>
+      </div>
+      <div>
+        <dt>Current value</dt>
+        <dd>
+          {#if data.lens.estimatedValueMinor !== null}{amount(
+              data.lens.estimatedValueMinor
+            )}{:else}<span class="unset">Not recorded</span>{/if}
+        </dd>
+      </div>
+    </dl>
+  </aside>
 </div>
 
-<div class="detail-grid">
-  <section>
-    <Gallery photos={data.photos} alt={`${data.lens.manufacturer} ${data.lens.model}`} />
-
-    <details data-online-only class="manage-photos card" open={!data.photos.length}>
-      <summary>Manage photos</summary>
-
-      {#if data.photos.length}
-        <ul class="manage-list">
-          {#each data.photos as photo (photo.id)}
-            <li>
-              <img src={`/images/${photo.id}/thumbnail`} alt={photo.originalName} />
-              <div class="manage-actions">
-                {#if photo.isCover}<span class="badge">cover</span>{/if}
-                <form data-online-only method="POST" action="?/movePhoto">
-                  <input type="hidden" name="photoId" value={photo.id} />
-                  <input type="hidden" name="direction" value="up" />
-                  <button
-                    class="ghost small"
-                    type="submit"
-                    disabled={photo.position === 0}
-                    aria-label="Move photo earlier">←</button
-                  >
-                </form>
-                <form data-online-only method="POST" action="?/movePhoto">
-                  <input type="hidden" name="photoId" value={photo.id} />
-                  <input type="hidden" name="direction" value="down" />
-                  <button
-                    class="ghost small"
-                    type="submit"
-                    disabled={photo.position === data.photos.length - 1}
-                    aria-label="Move photo later">→</button
-                  >
-                </form>
-                {#if !photo.isCover}
-                  <form data-online-only method="POST" action="?/cover">
-                    <input type="hidden" name="photoId" value={photo.id} />
-                    <button class="ghost small" type="submit">Make cover</button>
-                  </form>
-                {/if}
-                <form data-online-only method="POST" action="?/deletePhoto">
-                  <input type="hidden" name="photoId" value={photo.id} />
-                  <button class="danger small" type="submit">Remove</button>
-                </form>
-              </div>
-            </li>
-          {/each}
-        </ul>
-      {/if}
-
-      <form
-        data-online-only
-        method="POST"
-        action="?/upload"
-        enctype="multipart/form-data"
-        class="upload-form stack"
-      >
-        <label>
-          Add photo (JPEG, PNG, or WebP)
-          <input name="photo" type="file" accept="image/jpeg,image/png,image/webp" required />
-        </label>
-        {#if form?.uploadError}<p class="field-error" role="alert">{form.uploadError}</p>{/if}
-        <button class="ghost" type="submit">Upload photo</button>
-      </form>
-    </details>
+{#if data.peers.some((peer) => peer.id === data.lens.id) && data.peers.length > 1}
+  <section class="lens-section" aria-labelledby="place-heading">
+    <h2 id="place-heading">Where it sits in your range</h2>
+    <FocalRuler lenses={data.peers} current={data.lens.id} />
   </section>
+{/if}
 
-  <section>
-    {#if data.lens.notes}<h2>Notes</h2>
-      <p>{data.lens.notes}</p>{/if}
-
-    <h2>Specifications</h2>
-
+<section class="lens-section" aria-labelledby="specs-heading">
+  {#if data.lens.notes}
+    <p class="lens-description">{data.lens.notes}</p>
+  {/if}
+  <h2 id="specs-heading">Specifications</h2>
+  <div class="spec-columns">
     {#each specGroups as group}
       {@const filled = group.rows.filter(([, value]) => value !== '—')}
       {@const missing = group.rows.filter(([, value]) => value === '—')}
       <div class="spec-group">
-        <p class="spec-group-title">{group.title}</p>
+        <h3 class="spec-group-title">{group.title}</h3>
         {#if filled.length}
           <dl class="spec-list">
             {#each filled as [label, value]}
@@ -191,16 +195,75 @@
         {/if}
       </div>
     {/each}
-  </section>
-</div>
+  </div>
+</section>
+
+<section>
+  <details data-online-only class="manage-photos card" open={!data.photos.length}>
+    <summary>Manage photos</summary>
+
+    {#if data.photos.length}
+      <ul class="manage-list">
+        {#each data.photos as photo (photo.id)}
+          <li>
+            <img src={`/images/${photo.id}/thumbnail`} alt={photo.originalName} />
+            <div class="manage-actions">
+              {#if photo.isCover}<span class="badge">cover</span>{/if}
+              <form data-online-only method="POST" action="?/movePhoto">
+                <input type="hidden" name="photoId" value={photo.id} />
+                <input type="hidden" name="direction" value="up" />
+                <button
+                  class="ghost small"
+                  type="submit"
+                  disabled={photo.position === 0}
+                  aria-label="Move photo earlier">←</button
+                >
+              </form>
+              <form data-online-only method="POST" action="?/movePhoto">
+                <input type="hidden" name="photoId" value={photo.id} />
+                <input type="hidden" name="direction" value="down" />
+                <button
+                  class="ghost small"
+                  type="submit"
+                  disabled={photo.position === data.photos.length - 1}
+                  aria-label="Move photo later">→</button
+                >
+              </form>
+              {#if !photo.isCover}
+                <form data-online-only method="POST" action="?/cover">
+                  <input type="hidden" name="photoId" value={photo.id} />
+                  <button class="ghost small" type="submit">Make cover</button>
+                </form>
+              {/if}
+              <form data-online-only method="POST" action="?/deletePhoto">
+                <input type="hidden" name="photoId" value={photo.id} />
+                <button class="danger small" type="submit">Remove</button>
+              </form>
+            </div>
+          </li>
+        {/each}
+      </ul>
+    {/if}
+
+    <form
+      data-online-only
+      method="POST"
+      action="?/upload"
+      enctype="multipart/form-data"
+      class="upload-form stack"
+    >
+      <label>
+        Add photo (JPEG, PNG, or WebP)
+        <input name="photo" type="file" accept="image/jpeg,image/png,image/webp" required />
+      </label>
+      {#if form?.uploadError}<p class="field-error" role="alert">{form.uploadError}</p>{/if}
+      <button class="ghost" type="submit">Upload photo</button>
+    </form>
+  </details>
+</section>
 
 <section class="journal-section" aria-labelledby="journal-heading">
-  <div class="journal-heading">
-    <div>
-      <p class="eyebrow">Personal journal</p>
-      <h2 id="journal-heading">Memories & lens notes</h2>
-    </div>
-  </div>
+  <h2 id="journal-heading">Memories & lens notes</h2>
 
   {#if form?.entryMessage}<p class="error-banner" role="alert">{form.entryMessage}</p>{/if}
 
@@ -482,6 +545,8 @@
     </form>
   </details>
 </section>
+
+<LensDocuments documents={data.documents} error={form?.documentError} />
 
 <details data-online-only class="danger-zone">
   <summary>Delete this lens</summary>

@@ -8,7 +8,9 @@
  */
 
 import { sqlite } from '$lib/server/db';
-import { lensSchema, priceToMinor, type LensInput } from '$lib/domain';
+import { lensSchema, priceToMinor, splitTags, type LensInput } from '$lib/domain';
+import { matchesSearch } from '$lib/search';
+import { collectTags } from '$lib/offline/catalogue';
 import type { LensView } from '$lib/catalogue-types';
 
 export type { LensView };
@@ -29,7 +31,16 @@ const selectLens = `
     l.filter_thread_mm AS filterThreadMm, l.elements, l.groups,
     l.release_year AS releaseYear, l.purchase_date AS purchaseDate,
     l.purchase_price_minor AS purchasePriceMinor, l.currency, l.condition, l.ownership,
-    l.notes, l.created_at AS createdAt, l.updated_at AS updatedAt,
+    l.notes, l.storage_location AS storageLocation,
+    l.estimated_value_minor AS estimatedValueMinor, l.tags,
+    m.name || ' ' || l.model
+      || ' ' || COALESCE(mt.name, '') || ' ' || COALESCE(l.serial_number, '')
+      || ' ' || COALESCE(l.storage_location, '') || ' ' || COALESCE(l.tags, '')
+      || ' ' || COALESCE(l.notes, '')
+      || ' ' || COALESCE((SELECT GROUP_CONCAT(e.body, ' ') FROM lens_entries e WHERE e.lens_id = l.id), '')
+      || ' ' || COALESCE((SELECT GROUP_CONCAT(d.original_name, ' ') FROM lens_documents d WHERE d.lens_id = l.id), '')
+      AS searchText,
+    l.created_at AS createdAt, l.updated_at AS updatedAt,
     (SELECT p.id FROM lens_photos p WHERE p.lens_id = l.id ORDER BY p.is_cover DESC, p.position, p.id LIMIT 1) AS coverId,
     (SELECT GROUP_CONCAT(ordered.id, ',') FROM (
       SELECT p.id FROM lens_photos p
@@ -130,10 +141,7 @@ export function listLenses(params: URLSearchParams): LensView[] {
   const where: string[] = [];
   const values: Array<string | number> = [];
   const q = params.get('q')?.trim();
-  if (q) {
-    where.push("(m.name || ' ' || l.model) LIKE ? ESCAPE '\\'");
-    values.push(`%${q.replaceAll('%', '\\%').replaceAll('_', '\\_')}%`);
-  }
+  const tag = params.get('tag')?.toLowerCase();
   for (const [param, column] of [
     ['manufacturer', 'm.name'],
     ['mount', 'mt.name'],
@@ -194,7 +202,10 @@ export function listLenses(params: URLSearchParams): LensView[] {
   };
   const sort = orderBy[params.get('sort') ?? 'added'] ?? orderBy.added;
   const sql = `${selectLens} ${where.length ? `WHERE ${where.join(' AND ')}` : ''} ORDER BY ${sort}`;
-  return (sqlite.prepare(sql).all(...values) as LensRow[]).map(toLensView);
+  return (sqlite.prepare(sql).all(...values) as LensRow[])
+    .filter((row) => !q || matchesSearch(row.searchText, q))
+    .filter((row) => !tag || splitTags(row.tags).some((item) => item.toLowerCase() === tag))
+    .map(toLensView);
 }
 
 export function getLens(id: number): LensView | undefined {
@@ -230,7 +241,10 @@ function values(input: LensInput) {
     priceToMinor(input.purchasePrice),
     input.currency,
     input.condition,
-    input.ownership
+    input.ownership,
+    input.storageLocation ?? null,
+    priceToMinor(input.estimatedValue),
+    input.tags ?? null
   ];
 }
 
@@ -242,10 +256,11 @@ export function createLens(input: LensInput): number {
         manufacturer_id, mount_id, model, serial_number, focal_min_mm, focal_max_mm,
         aperture_min, aperture_max, length_mm, diameter_mm, weight_grams, filter_thread_mm,
         elements, groups, release_year, purchase_date, purchase_price_minor, currency,
-        condition, ownership, created_at, updated_at
-      ) VALUES (${Array(22).fill('?').join(',')})`
+        condition, ownership, storage_location, estimated_value_minor, tags,
+        notes, created_at, updated_at
+      ) VALUES (${Array(26).fill('?').join(',')})`
     )
-    .run(...values(input), now, now);
+    .run(...values(input), input.notes || null, now, now);
   return Number(result.lastInsertRowid);
 }
 
@@ -256,10 +271,14 @@ export function updateLens(id: number, input: LensInput): void {
         manufacturer_id=?, mount_id=?, model=?, serial_number=?, focal_min_mm=?, focal_max_mm=?,
         aperture_min=?, aperture_max=?, length_mm=?, diameter_mm=?, weight_grams=?, filter_thread_mm=?,
         elements=?, groups=?, release_year=?, purchase_date=?, purchase_price_minor=?, currency=?,
-        condition=?, ownership=?, updated_at=?
+        condition=?, ownership=?, storage_location=?, estimated_value_minor=?, tags=?,
+        updated_at=?
       WHERE id=?`
     )
     .run(...values(input), Date.now(), id);
+  if (input.notes !== undefined) {
+    sqlite.prepare('UPDATE lenses SET notes = ? WHERE id = ?').run(input.notes || null, id);
+  }
 }
 
 export function parseLensForm(formData: FormData) {
@@ -278,6 +297,9 @@ export function catalogueFacets() {
       .prepare(
         'SELECT DISTINCT release_year AS year FROM lenses WHERE release_year IS NOT NULL ORDER BY release_year DESC'
       )
-      .all() as { year: number }[]
+      .all() as { year: number }[],
+    tags: collectTags(
+      sqlite.prepare('SELECT tags FROM lenses WHERE tags IS NOT NULL').all() as { tags: string }[]
+    )
   };
 }

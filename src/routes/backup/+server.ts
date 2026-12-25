@@ -44,6 +44,12 @@ export const GET = async () => {
           pack.entry({ name: `originals/${name}`, mode: 0o600 }, await fs.readFile(filename));
         }
       }
+      for (const name of await fs.readdir(paths.documents)) {
+        const filename = path.join(paths.documents, name);
+        if ((await fs.stat(filename)).isFile()) {
+          pack.entry({ name: `documents/${name}`, mode: 0o600 }, await fs.readFile(filename));
+        }
+      }
       pack.finalize();
     } catch (cause) {
       pack.destroy(cause as Error);

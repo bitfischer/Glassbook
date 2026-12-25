@@ -92,6 +92,8 @@ beforeAll(async () => {
     manufacturer: 'Sigma',
     mount: 'EF',
     model: 'Art 35',
+    tags: 'Street, fast',
+    storageLocation: 'Drawer 3',
     focalType: 'prime',
     focalMinMm: '35',
     ownership: 'sold',
@@ -157,7 +159,10 @@ const queries = [
   'sort=price',
   'sort=added&order=asc',
   'sort=added&order=desc',
-  'sort=unknown'
+  'sort=unknown',
+  'tag=street',
+  'q=drawer+fast',
+  'q=newest+memory'
 ];
 
 describe('offline catalogue', () => {

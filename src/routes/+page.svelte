@@ -9,6 +9,8 @@
 
 <script lang="ts">
   import { onMount } from 'svelte';
+  import FocalRuler from '$lib/components/FocalRuler.svelte';
+  import { focalLabel } from '$lib/optics';
 
   let { data } = $props();
   let active = $state(0);
@@ -25,12 +27,13 @@
     return `Added ${new Date(lens.createdAt).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}`;
   });
 
-  function focal(lens: NonNullable<typeof data.lensOfTheDay>) {
-    if (!lens.focalMinMm) return null;
-    return lens.focalMaxMm && lens.focalMaxMm !== lens.focalMinMm
-      ? lens.focalMinMm + '–' + lens.focalMaxMm + ' mm'
-      : lens.focalMinMm + ' mm';
-  }
+  const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+  const day = (value: string) =>
+    new Date(`${value}T00:00:00`).toLocaleDateString(undefined, {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
 
   function scheduleNext() {
     clearTimeout(timer);
@@ -65,8 +68,17 @@
 <svelte:head><title>Home · Glassbook</title></svelte:head>
 
 <section class="home-feature" aria-labelledby="lens-of-the-day">
-  <h1 id="lens-of-the-day">Lens of the day</h1>
-  {#if lens}<p class="home-context">{sinceLabel}</p>{/if}
+  <div class="home-heading">
+    <h1 id="lens-of-the-day">Lens of the day</h1>
+    {#if lens}
+      <p>
+        {count(data.summary.total, 'lens', 'lenses')} from {count(
+          data.summary.manufacturers,
+          'maker'
+        )}
+      </p>
+    {/if}
+  </div>
 
   {#if lens}
     <article class="home-feature-card card">
@@ -90,6 +102,8 @@
               {#if photoId}
                 <img
                   src={'/images/' + photoId + '/gallery'}
+                  srcset={`/images/${photoId}/medium 1100w, /images/${photoId}/gallery 1800w`}
+                  sizes="(max-width: 1080px) 100vw, 60vw"
                   alt={lens.manufacturer + ' ' + lens.model}
                   loading={index === 0 ? 'eager' : 'lazy'}
                 />
@@ -136,17 +150,17 @@
         {/if}
       </div>
       <div class="home-body">
-        <p class="eyebrow">{lens.manufacturer}</p>
+        <p class="maker">{lens.manufacturer}</p>
         <h2>{lens.model}</h2>
-        <div class="meta">
-          {#if focal(lens)}<span>{focal(lens)}</span>{/if}
+        <p class="engraving">
+          {#if focalLabel(lens)}<span>{focalLabel(lens)}</span>{/if}
           {#if lens.apertureMin}<span>ƒ/{lens.apertureMin}</span>{/if}
           {#if lens.mount}<span>{lens.mount}</span>{/if}
-        </div>
+        </p>
         {#if data.story}
           <figure class="home-story">
             <blockquote>{data.story.text}</blockquote>
-            {#if data.story.date}<figcaption>{data.story.date}</figcaption>{/if}
+            {#if data.story.date}<figcaption>{day(data.story.date)}</figcaption>{/if}
           </figure>
         {:else}
           <p class="home-prompt">
@@ -154,7 +168,8 @@
             <a href={'/lenses/' + lens.id + '#journal-heading'}>Add a memory</a>
           </p>
         {/if}
-        <a class="button quiet-on-phone" href={'/lenses/' + lens.id}>Open lens</a>
+        <a class="button" href={'/lenses/' + lens.id}>Open lens</a>
+        <p class="home-since">{sinceLabel}</p>
       </div>
     </article>
   {:else}
@@ -165,3 +180,57 @@
     </div>
   {/if}
 </section>
+
+{#if data.peers.length > 1}
+  <section class="home-band" aria-labelledby="range-heading">
+    <div class="band-heading">
+      <h2 id="range-heading">Your range</h2>
+      <a href="/lenses?view=overview">Collection overview</a>
+    </div>
+    <FocalRuler lenses={data.peers} current={lens?.id} />
+  </section>
+{/if}
+
+{#if data.recent.length > 1}
+  <section class="home-band" aria-labelledby="recent-heading">
+    <div class="band-heading">
+      <h2 id="recent-heading">Recently added</h2>
+      <a href="/lenses">All lenses</a>
+    </div>
+    <ul class="recent-row">
+      {#each data.recent as item (item.id)}
+        <li>
+          <a href={`/lenses/${item.id}`}>
+            <span class="recent-photo">
+              {#if item.coverId}
+                <img src={`/images/${item.coverId}/thumbnail`} alt="" loading="lazy" />
+              {:else}
+                <span class="lens-placeholder aperture-mark" aria-hidden="true"></span>
+              {/if}
+            </span>
+            <strong>{item.model}</strong>
+            <span>{item.manufacturer}</span>
+          </a>
+        </li>
+      {/each}
+    </ul>
+  </section>
+{/if}
+
+{#if data.memories.length}
+  <section class="home-band" aria-labelledby="memories-home-heading">
+    <div class="band-heading">
+      <h2 id="memories-home-heading">Latest memories</h2>
+    </div>
+    <ul class="memory-row">
+      {#each data.memories as memory (memory.id)}
+        <li>
+          <a href={`/lenses/${memory.lensId}#journal-heading`}>
+            <p>{memory.text}</p>
+            <span>{memory.date ? `${day(memory.date)} · ` : ''}{memory.lensName}</span>
+          </a>
+        </li>
+      {/each}
+    </ul>
+  </section>
+{/if}

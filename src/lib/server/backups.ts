@@ -31,7 +31,8 @@ const restoreTables = [
   'daily_challenges',
   'lens_photos',
   'lens_entries',
-  'lens_entry_photos'
+  'lens_entry_photos',
+  'lens_documents'
 ] as const;
 
 const deleteOrder = [...restoreTables].reverse();
@@ -41,6 +42,7 @@ type RestorePaths = {
   originals: string;
   gallery: string;
   thumbnails: string;
+  documents: string;
   backups: string;
 };
 
@@ -72,7 +74,7 @@ async function extractBackupArchive(
   file: File,
   stage: string,
   maxBytes: number
-): Promise<{ database: string; originals: string }> {
+): Promise<{ database: string; originals: string; documents: string }> {
   if (!file.size) throw new Error('Choose a backup archive to restore.');
   if (file.size > maxBytes) {
     throw new Error(
@@ -83,7 +85,9 @@ async function extractBackupArchive(
   const database = path.join(stage, 'glassbook.db');
   const originals = path.join(stage, 'originals');
   const manifest = path.join(stage, 'manifest.json');
+  const documents = path.join(stage, 'documents');
   await fs.mkdir(originals, { recursive: true });
+  await fs.mkdir(documents, { recursive: true });
 
   const seen = new Set<string>();
   let extractedBytes = 0;
@@ -91,7 +95,7 @@ async function extractBackupArchive(
   extract.on('entry', (header, stream, next) => {
     void (async () => {
       const name = archiveEntryName(header.name);
-      if (header.type === 'directory' && (name === 'originals' || name === 'originals/')) {
+      if (header.type === 'directory' && /^(originals|documents)\/?$/.test(name)) {
         stream.resume();
         return;
       }
@@ -110,6 +114,12 @@ async function extractBackupArchive(
         !name.slice('originals/'.length).includes('/')
       ) {
         destination = path.join(originals, name.slice('originals/'.length));
+      } else if (
+        name.startsWith('documents/') &&
+        name.slice('documents/'.length) &&
+        !name.slice('documents/'.length).includes('/')
+      ) {
+        destination = path.join(documents, name.slice('documents/'.length));
       } else {
         throw new Error(`The backup contains unexpected entry ${name}.`);
       }
@@ -140,7 +150,7 @@ async function extractBackupArchive(
     // Legacy .tar backups predate the manifest and remain supported.
   }
 
-  return { database, originals };
+  return { database, originals, documents };
 }
 
 function tableColumns(database: Database.Database, table: string): string[] {
@@ -152,6 +162,7 @@ function tableColumns(database: Database.Database, table: string): string[] {
 function validateDatabase(
   databasePath: string,
   originals: string,
+  documents: string,
   current: Database.Database,
   migrationsFolder: string
 ): RestoreStats {
@@ -188,6 +199,18 @@ function validateDatabase(
         fsSync.accessSync(filename);
       } catch {
         throw new Error(`The backup is missing original image ${path.basename(filename)}.`);
+      }
+    }
+
+    const attached = restored
+      .prepare('SELECT storage_key AS storageKey, original_name AS name FROM lens_documents')
+      .all() as { storageKey: string; name: string }[];
+    for (const document of attached) {
+      if (
+        document.storageKey !== path.basename(document.storageKey) ||
+        !fsSync.existsSync(path.join(documents, document.storageKey))
+      ) {
+        throw new Error(`The backup is missing document ${document.name}.`);
       }
     }
 
@@ -242,6 +265,11 @@ async function swapImageDirectories(stage: string, paths: RestorePaths) {
       current: paths.thumbnails,
       next: path.join(stage, 'thumbnails'),
       previous: path.join(stage, 'previous-thumbnails')
+    },
+    {
+      current: paths.documents,
+      next: path.join(stage, 'documents'),
+      previous: path.join(stage, 'previous-documents')
     }
   ];
   await Promise.all([fs.mkdir(replacements[1].next), fs.mkdir(replacements[2].next)]);
@@ -283,6 +311,7 @@ export async function restoreBackup(file: File, options: RestoreOptions): Promis
     const stats = validateDatabase(
       extracted.database,
       extracted.originals,
+      extracted.documents,
       options.sqlite,
       options.migrationsFolder
     );

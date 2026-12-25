@@ -72,7 +72,11 @@ function make(labels: string[], prefix: string): ChallengeEntry[] {
     return {
       id: `${prefix}-${bare}`,
       label,
-      hint: hints[bare] ?? `Find an unexpected way to use ${label.toLowerCase()}.`,
+      hint:
+        hints[bare] ??
+        (prefix === 'constraint'
+          ? 'Hold to this for every frame you take.'
+          : `Find an unexpected way to use ${label.toLowerCase()}.`),
       tags: specialTags[bare] ?? ['general'],
       difficulty: easy.has(bare) ? 'easy' : bold.has(bare) ? 'bold' : 'medium'
     };

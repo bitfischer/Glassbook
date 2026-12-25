@@ -10,8 +10,16 @@
 // Pure, browser-safe counterparts of the SQL in `$lib/server/lenses`. They let the offline mirror
 // answer the same questions as the server; tests/unit/offline.test.ts keeps both in step.
 
-import type { CollectionSummary, Facets, LensEntryView, LensView } from '$lib/catalogue-types';
+import type {
+  CollectionSummary,
+  Facets,
+  LensEntryView,
+  LensView,
+  PeerLens
+} from '$lib/catalogue-types';
 import type { MatchingLens } from '$lib/challenges';
+import { splitTags } from '$lib/domain';
+import { matchesSearch } from '$lib/search';
 
 const STORY_LENGTH = 280;
 
@@ -55,7 +63,8 @@ const sorters: Record<string, (a: LensView, b: LensView, direction: 1 | -1) => n
 };
 
 export function filterLenses(all: LensView[], params: URLSearchParams): LensView[] {
-  const q = params.get('q')?.trim().toLowerCase();
+  const q = params.get('q')?.trim();
+  const tag = params.get('tag')?.toLowerCase();
   const manufacturer = params.get('manufacturer');
   const mount = params.get('mount');
   const condition = params.get('condition');
@@ -67,7 +76,8 @@ export function filterLenses(all: LensView[], params: URLSearchParams): LensView
   const year = Number(params.get('year'));
 
   const matches = all.filter((lens) => {
-    if (q && !`${lens.manufacturer} ${lens.model}`.toLowerCase().includes(q)) return false;
+    if (q && !matchesSearch(lens.searchText, q)) return false;
+    if (tag && !splitTags(lens.tags).some((item) => item.toLowerCase() === tag)) return false;
     if (manufacturer && lens.manufacturer !== manufacturer) return false;
     if (mount && lens.mount !== mount) return false;
     if (condition && lens.condition !== condition) return false;
@@ -116,6 +126,60 @@ export function summarize(lenses: LensView[]): CollectionSummary {
   };
 }
 
+export function collectTags(lenses: Pick<LensView, 'tags'>[]): string[] {
+  return splitTags(lenses.map((lens) => lens.tags ?? '').join(',')).sort((a, b) =>
+    a.localeCompare(b)
+  );
+}
+
+const HOME_RECENT = 4;
+const HOME_MEMORIES = 3;
+
+export function peersOf(lenses: LensView[]): PeerLens[] {
+  return lenses
+    .filter(
+      (lens) =>
+        (lens.ownership === 'owned' || lens.ownership === 'borrowed') && lens.focalMinMm !== null
+    )
+    .map((lens) => ({
+      id: lens.id,
+      name: `${lens.manufacturer} ${lens.model}`,
+      focalMinMm: lens.focalMinMm as number,
+      focalMaxMm: lens.focalMaxMm ?? (lens.focalMinMm as number)
+    }))
+    .sort((a, b) => a.focalMinMm - b.focalMinMm || a.id - b.id);
+}
+
+// Everything the home page shows besides the lens of the day.
+export function homeArchive(
+  lenses: LensView[],
+  entries: Pick<LensEntryView, 'id' | 'lensId' | 'type' | 'body' | 'eventDate' | 'createdAt'>[]
+) {
+  const byId = new Map(lenses.map((lens) => [lens.id, lens]));
+  const when = (entry: (typeof entries)[number]) =>
+    entry.eventDate ?? new Date(entry.createdAt).toISOString().slice(0, 10);
+  return {
+    peers: peersOf(lenses),
+    recent: [...lenses]
+      .sort((a, b) => b.createdAt - a.createdAt || b.id - a.id)
+      .slice(0, HOME_RECENT),
+    memories: entries
+      .filter((entry) => entry.type === 'memory' && byId.has(entry.lensId))
+      .sort((a, b) => when(b).localeCompare(when(a)) || b.id - a.id)
+      .slice(0, HOME_MEMORIES)
+      .map((entry) => {
+        const lens = byId.get(entry.lensId)!;
+        return {
+          id: entry.id,
+          lensId: lens.id,
+          lensName: `${lens.manufacturer} ${lens.model}`,
+          date: entry.eventDate,
+          text: clip(entry.body)
+        };
+      })
+  };
+}
+
 export function buildFacets(manufacturers: string[], mounts: string[], lenses: LensView[]): Facets {
   const years = [
     ...new Set(lenses.flatMap((lens) => (lens.releaseYear === null ? [] : [lens.releaseYear])))
@@ -123,7 +187,8 @@ export function buildFacets(manufacturers: string[], mounts: string[], lenses: L
   return {
     manufacturers: manufacturers.map((name) => ({ name })),
     mounts: mounts.map((name) => ({ name })),
-    years: years.sort((a, b) => b - a).map((year) => ({ year }))
+    years: years.sort((a, b) => b - a).map((year) => ({ year })),
+    tags: collectTags(lenses)
   };
 }
 

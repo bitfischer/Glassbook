@@ -45,6 +45,16 @@ export async function buildImageDerivatives(source: Buffer): Promise<{
   return { gallery, thumbnail };
 }
 
+// Phones do not need the full gallery image. Made on first request from the gallery file.
+export async function ensureMediumImage(gallery: string, medium: string): Promise<void> {
+  if (!(await missing(medium))) return;
+  const resized = await sharp(await fs.readFile(gallery))
+    .resize({ width: 1100, height: 1100, fit: 'inside', withoutEnlargement: true })
+    .webp({ quality: 82 })
+    .toBuffer();
+  await writeAtomicallyIfMissing(medium, resized);
+}
+
 async function missing(filename: string): Promise<boolean> {
   try {
     await fs.access(filename);

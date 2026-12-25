@@ -8,7 +8,8 @@
 -->
 
 <script lang="ts">
-  type IconName = 'home' | 'collection' | 'add' | 'challenge' | 'settings' | 'back';
+  type IconName =
+    'home' | 'collection' | 'add' | 'challenge' | 'settings' | 'back' | 'search' | 'sun' | 'moon';
 
   let { name }: { name: IconName } = $props();
 </script>
@@ -31,6 +32,14 @@
     <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
     <circle cx="16" cy="7" r="2" />
     <circle cx="8" cy="17" r="2" />
+  {:else if name === 'search'}
+    <circle cx="11" cy="11" r="6" />
+    <path d="m16 16 4 4" />
+  {:else if name === 'sun'}
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" />
+  {:else if name === 'moon'}
+    <path d="M19 14.5A7.5 7.5 0 0 1 9.500 5a7.5 7.5 0 1 0 9.500 9.500z" />
   {:else if name === 'back'}
     <path d="m14 6-6 6 6 6" />
   {/if}
