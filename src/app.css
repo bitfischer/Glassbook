@@ -3360,3 +3360,54 @@ h3 {
 .focal-detail a:hover span {
   text-decoration: underline;
 }
+
+/* A large collection needs more lenses on screen at once. */
+.lens-grid {
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+}
+@media (max-width: 760px) {
+  .lens-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+  .lens-grid .lens-content {
+    padding: 0.6rem 0.65rem 0.75rem;
+  }
+  .lens-grid .lens-content h2 {
+    font-size: 1rem;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+  .lens-grid .engraving {
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
+    font-size: 0.75rem;
+  }
+  .ledger tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15rem 0.8rem;
+    padding: 0.6rem 0.75rem;
+  }
+  .ledger tbody th {
+    flex: 0 0 100%;
+    padding: 0;
+  }
+  .ledger tbody td,
+  .ledger tbody td.amount {
+    display: block;
+    width: auto;
+    padding: 0;
+    border: 0;
+  }
+  .ledger tbody td::before {
+    content: none;
+  }
+  .ledger tbody td.amount::before {
+    margin-right: 0.35rem;
+    content: attr(data-label);
+  }
+  .ledger tbody td:empty {
+    display: none;
+  }
+}

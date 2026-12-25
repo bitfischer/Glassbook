@@ -12,9 +12,10 @@
 
   let { min, max, mount }: { min: number; max: number; mount: string | null } = $props();
 
-  const wide = $derived(diagonalAngle(min));
-  const tight = $derived(diagonalAngle(max));
+  // A smaller sensor sees less of the image, so the mount decides the real angle.
   const crop = $derived(cropFactor(mount));
+  const wide = $derived(diagonalAngle(min * (crop ?? 1)));
+  const tight = $derived(diagonalAngle(max * (crop ?? 1)));
   const zoom = $derived(max !== min);
 
   function wedge(angle: number) {
@@ -35,12 +36,10 @@
   </svg>
   <figcaption>
     <strong>{zoom ? `${round(wide)}°–${round(tight)}°` : `${round(wide)}°`}</strong>
-    angle of view, diagonal on full frame
+    angle of view, diagonal {crop ? 'on this mount’s smaller sensor' : 'on full frame'}
     {#if crop}
       <span>
-        On this mount it frames like {Math.round(min * crop)}{zoom
-          ? `–${Math.round(max * crop)}`
-          : ''} mm.
+        Frames like {Math.round(min * crop)}{zoom ? `–${Math.round(max * crop)}` : ''} mm on full frame.
       </span>
     {/if}
   </figcaption>

@@ -22,6 +22,13 @@
   const currentView = $derived(
     data.query.view === 'list' || data.query.view === 'overview' ? data.query.view : 'grid'
   );
+  // A column nobody has filled in only costs width.
+  const recorded = $derived({
+    serial: data.lenses.some((lens) => lens.serialNumber),
+    stored: data.lenses.some((lens) => lens.storageLocation),
+    paid: data.lenses.some((lens) => lens.purchasePriceMinor !== null),
+    value: data.lenses.some((lens) => lens.estimatedValueMinor !== null)
+  });
   const dateSortActive = $derived(!data.query.sort || data.query.sort === 'added');
   const dateOrder = $derived(data.query.order === 'asc' ? 'asc' : 'desc');
   const filterChips = $derived(
@@ -309,15 +316,15 @@
             <th scope="col">Focal length</th>
             <th scope="col">Aperture</th>
             <th scope="col">Mount</th>
-            <th scope="col">Serial number</th>
-            <th scope="col">Stored in</th>
+            {#if recorded.serial}<th scope="col">Serial number</th>{/if}
+            {#if recorded.stored}<th scope="col">Stored in</th>{/if}
             <th scope="col">Condition</th>
-            <th scope="col" class="amount">Value</th>
+            {#if recorded.paid}<th scope="col" class="amount">Paid</th>{/if}
+            {#if recorded.value}<th scope="col" class="amount">Value</th>{/if}
           </tr>
         </thead>
         <tbody>
           {#each data.lenses as lens (lens.id)}
-            {@const value = lens.estimatedValueMinor ?? lens.purchasePriceMinor}
             <tr>
               <th scope="row">
                 <a href={`/lenses/${lens.id}`}>
@@ -334,12 +341,24 @@
               <td data-label="Focal length">{focalLabel(lens) ?? ''}</td>
               <td data-label="Aperture">{lens.apertureMin ? `ƒ/${lens.apertureMin}` : ''}</td>
               <td data-label="Mount">{lens.mount ?? ''}</td>
-              <td data-label="Serial number">{lens.serialNumber ?? ''}</td>
-              <td data-label="Stored in">{lens.storageLocation ?? ''}</td>
+              {#if recorded.serial}<td data-label="Serial number">{lens.serialNumber ?? ''}</td
+                >{/if}
+              {#if recorded.stored}<td data-label="Stored in">{lens.storageLocation ?? ''}</td>{/if}
               <td data-label="Condition">{lens.condition}</td>
-              <td data-label="Value" class="amount"
-                >{value === null ? '' : money(value, lens.currency)}</td
-              >
+              {#if recorded.paid}
+                <td data-label="Paid" class="amount"
+                  >{lens.purchasePriceMinor === null
+                    ? ''
+                    : money(lens.purchasePriceMinor, lens.currency)}</td
+                >
+              {/if}
+              {#if recorded.value}
+                <td data-label="Value" class="amount"
+                  >{lens.estimatedValueMinor === null
+                    ? ''
+                    : money(lens.estimatedValueMinor, lens.currency)}</td
+                >
+              {/if}
             </tr>
           {/each}
         </tbody>

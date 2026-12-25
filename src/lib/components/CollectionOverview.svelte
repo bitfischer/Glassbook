@@ -19,8 +19,7 @@
   const peers = $derived(peersOf(lenses));
 </script>
 
-{#snippet bars(rows: Tally[])}
-  {@const top = Math.max(1, ...rows.map((row) => row.count))}
+{#snippet bars(rows: Tally[], top = Math.max(1, ...rows.map((row) => row.count)))}
   <ul class="bars">
     {#each rows as row}
       <li class:empty-row={!row.count}>
@@ -75,7 +74,13 @@
 
   <section>
     <h2>Makers</h2>
-    {@render bars(insights.makers)}
+    {@render bars(insights.makers.slice(0, 8))}
+    {#if insights.makers.length > 8}
+      <details class="gap">
+        <summary><span>{insights.makers.length - 8} more makers</span></summary>
+        {@render bars(insights.makers.slice(8), insights.makers[0].count)}
+      </details>
+    {/if}
   </section>
 
   {#if insights.decades.length}
