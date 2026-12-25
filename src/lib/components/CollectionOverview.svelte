@@ -9,7 +9,7 @@
 
 <script lang="ts">
   import type { LensView } from '$lib/catalogue-types';
-  import FocalRuler from '$lib/components/FocalRuler.svelte';
+  import FocalRange from '$lib/components/FocalRange.svelte';
   import { collectionInsights, type Tally } from '$lib/insights';
   import { peersOf } from '$lib/offline/catalogue';
   import { money } from '$lib/optics';
@@ -19,14 +19,12 @@
   const peers = $derived(peersOf(lenses));
 </script>
 
-{#snippet bars(rows: (Tally & { range?: string })[])}
+{#snippet bars(rows: Tally[])}
   {@const top = Math.max(1, ...rows.map((row) => row.count))}
   <ul class="bars">
     {#each rows as row}
       <li class:empty-row={!row.count}>
-        <span
-          >{row.label}{#if row.range}<small>{row.range}</small>{/if}</span
-        >
+        <span>{row.label}</span>
         <span class="bar" aria-hidden="true"
           ><i style:width={`${(row.count / top) * 100}%`}></i></span
         >
@@ -40,15 +38,10 @@
   <section class="overview-wide">
     <h2>Focal range</h2>
     {#if peers.length}
-      <FocalRuler lenses={peers} />
+      <FocalRange lenses={peers} />
     {:else}
       <p class="muted">No owned or borrowed lens here has a focal length.</p>
     {/if}
-  </section>
-
-  <section>
-    <h2>Coverage</h2>
-    {@render bars(insights.bands)}
   </section>
 
   <section>

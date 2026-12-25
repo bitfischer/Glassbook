@@ -2278,105 +2278,6 @@ h3 {
   pointer-events: none;
 }
 
-/* Focal ruler */
-.ruler {
-  --lane: 44px;
-  padding: 0 22px;
-}
-.ruler-track {
-  position: relative;
-}
-.ruler-target {
-  position: absolute;
-  top: 0;
-  bottom: 2.2rem;
-  width: 2px;
-  background: var(--accent);
-  transform: translateX(-50%);
-}
-.ruler-marks {
-  position: relative;
-  height: calc(var(--lanes) * var(--lane) + 4px);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.ruler-marks li {
-  position: absolute;
-  height: var(--lane);
-}
-.ruler-marks a {
-  position: absolute;
-  top: 0;
-  left: calc(var(--lane) / -2);
-  width: calc(100% + var(--lane));
-  height: 100%;
-}
-.ruler-marks a::after {
-  position: absolute;
-  top: 50%;
-  left: calc(var(--lane) / 2 - 5px);
-  right: calc(var(--lane) / 2 - 5px);
-  height: 10px;
-  border-radius: 5px;
-  background: var(--ink-soft);
-  content: '';
-  transform: translateY(-50%);
-  transition:
-    background 140ms ease-out,
-    height 140ms ease-out;
-}
-.ruler-marks a.zoom::after {
-  opacity: 0.75;
-}
-.ruler-marks a:hover::after,
-.ruler-marks a:focus-visible::after {
-  height: 14px;
-  background: var(--ink);
-  opacity: 1;
-}
-.ruler-marks a.current::after {
-  height: 14px;
-  background: var(--accent);
-  opacity: 1;
-}
-.ruler-scale {
-  position: relative;
-  height: 2.2rem;
-  border-top: 2px solid var(--ink);
-  background: repeating-linear-gradient(90deg, var(--line-strong) 0 1px, transparent 1px 1.25%)
-    top / 100% 6px no-repeat;
-}
-.ruler-scale span {
-  position: absolute;
-  top: 0;
-  padding-top: 0.75rem;
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  transform: translateX(-50%);
-}
-.ruler-scale span::before {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 2px;
-  height: 10px;
-  background: var(--ink);
-  content: '';
-}
-.ruler-readout {
-  min-height: 1.5rem;
-  margin: 0.25rem 0 0;
-  color: var(--muted);
-  font-size: 0.85rem;
-}
-.ruler-readout strong {
-  margin-right: 0.5rem;
-  color: var(--ink);
-  font-family: var(--font-mono);
-}
-
 /* Home */
 .home-heading {
   display: flex;
@@ -2675,10 +2576,6 @@ h3 {
   gap: 0.8rem;
   align-items: center;
   font-size: 0.875rem;
-}
-.bars small {
-  display: block;
-  color: var(--muted);
 }
 .bars .empty-row > span:first-child,
 .bars .empty-row strong {
@@ -3006,8 +2903,7 @@ h3 {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .home-slide,
-  .ruler-marks a::after {
+  .home-slide {
     transition: none;
   }
 }
@@ -3039,9 +2935,6 @@ h3 {
 }
 .manage-actions .small {
   min-width: 44px;
-}
-.bars small {
-  font-size: 0.75rem;
 }
 .ledger small {
   font-size: 0.75rem;
@@ -3327,4 +3220,143 @@ h3 {
   .collection-actions .filter-toggle {
     padding-inline: 0.4rem;
   }
+}
+
+/* Focal range: one column per classic focal length, its lenses listed below. */
+.focal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0 0 0.75rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.focal-legend span {
+  display: inline-flex;
+  gap: 0.45rem;
+  align-items: center;
+}
+.focal-legend i {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 2px;
+}
+.focal-range i.prime {
+  background: var(--ink-soft);
+}
+.focal-range i.zoom {
+  background: color-mix(in srgb, var(--ink-soft) 40%, var(--paper));
+}
+.focal-columns {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+.focal-columns button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: stretch;
+  gap: 0;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px 4px 0 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink);
+}
+.focal-columns button:hover {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+.focal-columns button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+}
+.focal-plot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  box-sizing: content-box;
+  height: 10rem;
+  padding-top: 1.75rem;
+  border-bottom: 2px solid var(--ink);
+}
+.focal-plot strong {
+  margin-bottom: 0.2rem;
+  font-size: 0.95rem;
+  line-height: 1;
+}
+.focal-plot i {
+  flex: 0 0 auto;
+  width: min(3rem, 66%);
+}
+.focal-plot strong + i {
+  border-radius: 4px 4px 0 0;
+}
+.focal-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+.focal-columns button.marked i.prime {
+  background: var(--accent);
+}
+.focal-columns button.marked i.zoom {
+  background: color-mix(in srgb, var(--accent) 45%, var(--paper));
+}
+.focal-columns button.marked .focal-label {
+  color: var(--accent-ink);
+  font-weight: 800;
+}
+.focal-columns button[aria-pressed='true'] .focal-label {
+  box-shadow: inset 0 -3px var(--ink);
+}
+.focal-axis {
+  margin: 0.4rem 0 1.25rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.focal-detail h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.15rem;
+}
+.focal-detail h3 span {
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+.focal-detail > button {
+  margin-top: 0.75rem;
+  min-height: 44px;
+}
+.focal-detail ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
+  column-gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.focal-detail a {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: center;
+  min-height: 44px;
+  border-bottom: 1px solid var(--line);
+}
+.focal-detail a strong {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+.focal-detail a.marked {
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+.focal-detail a:hover span {
+  text-decoration: underline;
 }

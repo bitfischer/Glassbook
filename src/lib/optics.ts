@@ -9,7 +9,6 @@
 
 import type { LensView } from '$lib/catalogue-types';
 
-export const FOCAL_MARKS = [14, 24, 35, 50, 85, 135, 200, 400];
 export const APERTURE_STOPS = [1, 1.4, 2, 2.8, 4, 5.6, 8, 11, 16, 22, 32];
 const FULL_FRAME_DIAGONAL = 43.267;
 
@@ -26,13 +25,6 @@ export function money(minor: number, currency: string): string {
   } catch {
     return `${(minor / 100).toFixed(2)} ${currency}`;
   }
-}
-
-// Focal lengths read on a logarithmic scale: 24→35 matters as much as 135→200.
-export function focalScale(values: number[]): (mm: number) => number {
-  const low = Math.log(Math.min(10, ...values));
-  const high = Math.log(Math.max(500, ...values));
-  return (mm) => ((Math.log(mm) - low) / (high - low)) * 100;
 }
 
 // One f-stop is one equal step; the scale runs from f/0.7 to f/45.

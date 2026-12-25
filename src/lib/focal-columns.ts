@@ -1,0 +1,48 @@
+/**
+ * Glassbook
+ * Copyright 2026 bitfischer.de
+ *
+ * @author  bitfischer.de
+ * @version 1.0.0
+ * @license MIT
+ */
+
+import type { PeerLens } from '$lib/catalogue-types';
+
+// Named after the classic focal length each range is known by.
+export const FOCAL_COLUMNS = [
+  { label: '≤17', title: 'Ultra wide', from: 0, to: 18 },
+  { label: '21', title: 'Very wide', from: 18, to: 24 },
+  { label: '28', title: 'Wide', from: 24, to: 31 },
+  { label: '35', title: 'Semi wide', from: 31, to: 43 },
+  { label: '50', title: 'Normal', from: 43, to: 70 },
+  { label: '85', title: 'Portrait', from: 70, to: 106 },
+  { label: '135', title: 'Tele', from: 106, to: 176 },
+  { label: '200+', title: 'Long tele', from: 176, to: Infinity }
+];
+
+export const columnRange = ({ from, to }: { from: number; to: number }) =>
+  from === 0 ? `under ${to} mm` : to === Infinity ? `${from} mm and up` : `${from}–${to - 1} mm`;
+
+const inRange = (mm: number, { from, to }: { from: number; to: number }) => mm >= from && mm < to;
+
+export const columnOf = (mm: number) => FOCAL_COLUMNS.findIndex((column) => inRange(mm, column));
+
+// A prime stands in one column; a zoom in every column its range reaches.
+export function focalColumns(lenses: PeerLens[]) {
+  const sorted = [...lenses].sort(
+    (a, b) => a.focalMinMm - b.focalMinMm || a.focalMaxMm - b.focalMaxMm || a.id - b.id
+  );
+  return FOCAL_COLUMNS.map((column) => ({
+    ...column,
+    primes: sorted.filter(
+      (lens) => lens.focalMinMm === lens.focalMaxMm && inRange(lens.focalMinMm, column)
+    ),
+    zooms: sorted.filter(
+      (lens) =>
+        lens.focalMinMm !== lens.focalMaxMm &&
+        lens.focalMinMm < column.to &&
+        lens.focalMaxMm >= column.from
+    )
+  }));
+}

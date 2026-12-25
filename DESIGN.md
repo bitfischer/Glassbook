@@ -119,7 +119,7 @@ It is not a generic SaaS dashboard (no cold blue-gray admin chrome, KPI-tile sty
 - Ambient shadows that lift on hover; the top bar is a blurred glass strip.
 - Flat paper background, with no ruling or glows.
 - Photos sit on a dark stage in both themes, because glass is read against black.
-- Engraved barrel scales (focal ruler, aperture scale, angle of view) are the signature graphics.
+- Engraved barrel scales (aperture scale, angle of view) are the signature graphics.
 - Light and dark themes both first-class, with a manual toggle and system default.
 
 ## Colors
@@ -240,7 +240,7 @@ The iris-aperture mark with a serif wordmark. On hover of the brand link the ora
 
 ### Challenge Wheel (signature)
 
-A nine-blade iris dial on the dark stage turns on each spin and reads out the focal length. The brief sits beside it, with the parts as ruled rows that can be locked (ink fill). Matching lenses follow, with today's focal length marked on the focal ruler.
+A nine-blade iris dial on the dark stage turns on each spin and reads out the focal length. The brief sits beside it, with the parts as ruled rows that can be locked (ink fill). Matching lenses follow, with today's focal length marked on the focal range chart.
 
 ### Lens of the day (home)
 
@@ -249,7 +249,7 @@ A two-column feature card: a bounded 4:3 photo stage (max 68vh) with arrows, dot
 ## Archive surfaces
 
 - **Stage** (`--stage` #121418, `--stage-ink`, `--stage-soft`, `--stage-line`): home feature, grid covers, thumbnails. The same in light and dark.
-- **Focal ruler:** logarithmic mm scale with one mark per owned or borrowed lens, zooms as bars. Marks are 44px targets, or 24px (WCAG AA minimum) once a large collection would need more than six lanes; crowded marks move to their own lane. Orange marks the lens in focus. Used on home, overview and lens page.
+- **Focal range:** column chart of lens counts by classic focal length (≤17 to 200+). Primes solid, zooms a lighter step of the same ink, counted in each range they cover. The column in question is orange. Choosing a column lists its lenses below. Used on home, overview, lens and challenge pages.
 - **Aperture scale and angle of view:** on the lens page plate only.
 - **Ledger:** the list view is a table with mono values; on phones each row becomes a labelled block.
 - **Global search:** in the top bar from 1200px; the collection page has its own field. `/` focuses it.

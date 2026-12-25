@@ -9,7 +9,7 @@
 
 <script lang="ts">
   import { SvelteSet } from 'svelte/reactivity';
-  import FocalRuler from '$lib/components/FocalRuler.svelte';
+  import FocalRange from '$lib/components/FocalRange.svelte';
   import {
     composeChallenge,
     challengeDimensions,
@@ -159,11 +159,10 @@
       </p>
     {/if}
     {#if data.lenses.length}
-      <FocalRuler
+      <FocalRange
         lenses={data.lenses}
         highlight={challenge.matchingLenses.map((lens) => lens.id)}
         target={challenge.focalLength.mm}
-        label="Your lenses against today's focal length"
       />
     {/if}
   </section>

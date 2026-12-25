@@ -9,7 +9,7 @@
 
 <script lang="ts">
   import { onMount } from 'svelte';
-  import FocalRuler from '$lib/components/FocalRuler.svelte';
+  import FocalRange from '$lib/components/FocalRange.svelte';
   import { focalLabel } from '$lib/optics';
 
   let { data } = $props();
@@ -187,7 +187,7 @@
       <h2 id="range-heading">Your range</h2>
       <a href="/lenses?view=overview">Collection overview</a>
     </div>
-    <FocalRuler lenses={data.peers} current={lens?.id} />
+    <FocalRange lenses={data.peers} current={lens?.id} />
   </section>
 {/if}
 

@@ -11,7 +11,7 @@
   import { page } from '$app/state';
   import AngleOfView from '$lib/components/AngleOfView.svelte';
   import ApertureScale from '$lib/components/ApertureScale.svelte';
-  import FocalRuler from '$lib/components/FocalRuler.svelte';
+  import FocalRange from '$lib/components/FocalRange.svelte';
   import Gallery from '$lib/components/Gallery.svelte';
   import LensDocuments from '$lib/components/LensDocuments.svelte';
   import { splitTags } from '$lib/domain';
@@ -163,7 +163,7 @@
 {#if data.peers.some((peer) => peer.id === data.lens.id) && data.peers.length > 1}
   <section class="lens-section" aria-labelledby="place-heading">
     <h2 id="place-heading">Where it sits in your range</h2>
-    <FocalRuler lenses={data.peers} current={data.lens.id} />
+    <FocalRange lenses={data.peers} current={data.lens.id} />
   </section>
 {/if}
 
