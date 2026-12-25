@@ -80,6 +80,8 @@ export type PeerLens = {
   name: string;
   focalMinMm: number;
   focalMaxMm: number;
+  /** 1 on full frame, 1.5 on an APS-C mount. */
+  crop: number;
 };
 
 export type CollectionSummary = {

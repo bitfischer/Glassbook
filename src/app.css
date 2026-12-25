@@ -3411,3 +3411,14 @@ h3 {
     display: none;
   }
 }
+.focal-detail small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+.lens-match-list small {
+  margin-left: 0.5rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+}

@@ -150,7 +150,16 @@
     {#if challenge.matchingLenses.length}
       <ul class="lens-match-list">
         {#each challenge.matchingLenses as lens (lens.id)}
-          <li><a href={'/lenses/' + lens.id}>{lens.name}</a></li>
+          <li>
+            <a href={'/lenses/' + lens.id}
+              >{lens.name}{#if lens.crop && lens.crop !== 1}<small
+                  >APS-C, frames like {Math.round(lens.focalMinMm * lens.crop)}{lens.focalMaxMm !==
+                  lens.focalMinMm
+                    ? `–${Math.round(lens.focalMaxMm * lens.crop)}`
+                    : ''} mm</small
+                >{/if}</a
+            >
+          </li>
         {/each}
       </ul>
     {:else}

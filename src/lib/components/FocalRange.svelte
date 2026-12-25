@@ -9,7 +9,7 @@
 
 <script lang="ts">
   import type { PeerLens } from '$lib/catalogue-types';
-  import { columnOf, columnRange, focalColumns } from '$lib/focal-columns';
+  import { columnOf, columnRange, equivalent, focalColumns } from '$lib/focal-columns';
 
   let {
     lenses,
@@ -33,7 +33,7 @@
   const initial = $derived.by(() => {
     if (target) return columnOf(target);
     const own = lenses.find((lens) => lens.id === current);
-    return own ? columnOf(own.focalMinMm) : totals.indexOf(Math.max(...totals));
+    return own ? columnOf(equivalent(own).min) : totals.indexOf(Math.max(...totals));
   });
   // Long columns would bury the rest of the page, so the list starts short.
   const SHORT = 6;
@@ -55,10 +55,7 @@
     all = false;
   });
 
-  const range = (lens: PeerLens) =>
-    lens.focalMinMm === lens.focalMaxMm
-      ? `${lens.focalMinMm} mm`
-      : `${lens.focalMinMm}–${lens.focalMaxMm} mm`;
+  const range = (min: number, max: number) => (min === max ? `${min} mm` : `${min}–${max} mm`);
   const holds = (index: number) =>
     target
       ? columnOf(target) === index
@@ -95,7 +92,9 @@
       </button>
     {/each}
   </div>
-  <p class="focal-axis">Focal length in mm. Choose a column to see its lenses.</p>
+  <p class="focal-axis">
+    Full-frame equivalent in mm: APS-C lenses count at 1.5×. Choose a column to see its lenses.
+  </p>
 
   <div class="focal-detail" aria-live="polite">
     <h3>{open.title} <span>{columnRange(open)}</span></h3>
@@ -107,7 +106,11 @@
               href={`/lenses/${lens.id}`}
               class:marked={marked(lens.id)}
               aria-current={lens.id === current ? 'true' : undefined}
-              ><strong>{range(lens)}</strong><span>{lens.name}</span></a
+              ><strong>{range(equivalent(lens).min, equivalent(lens).max)}</strong><span
+                >{lens.name}{#if lens.crop !== 1}<small
+                    >APS-C, {range(lens.focalMinMm, lens.focalMaxMm)}</small
+                  >{/if}</span
+              ></a
             >
           </li>
         {/each}

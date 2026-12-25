@@ -10,11 +10,12 @@
 import { describe, expect, it } from 'vitest';
 import { columnOf, columnRange, FOCAL_COLUMNS, focalColumns } from '../../src/lib/focal-columns';
 
-const lens = (id: number, focalMinMm: number, focalMaxMm = focalMinMm) => ({
+const lens = (id: number, focalMinMm: number, focalMaxMm = focalMinMm, crop = 1) => ({
   id,
   name: `Lens ${id}`,
   focalMinMm,
-  focalMaxMm
+  focalMaxMm,
+  crop
 });
 
 describe('focal columns', () => {
@@ -31,6 +32,12 @@ describe('focal columns', () => {
       []
     ]);
     expect(columns.map((column) => column.zooms.length)).toEqual([0, 0, 1, 1, 1, 1, 0, 0]);
+  });
+
+  it('places and sorts APS-C lenses by their full-frame equivalent', () => {
+    const columns = focalColumns([lens(1, 56, 56, 1.5), lens(2, 80), lens(3, 35, 35, 1.5)]);
+    expect(columns[4].primes.map((l) => l.id)).toEqual([3]);
+    expect(columns[5].primes.map((l) => l.id)).toEqual([2, 1]);
   });
 
   it('covers every focal length without gaps', () => {

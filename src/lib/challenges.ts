@@ -26,7 +26,14 @@ export type ChallengeEntry = {
   difficulty: 'easy' | 'medium' | 'bold';
 };
 export type FocalLengthEntry = ChallengeEntry & { mm: number };
-export type MatchingLens = { id: number; name: string; focalMinMm: number; focalMaxMm: number };
+export type MatchingLens = {
+  id: number;
+  name: string;
+  focalMinMm: number;
+  focalMaxMm: number;
+  /** 1 (or absent) on full frame, 1.5 on an APS-C mount. */
+  crop?: number;
+};
 export type PhotographyChallenge = {
   seed: string;
   subject: ChallengeEntry;
@@ -414,6 +421,15 @@ function compatible(entry: ChallengeEntry, chosen: ChallengeEntry[]) {
     (entry.requires?.every((tag) => all.has(tag)) ?? true)
   );
 }
+// A brief's focal length is a full-frame one. Cropped equivalents rarely land on it exactly
+// (35 mm on APS-C frames like 52.5 mm), so they may miss by a little.
+const CROP_TOLERANCE = 0.06;
+export function framesLike(lens: MatchingLens, mm: number): boolean {
+  const crop = lens.crop ?? 1;
+  const slack = crop === 1 ? 0 : CROP_TOLERANCE;
+  return lens.focalMinMm * crop <= mm * (1 + slack) && lens.focalMaxMm * crop >= mm * (1 - slack);
+}
+
 export function composeChallenge(
   seed: string,
   lenses: MatchingLens[] = [],
@@ -432,7 +448,7 @@ export function composeChallenge(
     let pool: ChallengeEntry[] = challengeCatalogue[dimension];
     if (dimension === 'focalLength' && lenses.length) {
       const owned = challengeCatalogue.focalLength.filter(({ mm }) =>
-        lenses.some((lens) => lens.focalMinMm <= mm && lens.focalMaxMm >= mm)
+        lenses.some((lens) => framesLike(lens, mm))
       );
       if (owned.length) pool = owned;
     }
@@ -442,8 +458,6 @@ export function composeChallenge(
     result[dimension] = choice as never;
     chosen.push(choice);
   }
-  const matchingLenses = lenses.filter(
-    (lens) => lens.focalMinMm <= result.focalLength.mm && lens.focalMaxMm >= result.focalLength.mm
-  );
+  const matchingLenses = lenses.filter((lens) => framesLike(lens, result.focalLength.mm));
   return { seed, ...result, matchingLenses, usedOwnedFocalLength: matchingLenses.length > 0 };
 }

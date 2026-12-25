@@ -17,6 +17,7 @@ import type {
   LensView,
   PeerLens
 } from '$lib/catalogue-types';
+import { cropFactor } from '$lib/optics';
 import type { MatchingLens } from '$lib/challenges';
 import { splitTags } from '$lib/domain';
 import { matchesSearch } from '$lib/search';
@@ -145,9 +146,10 @@ export function peersOf(lenses: LensView[]): PeerLens[] {
       id: lens.id,
       name: `${lens.manufacturer} ${lens.model}`,
       focalMinMm: lens.focalMinMm as number,
-      focalMaxMm: lens.focalMaxMm ?? (lens.focalMinMm as number)
+      focalMaxMm: lens.focalMaxMm ?? (lens.focalMinMm as number),
+      crop: cropFactor(lens.mount) ?? 1
     }))
-    .sort((a, b) => a.focalMinMm - b.focalMinMm || a.id - b.id);
+    .sort((a, b) => a.focalMinMm * a.crop - b.focalMinMm * b.crop || a.id - b.id);
 }
 
 // Everything the home page shows besides the lens of the day.
@@ -192,7 +194,7 @@ export function buildFacets(manufacturers: string[], mounts: string[], lenses: L
   };
 }
 
-export function ownedChallengeLenses(lenses: LensView[]): MatchingLens[] {
+export function ownedChallengeLenses(lenses: LensView[]): (MatchingLens & { crop: number })[] {
   return lenses
     .filter((lens) => lens.ownership === 'owned' && lens.focalMinMm !== null)
     .sort(byName)
@@ -200,7 +202,8 @@ export function ownedChallengeLenses(lenses: LensView[]): MatchingLens[] {
       id: lens.id,
       name: `${lens.manufacturer} ${lens.model}`,
       focalMinMm: lens.focalMinMm as number,
-      focalMaxMm: lens.focalMaxMm ?? (lens.focalMinMm as number)
+      focalMaxMm: lens.focalMaxMm ?? (lens.focalMinMm as number),
+      crop: cropFactor(lens.mount) ?? 1
     }));
 }
 

@@ -12,6 +12,7 @@ import {
   challengeCatalogue,
   challengeDimensions,
   composeChallenge,
+  framesLike,
   type MatchingLens
 } from '../../src/lib/challenges';
 
@@ -63,5 +64,15 @@ describe('photography challenges', () => {
     expect(next.subject).toEqual(first.subject);
     expect(next.technique).toEqual(first.technique);
     expect(next.style).toEqual(first.style);
+  });
+});
+
+describe('crop factor', () => {
+  const apsc = { id: 9, name: 'APS-C 35', focalMinMm: 35, focalMaxMm: 35, crop: 1.5 };
+
+  it('matches an APS-C lens by what it frames like', () => {
+    expect([35, 50, 55, 85].map((mm) => framesLike(apsc, mm))).toEqual([false, true, true, false]);
+    expect(framesLike({ ...apsc, crop: 1 }, 35)).toBe(true);
+    expect(framesLike({ ...apsc, crop: 1 }, 36)).toBe(false);
   });
 });

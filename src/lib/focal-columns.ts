@@ -28,21 +28,28 @@ const inRange = (mm: number, { from, to }: { from: number; to: number }) => mm >
 
 export const columnOf = (mm: number) => FOCAL_COLUMNS.findIndex((column) => inRange(mm, column));
 
+// What a lens frames like on full frame, so that APS-C and full-frame glass compare.
+export const equivalent = (lens: PeerLens) => ({
+  min: Math.round(lens.focalMinMm * lens.crop),
+  max: Math.round(lens.focalMaxMm * lens.crop)
+});
+
 // A prime stands in one column; a zoom in every column its range reaches.
 export function focalColumns(lenses: PeerLens[]) {
   const sorted = [...lenses].sort(
-    (a, b) => a.focalMinMm - b.focalMinMm || a.focalMaxMm - b.focalMaxMm || a.id - b.id
+    (a, b) =>
+      equivalent(a).min - equivalent(b).min || equivalent(a).max - equivalent(b).max || a.id - b.id
   );
   return FOCAL_COLUMNS.map((column) => ({
     ...column,
     primes: sorted.filter(
-      (lens) => lens.focalMinMm === lens.focalMaxMm && inRange(lens.focalMinMm, column)
+      (lens) => lens.focalMinMm === lens.focalMaxMm && inRange(equivalent(lens).min, column)
     ),
     zooms: sorted.filter(
       (lens) =>
         lens.focalMinMm !== lens.focalMaxMm &&
-        lens.focalMinMm < column.to &&
-        lens.focalMaxMm >= column.from
+        equivalent(lens).min < column.to &&
+        equivalent(lens).max >= column.from
     )
   }));
 }
