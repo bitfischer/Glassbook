@@ -2308,15 +2308,15 @@ h3 {
 .ruler-marks a {
   position: absolute;
   top: 0;
-  left: -22px;
-  width: calc(100% + 44px);
+  left: calc(var(--lane) / -2);
+  width: calc(100% + var(--lane));
   height: 100%;
 }
 .ruler-marks a::after {
   position: absolute;
   top: 50%;
-  left: 17px;
-  right: 17px;
+  left: calc(var(--lane) / 2 - 5px);
+  right: calc(var(--lane) / 2 - 5px);
   height: 10px;
   border-radius: 5px;
   background: var(--ink-soft);

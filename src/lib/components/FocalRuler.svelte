@@ -26,8 +26,11 @@
     label?: string;
   } = $props();
 
-  // Every mark is a 44px target, so marks closer than that move to their own lane.
-  const TARGET = 44;
+  // Marks closer than a target move to their own lane. A large collection would make 44px lanes
+  // taller than the screen, so it gets 24px targets, the accessibility minimum.
+  const ROOMY = 44;
+  const COMPACT = 24;
+  const MAX_ROOMY_LANES = 6;
 
   let width = $state(960);
   let pointed = $state<number>();
@@ -37,8 +40,8 @@
       ...(target ? [target] : [])
     ])
   );
-  const placed = $derived.by(() => {
-    const gap = (TARGET / Math.max(width, 1)) * 100;
+  function arrange(size: number) {
+    const gap = (size / Math.max(width, 1)) * 100;
     const lanes: number[] = [];
     const marks = [...lenses]
       .sort((a, b) => a.focalMinMm - b.focalMinMm || a.id - b.id)
@@ -50,7 +53,11 @@
         lanes[lane] = end;
         return { ...lens, start, size: end - start, lane };
       });
-    return { marks, lanes: Math.max(lanes.length, 1) };
+    return { marks, lanes: Math.max(lanes.length, 1), size };
+  }
+  const placed = $derived.by(() => {
+    const roomy = arrange(ROOMY);
+    return roomy.lanes > MAX_ROOMY_LANES ? arrange(COMPACT) : roomy;
   });
   const shown = $derived(
     lenses.find((l) => l.id === pointed) ?? lenses.find((l) => l.id === current)
@@ -66,7 +73,12 @@
     {#if target}
       <span class="ruler-target" style:left={`${position(target)}%`} aria-hidden="true"></span>
     {/if}
-    <ul class="ruler-marks" style:--lanes={placed.lanes} aria-label={label}>
+    <ul
+      class="ruler-marks"
+      style:--lanes={placed.lanes}
+      style:--lane={`${placed.size}px`}
+      aria-label={label}
+    >
       {#each placed.marks as mark (mark.id)}
         <li
           style:left={`${mark.start}%`}

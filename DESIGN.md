@@ -249,7 +249,7 @@ A two-column feature card: a bounded 4:3 photo stage (max 68vh) with arrows, dot
 ## Archive surfaces
 
 - **Stage** (`--stage` #121418, `--stage-ink`, `--stage-soft`, `--stage-line`): home feature, grid covers, thumbnails. The same in light and dark.
-- **Focal ruler:** logarithmic mm scale with one mark per owned or borrowed lens, zooms as bars. Each mark is a 44px target; crowded marks move to their own lane. Orange marks the lens in focus. Used on home, overview and lens page.
+- **Focal ruler:** logarithmic mm scale with one mark per owned or borrowed lens, zooms as bars. Marks are 44px targets, or 24px (WCAG AA minimum) once a large collection would need more than six lanes; crowded marks move to their own lane. Orange marks the lens in focus. Used on home, overview and lens page.
 - **Aperture scale and angle of view:** on the lens page plate only.
 - **Ledger:** the list view is a table with mono values; on phones each row becomes a labelled block.
 - **Global search:** in the top bar from 1200px; the collection page has its own field. `/` focuses it.
