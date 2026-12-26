@@ -8,7 +8,13 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { columnOf, columnRange, FOCAL_COLUMNS, focalColumns } from '../../src/lib/focal-columns';
+import {
+  columnOf,
+  columnRange,
+  FOCAL_COLUMNS,
+  focalColumns,
+  focalPosition
+} from '../../src/lib/focal-columns';
 
 const lens = (id: number, focalMinMm: number, focalMaxMm = focalMinMm, crop = 1) => ({
   id,
@@ -38,6 +44,13 @@ describe('focal columns', () => {
     const columns = focalColumns([lens(1, 56, 56, 1.5), lens(2, 80), lens(3, 35, 35, 1.5)]);
     expect(columns[4].primes.map((l) => l.id)).toEqual([3]);
     expect(columns[5].primes.map((l) => l.id)).toEqual([2, 1]);
+  });
+
+  it('lines a zoom bar up with the columns', () => {
+    expect(focalPosition(43)).toBe(4 / 8);
+    expect(focalPosition(50)).toBeGreaterThan(4 / 8);
+    expect(focalPosition(50)).toBeLessThan(5 / 8);
+    expect([5, 800].map(focalPosition)).toEqual([0, 1]);
   });
 
   it('covers every focal length without gaps', () => {

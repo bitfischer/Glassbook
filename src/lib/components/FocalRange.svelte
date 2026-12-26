@@ -9,7 +9,13 @@
 
 <script lang="ts">
   import type { PeerLens } from '$lib/catalogue-types';
-  import { columnOf, columnRange, equivalent, focalColumns } from '$lib/focal-columns';
+  import {
+    columnOf,
+    columnRange,
+    equivalent,
+    focalColumns,
+    focalPosition
+  } from '$lib/focal-columns';
 
   let {
     lenses,
@@ -26,7 +32,18 @@
 
   const columns = $derived(focalColumns(lenses));
   const totals = $derived(columns.map((column) => column.primes.length + column.zooms.length));
-  const top = $derived(Math.max(1, ...totals));
+  const top = $derived(Math.max(1, ...columns.map((column) => column.primes.length)));
+  const primes = $derived(columns.reduce((sum, column) => sum + column.primes.length, 0));
+  const zooms = $derived(
+    lenses
+      .filter((lens) => lens.focalMinMm !== lens.focalMaxMm)
+      .sort(
+        (a, b) =>
+          equivalent(a).min - equivalent(b).min ||
+          equivalent(a).max - equivalent(b).max ||
+          a.id - b.id
+      )
+  );
   const marked = (id: number) => id === current || highlight.includes(id);
 
   // Open on what the page is about: today's focal length, the lens in view, else the fullest column.
@@ -41,13 +58,17 @@
   let all = $state(false);
   const selected = $derived(picked ?? initial);
   const open = $derived(columns[selected]);
-  const listed = $derived([...open.primes, ...open.zooms]);
   // The lens in view and today's matches are never folded away.
   const shown = $derived(
-    all || listed.length <= SHORT + 2
-      ? listed
-      : listed.filter((lens, index) => index < SHORT || marked(lens.id))
+    all || open.primes.length <= SHORT + 2
+      ? open.primes
+      : open.primes.filter((lens, index) => index < SHORT || marked(lens.id))
   );
+  const reaching = $derived(new Set(open.zooms.map((lens) => lens.id)));
+  const select = (index: number) => {
+    picked = index;
+    all = false;
+  };
   $effect(() => {
     void current;
     void target;
@@ -57,48 +78,92 @@
 
   const range = (min: number, max: number) => (min === max ? `${min} mm` : `${min}–${max} mm`);
   const holds = (index: number) =>
-    target
-      ? columnOf(target) === index
-      : [...columns[index].primes, ...columns[index].zooms].some((lens) => lens.id === current);
+    target ? columnOf(target) === index : columns[index].primes.some((lens) => lens.id === current);
+  const percent = (share: number) => `${share * 100}%`;
 </script>
 
 <div class="focal-range" data-swipe-navigation-exempt>
-  <p class="focal-legend">
-    <span><i class="prime"></i>Primes</span>
-    <span><i class="zoom"></i>Zooms, counted in each range they cover</span>
-  </p>
-  <div class="focal-columns" role="group" aria-label="Lenses by focal length">
-    {#each columns as column, index (column.label)}
-      <button
-        type="button"
-        class:marked={holds(index)}
-        aria-pressed={index === selected}
-        aria-label={`${columnRange(column)}: ${column.primes.length} primes, ${column.zooms.length} zooms`}
-        onclick={() => {
-          picked = index;
-          all = false;
-        }}
-      >
-        <span class="focal-plot">
-          <strong>{totals[index]}</strong>
-          {#if column.zooms.length}
-            <i class="zoom" style:height={`${(column.zooms.length / top) * 100}%`}></i>
-          {/if}
-          {#if column.primes.length}
-            <i class="prime" style:height={`${(column.primes.length / top) * 100}%`}></i>
-          {/if}
-        </span>
-        <span class="focal-label">{column.label}</span>
-      </button>
-    {/each}
-  </div>
+  {#if primes}
+    <section class="focal-chart">
+      <h3>Primes <span>{primes}</span></h3>
+      <div class="focal-columns" role="group" aria-label="Primes by focal length">
+        {#each columns as column, index (column.label)}
+          {@const count = column.primes.length}
+          <button
+            type="button"
+            class:marked={holds(index)}
+            aria-pressed={index === selected}
+            aria-label={`${columnRange(column)}: ${count} primes`}
+            onclick={() => select(index)}
+          >
+            <span class="focal-plot">
+              <strong>{count}</strong>
+              {#if count}
+                <i class="prime" style:height={percent(count / top)}></i>
+              {/if}
+            </span>
+            <span class="focal-label">{column.label}</span>
+          </button>
+        {/each}
+      </div>
+    </section>
+  {/if}
+  {#if zooms.length}
+    <section class="focal-chart">
+      <h3>Zooms <span>{zooms.length}</span> <small>each bar is one lens</small></h3>
+      <div class="focal-columns focal-scale" role="group" aria-label="Zooms by focal length">
+        {#each columns as column, index (column.label)}
+          <button
+            type="button"
+            aria-pressed={index === selected}
+            aria-label={`${columnRange(column)}: ${column.zooms.length} zooms`}
+            onclick={() => select(index)}><span class="focal-label">{column.label}</span></button
+          >
+        {/each}
+      </div>
+      <div class="focal-spans">
+        <span class="focal-band" style:left={percent(selected / columns.length)}></span>
+        {#if target}
+          <span class="focal-target" style:left={percent(focalPosition(target))}></span>
+        {/if}
+        <ul>
+          {#each zooms as lens (lens.id)}
+            {@const { min, max } = equivalent(lens)}
+            <li>
+              <a
+                href={`/lenses/${lens.id}`}
+                class:marked={marked(lens.id)}
+                class:outside={!reaching.has(lens.id) && !marked(lens.id)}
+                aria-current={lens.id === current ? 'true' : undefined}
+              >
+                <span class="focal-name"
+                  ><strong>{range(min, max)}</strong>
+                  {lens.name}{#if lens.crop !== 1}<small
+                      >APS-C, {range(lens.focalMinMm, lens.focalMaxMm)}</small
+                    >{/if}</span
+                >
+                <span class="focal-track" aria-hidden="true"
+                  ><i
+                    style:left={percent(focalPosition(min))}
+                    style:width={percent(focalPosition(max) - focalPosition(min))}
+                  ></i></span
+                >
+              </a>
+            </li>
+          {/each}
+        </ul>
+      </div>
+    </section>
+  {/if}
   <p class="focal-axis">
-    Full-frame equivalent in mm: APS-C lenses count at 1.5×. Choose a column to see its lenses.
+    Full-frame equivalent in mm: APS-C lenses count at 1.5×. Choose a range to see its primes and
+    the zooms that reach it.
   </p>
 
   <div class="focal-detail" aria-live="polite">
     <h3>{open.title} <span>{columnRange(open)}</span></h3>
-    {#if totals[selected]}
+    {#if shown.length}
+      <h4>Primes</h4>
       <ul>
         {#each shown as lens (lens.id)}
           <li>
@@ -115,12 +180,18 @@
           </li>
         {/each}
       </ul>
-      {#if shown.length < listed.length}
+      {#if shown.length < open.primes.length}
         <button type="button" class="ghost small" onclick={() => (all = true)}
-          >Show all {listed.length}</button
+          >Show all {open.primes.length}</button
         >
       {/if}
-    {:else}
+    {/if}
+    {#if open.zooms.length}
+      <p class="muted">
+        {open.zooms.length === 1 ? '1 zoom reaches' : `${open.zooms.length} zooms reach`} this range,
+        shown in full colour above.
+      </p>
+    {:else if !shown.length}
       <p class="muted">No lens here yet.</p>
     {/if}
   </div>

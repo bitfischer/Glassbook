@@ -34,6 +34,19 @@ export const equivalent = (lens: PeerLens) => ({
   max: Math.round(lens.focalMaxMm * lens.crop)
 });
 
+// The outer ends only bound the drawing; anything beyond them sits on the edge.
+const EDGES = [10, ...FOCAL_COLUMNS.slice(1).map((column) => column.from), 400];
+
+/**
+ * Where a focal length falls across the equal-width columns, from 0 to 1. Logarithmic within a
+ * column, so that a zoom's bar lines up with the columns of the primes.
+ */
+export function focalPosition(mm: number) {
+  const index = columnOf(mm);
+  const share = Math.log(mm / EDGES[index]) / Math.log(EDGES[index + 1] / EDGES[index]);
+  return (index + Math.min(1, Math.max(0, share))) / FOCAL_COLUMNS.length;
+}
+
 // A prime stands in one column; a zoom in every column its range reaches.
 export function focalColumns(lenses: PeerLens[]) {
   const sorted = [...lenses].sort(

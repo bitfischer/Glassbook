@@ -3223,29 +3223,26 @@ h3 {
 }
 
 /* Focal range: one column per classic focal length, its lenses listed below. */
-.focal-legend {
+.focal-chart + .focal-chart {
+  margin-top: 1.25rem;
+}
+.focal-chart h3 {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1.25rem;
-  margin: 0 0 0.75rem;
+  gap: 0 0.5rem;
+  align-items: baseline;
+  margin: 0;
+  font-size: 1.15rem;
+}
+.focal-chart h3 span,
+.focal-chart h3 small {
   color: var(--muted);
-  font-size: 0.8rem;
-}
-.focal-legend span {
-  display: inline-flex;
-  gap: 0.45rem;
-  align-items: center;
-}
-.focal-legend i {
-  width: 0.75rem;
-  height: 0.75rem;
-  border-radius: 2px;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 400;
 }
 .focal-range i.prime {
   background: var(--ink-soft);
-}
-.focal-range i.zoom {
-  background: color-mix(in srgb, var(--ink-soft) 40%, var(--paper));
 }
 .focal-columns {
   display: grid;
@@ -3277,7 +3274,7 @@ h3 {
   justify-content: flex-end;
   gap: 2px;
   box-sizing: content-box;
-  height: 10rem;
+  height: 7rem;
   padding-top: 1.75rem;
   border-bottom: 2px solid var(--ink);
 }
@@ -3304,15 +3301,87 @@ h3 {
 .focal-columns button.marked i.prime {
   background: var(--accent);
 }
-.focal-columns button.marked i.zoom {
-  background: color-mix(in srgb, var(--accent) 45%, var(--paper));
-}
 .focal-columns button.marked .focal-label {
   color: var(--accent-ink);
   font-weight: 800;
 }
 .focal-columns button[aria-pressed='true'] .focal-label {
   box-shadow: inset 0 -3px var(--ink);
+}
+/* Zooms: one bar per lens, on the same columns as the primes. */
+.focal-scale {
+  border-bottom: 2px solid var(--ink);
+}
+.focal-spans {
+  position: relative;
+  background: repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px 12.5%);
+}
+.focal-band,
+.focal-target {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.focal-band {
+  width: 12.5%;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.focal-target {
+  width: 2px;
+  background: var(--accent);
+}
+.focal-spans ul {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.focal-spans a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  gap: 0.2rem;
+  min-height: 44px;
+}
+.focal-name {
+  overflow: hidden;
+  font-size: 0.8rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.focal-name strong {
+  margin-right: 0.35rem;
+  font-family: var(--font-mono);
+}
+.focal-name small {
+  margin-left: 0.5rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.focal-track {
+  position: relative;
+  height: 0.6rem;
+}
+.focal-track i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 4px;
+  background: var(--ink-soft);
+}
+.focal-spans a.outside i {
+  background: color-mix(in srgb, var(--ink-soft) 35%, var(--paper));
+}
+.focal-spans a.marked {
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+.focal-spans a.marked i {
+  background: var(--accent);
+}
+.focal-spans a:hover .focal-name {
+  text-decoration: underline;
 }
 .focal-axis {
   margin: 0.4rem 0 1.25rem;
@@ -3328,6 +3397,11 @@ h3 {
   font-family: var(--font-body);
   font-size: 0.85rem;
   font-weight: 400;
+}
+.focal-detail h4 {
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
 }
 .focal-detail > button {
   margin-top: 0.75rem;
@@ -3552,12 +3626,11 @@ h3 {
   }
 
   /* Range chart */
-  .focal-legend {
-    margin-bottom: 0.3rem;
-    font-size: 0.75rem;
+  .focal-chart + .focal-chart {
+    margin-top: 0.6rem;
   }
   .focal-plot {
-    height: 5.5rem;
+    height: 3.5rem;
     padding-top: 1.2rem;
   }
   .focal-axis {
