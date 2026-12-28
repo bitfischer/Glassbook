@@ -533,6 +533,31 @@ textarea {
   border-radius: 2px;
   background: color-mix(in srgb, var(--danger) 8%, var(--surface));
 }
+.error-summary ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1.1rem;
+}
+.error-summary:focus {
+  outline: 2px solid var(--danger);
+  outline-offset: 1px;
+}
+.error-summary li {
+  margin-bottom: 0.35rem;
+}
+.error-summary a {
+  color: inherit;
+  text-decoration: underline;
+}
+.error-summary p {
+  margin: 0.4rem 0 0;
+  color: var(--ink-soft);
+}
+.lens-form [aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.lens-form [id^='field-'] {
+  scroll-margin-block: 6rem;
+}
 .error-page {
   padding: clamp(1.25rem, 4vw, 2rem);
 }

@@ -33,6 +33,12 @@
   const smallest = $derived(parseAperture(data.lens.apertureMax));
   const amount = (minor: number | null) =>
     minor === null ? '—' : money(minor, data.lens.currency);
+  const counted = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+  const deleteQuestion = $derived(
+    `Delete ${data.lens.manufacturer} ${data.lens.model}? This also removes its photos, ` +
+      `${counted(data.entries.length, 'journal entry', 'journal entries')} and ` +
+      `${counted(data.documents.length, 'document', 'documents')}. It cannot be undone.`
+  );
   let copied = $state(false);
   async function copySerial() {
     await navigator.clipboard?.writeText(data.lens.serialNumber ?? '');
@@ -103,9 +109,7 @@
     </ul>
   </div>
   <div class="form-actions">
-    <form data-online-only method="POST" action="?/duplicate">
-      <button class="ghost" type="submit">Duplicate</button>
-    </form>
+    <a class="button ghost" href={`/lenses/new?from=${data.lens.id}`} data-online-only>Duplicate</a>
     <a class="button quiet-on-phone" href={`/lenses/${data.lens.id}/edit`} data-online-only
       >Edit lens</a
     >
@@ -557,13 +561,15 @@
 
 <details data-online-only class="danger-zone">
   <summary>Delete this lens</summary>
-  <p class="muted">This removes the lens, its photos and its journal. It cannot be undone.</p>
+  <p class="muted">
+    This removes the lens with its photos, journal and documents. It cannot be undone.
+  </p>
   <form
     data-online-only
     method="POST"
     action="?/delete"
     onsubmit={(event) => {
-      if (!confirm('Delete this lens and all its photos?')) event.preventDefault();
+      if (!confirm(deleteQuestion)) event.preventDefault();
     }}
   >
     <button class="danger" type="submit">Delete lens</button>

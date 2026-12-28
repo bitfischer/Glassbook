@@ -12,14 +12,38 @@ import { z } from 'zod';
 // The content security policy forbids eval, so Zod must not probe for it.
 z.config({ jitless: true });
 
+// Shared with the form, so a field cannot take more than the server accepts.
+export const lensLimits = {
+  manufacturer: 100,
+  model: 160,
+  mount: 100,
+  serialNumber: 100,
+  aperture: 20,
+  storageLocation: 120,
+  tags: 500,
+  notes: 20_000
+} as const;
+
+const tooLong = (max: number) => `Keep this to ${max} characters or fewer`;
+const limited = (max: number) => z.string().trim().max(max, tooLong(max));
+const blank = (value: unknown) =>
+  value === '' || value === null || value === undefined ? undefined : Number(value);
+
 const optionalInt = z.preprocess(
-  (value) => (value === '' || value === null || value === undefined ? undefined : Number(value)),
-  z.number().int().nonnegative().optional()
+  blank,
+  z
+    .number('Enter a whole number')
+    .int('Enter a whole number')
+    .nonnegative('This cannot be negative')
+    .optional()
 );
 
 const optionalFocalLength = z.preprocess(
-  (value) => (value === '' || value === null || value === undefined ? undefined : Number(value)),
-  z.number().positive('Focal length must be greater than zero').optional()
+  blank,
+  z
+    .number('Enter a focal length in mm')
+    .positive('Focal length must be greater than zero')
+    .optional()
 );
 
 export const conditions = ['mint', 'excellent', 'good', 'fair', 'poor'] as const;
@@ -30,16 +54,33 @@ export const documentKinds = ['receipt', 'manual', 'service', 'other'] as const;
 export type DocumentKind = (typeof documentKinds)[number];
 
 const optionalText = (max: number) =>
-  z
-    .string()
-    .trim()
-    .max(max)
+  limited(max)
     .optional()
     .transform((value) => value || undefined);
 
+// Accepts the ways it is engraved and typed (f/1.4, 1:1,4, 4.5–6.7) and stores the bare number.
+const optionalAperture = limited(lensLimits.aperture)
+  .transform((value) =>
+    value
+      .replace(/\s+/g, '')
+      .replace(/^(1:|[fƒ]\/?)(?=\d)/i, '')
+      .replace(/,/g, '.')
+      .replace(/–/g, '-')
+  )
+  .refine(
+    (value) => value === '' || /^(?=.*[1-9])\d+(\.\d+)?(-\d+(\.\d+)?)?$/.test(value),
+    'Enter an f-number such as 1.4, or a range such as 4.5-6.7'
+  )
+  .optional()
+  .transform((value) => value || undefined);
+
 const optionalMoney = z.preprocess(
-  (value) => (value === '' || value === null || value === undefined ? undefined : Number(value)),
-  z.number().nonnegative().max(100_000_000).optional()
+  blank,
+  z
+    .number('Enter an amount')
+    .nonnegative('This cannot be negative')
+    .max(100_000_000, 'This amount is too large')
+    .optional()
 );
 
 export function splitTags(value: string | null | undefined): string[] {
@@ -82,35 +123,15 @@ export const lensEntrySchema = z
 
 export const lensSchema = z
   .object({
-    manufacturer: z.string().trim().min(1, 'Manufacturer is required').max(100),
-    mount: z
-      .string()
-      .trim()
-      .max(100)
-      .optional()
-      .transform((v) => v || undefined),
-    model: z.string().trim().min(1, 'Model is required').max(160),
-    serialNumber: z
-      .string()
-      .trim()
-      .max(100)
-      .optional()
-      .transform((v) => v || undefined),
+    manufacturer: limited(lensLimits.manufacturer).min(1, 'Manufacturer is required'),
+    mount: optionalText(lensLimits.mount),
+    model: limited(lensLimits.model).min(1, 'Model is required'),
+    serialNumber: optionalText(lensLimits.serialNumber),
     focalType: z.enum(focalTypes).optional(),
     focalMinMm: optionalFocalLength,
     focalMaxMm: optionalFocalLength,
-    apertureMin: z
-      .string()
-      .trim()
-      .max(20)
-      .optional()
-      .transform((v) => v || undefined),
-    apertureMax: z
-      .string()
-      .trim()
-      .max(20)
-      .optional()
-      .transform((v) => v || undefined),
+    apertureMin: optionalAperture,
+    apertureMax: optionalAperture,
     lengthMm: optionalInt,
     diameterMm: optionalInt,
     weightGrams: optionalInt,
@@ -118,12 +139,12 @@ export const lensSchema = z
     elements: optionalInt,
     groups: optionalInt,
     releaseYear: z.preprocess(
-      (v) => (v === '' || v === undefined ? undefined : Number(v)),
+      blank,
       z
-        .number()
-        .int()
-        .min(1800)
-        .max(new Date().getFullYear() + 2)
+        .number('Enter a year')
+        .int('Enter a year')
+        .min(1800, 'Enter a year from 1800 on')
+        .max(new Date().getFullYear() + 2, 'This year is too far ahead')
         .optional()
     ),
     purchaseDate: z
@@ -132,18 +153,18 @@ export const lensSchema = z
       .transform((v) => v || undefined),
     purchasePrice: optionalMoney,
     estimatedValue: optionalMoney,
-    storageLocation: optionalText(120),
+    storageLocation: optionalText(lensLimits.storageLocation),
     tags: z
       .string()
-      .max(500)
+      .max(lensLimits.tags, tooLong(lensLimits.tags))
       .optional()
       .transform((value) => splitTags(value).join(', ') || undefined),
     // Only submitted for records that already carry a description; absent leaves it untouched.
-    notes: z.string().trim().max(20_000).optional(),
+    notes: limited(lensLimits.notes).optional(),
     currency: z
       .string()
       .trim()
-      .length(3)
+      .regex(/^[A-Za-z]{3}$/, 'Use a three-letter code such as EUR')
       .transform((v) => v.toUpperCase()),
     condition: z.enum(conditions),
     ownership: z.enum(ownerships)

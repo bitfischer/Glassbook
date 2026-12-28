@@ -109,6 +109,9 @@
   const backLink = $derived.by(() => {
     const edit = pathname.match(/^\/lenses\/(\d+)\/edit$/);
     if (edit) return { href: `/lenses/${edit[1]}`, label: 'Back to lens' };
+    const from = page.url.searchParams.get('from');
+    if (pathname === '/lenses/new' && from)
+      return { href: `/lenses/${from}`, label: 'Back to lens' };
     if (pathname === '/lenses/new' || /^\/lenses\/\d+$/.test(pathname)) {
       return { href: '/lenses', label: 'Back to collection' };
     }

@@ -11,9 +11,44 @@ import { fail, redirect } from '@sveltejs/kit';
 import type { Actions } from './$types';
 import { config } from '$lib/server/config';
 import { addPhoto } from '$lib/server/images';
-import { catalogueFacets, createLens, parseLensForm } from '$lib/server/lenses';
+import { lensLimits } from '$lib/domain';
+import { catalogueFacets, createLens, getLens, parseLensForm } from '$lib/server/lenses';
 
-export const load = () => ({ ...catalogueFacets(), defaultCurrency: config.defaultCurrency });
+// A duplicate starts from what describes the model, not what belongs to the one copy
+// (serial number, purchase and value). Nothing is stored until the form is saved.
+function copyOf(id: number) {
+  const lens = getLens(id);
+  if (!lens) return undefined;
+  const suffix = ' (copy)';
+  return {
+    sourceId: id,
+    manufacturer: lens.manufacturer,
+    model: lens.model.slice(0, lensLimits.model - suffix.length) + suffix,
+    mount: lens.mount,
+    focalMinMm: lens.focalMinMm,
+    focalMaxMm: lens.focalMaxMm,
+    apertureMin: lens.apertureMin,
+    apertureMax: lens.apertureMax,
+    lengthMm: lens.lengthMm,
+    diameterMm: lens.diameterMm,
+    weightGrams: lens.weightGrams,
+    filterThreadMm: lens.filterThreadMm,
+    elements: lens.elements,
+    groups: lens.groups,
+    releaseYear: lens.releaseYear,
+    storageLocation: lens.storageLocation,
+    tags: lens.tags,
+    currency: lens.currency,
+    condition: lens.condition,
+    ownership: lens.ownership
+  };
+}
+
+export const load = ({ url }) => ({
+  ...catalogueFacets(),
+  defaultCurrency: config.defaultCurrency,
+  copy: copyOf(Number(url.searchParams.get('from')))
+});
 
 export const actions = {
   default: async ({ request }) => {

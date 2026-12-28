@@ -40,6 +40,7 @@ const pageHeight = 841.89;
 const margin = 44;
 const tableWidth = pageWidth - margin * 2;
 const rowHeight = 25;
+const lineHeight = 10;
 
 function formatPrice(lens: InsuranceReportLens): string {
   if (lens.purchasePriceMinor === null) return 'Not recorded';
@@ -119,6 +120,31 @@ function fitText(text: string, font: PDFFont, size: number, width: number): stri
     fitted = fitted.slice(0, -1);
   }
   return fitted + suffix;
+}
+
+// Breaks at spaces, and inside a word only when the word alone is wider than the column.
+export function wrapText(text: string, font: PDFFont, size: number, width: number): string[] {
+  const fits = (value: string) => font.widthOfTextAtSize(value, size) <= width;
+  const lines: string[] = [];
+  let line = '';
+  for (const word of supportedText(text, font).split(/\s+/).filter(Boolean)) {
+    const joined = line ? `${line} ${word}` : word;
+    if (fits(joined)) {
+      line = joined;
+      continue;
+    }
+    if (line) lines.push(line);
+    line = '';
+    for (const character of word) {
+      if (line && !fits(line + character)) {
+        lines.push(line);
+        line = '';
+      }
+      line += character;
+    }
+  }
+  if (line) lines.push(line);
+  return lines.length ? lines : [''];
 }
 
 function drawReportHeading(
@@ -236,7 +262,11 @@ export async function generateInsuranceReport(
   y = drawTableHeader(page, columns, indexWidth, bold, y);
 
   for (const [index, lens] of lenses.entries()) {
-    if (y - rowHeight < margin + 18) {
+    const cells = columns.map((column) =>
+      wrapText(column.value(lens), regular, 8, column.width - 12)
+    );
+    const height = rowHeight + (Math.max(...cells.map((lines) => lines.length)) - 1) * lineHeight;
+    if (y - height < margin + 18) {
       page = document.addPage([pageWidth, pageHeight]);
       y = drawReportHeading(page, regular, bold, generatedAt, lenses.length, true);
       y = drawTableHeader(page, columns, indexWidth, bold, y);
@@ -245,9 +275,9 @@ export async function generateInsuranceReport(
     if (index % 2 === 0) {
       page.drawRectangle({
         x: margin,
-        y: y - rowHeight,
+        y: y - height,
         width: tableWidth,
-        height: rowHeight,
+        height,
         color: rgb(0.96, 0.95, 0.92)
       });
     }
@@ -258,28 +288,30 @@ export async function generateInsuranceReport(
       font: regular,
       color: rgb(0.35, 0.39, 0.38)
     });
-    for (const column of columns) {
-      page.drawText(fitText(column.value(lens), regular, 8, column.width - 12), {
-        x: column.x + 6,
-        y: y - 16,
-        size: 8,
-        font: regular,
-        color: rgb(0.09, 0.15, 0.23)
-      });
+    for (const [position, column] of columns.entries()) {
+      for (const [row, text] of cells[position].entries()) {
+        page.drawText(text, {
+          x: column.x + 6,
+          y: y - 16 - row * lineHeight,
+          size: 8,
+          font: regular,
+          color: rgb(0.09, 0.15, 0.23)
+        });
+      }
       page.drawLine({
         start: { x: column.x, y },
-        end: { x: column.x, y: y - rowHeight },
+        end: { x: column.x, y: y - height },
         thickness: 0.35,
         color: rgb(0.84, 0.82, 0.78)
       });
     }
     page.drawLine({
-      start: { x: margin, y: y - rowHeight },
-      end: { x: margin + tableWidth, y: y - rowHeight },
+      start: { x: margin, y: y - height },
+      end: { x: margin + tableWidth, y: y - height },
       thickness: 0.35,
       color: rgb(0.84, 0.82, 0.78)
     });
-    y -= rowHeight;
+    y -= height;
   }
 
   if (!lenses.length) {

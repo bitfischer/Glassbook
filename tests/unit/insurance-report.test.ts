@@ -7,11 +7,12 @@
  * @license MIT
  */
 
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import {
   generateInsuranceReport,
   insuranceReportTotals,
+  wrapText,
   insuranceReportFieldIds,
   selectedInsuranceReportFields,
   type InsuranceReportLens
@@ -26,6 +27,15 @@ const lens: InsuranceReportLens = {
 };
 
 describe('insurance report', () => {
+  it('wraps long names without dropping any of them', async () => {
+    const font = await (await PDFDocument.create()).embedFont(StandardFonts.Helvetica);
+    const name = 'XC 50-230mm f/4.5-6.7 OIS II Supercalifragilisticexpialidocious';
+    const lines = wrapText(name, font, 8, 80);
+    expect(lines.length).toBeGreaterThan(1);
+    expect(lines.join('').replace(/ /g, '')).toBe(name.replace(/ /g, ''));
+    expect(lines.every((line) => font.widthOfTextAtSize(line, 8) <= 80)).toBe(true);
+  });
+
   it('totals each currency on its own and skips lenses without a price', () => {
     const totals = insuranceReportTotals([
       lens,

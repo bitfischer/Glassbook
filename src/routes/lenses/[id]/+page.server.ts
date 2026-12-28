@@ -12,7 +12,7 @@ import type { Actions } from './$types';
 import { sqlite } from '$lib/server/db';
 import { addPhoto, deletePhoto } from '$lib/server/images';
 import { addDocument, deleteDocument, listDocuments } from '$lib/server/documents';
-import { createLens, getLens } from '$lib/server/lenses';
+import { getLens } from '$lib/server/lenses';
 import {
   attachLensEntryPhoto,
   createLensEntry,
@@ -124,37 +124,6 @@ export const actions = {
       return fail(404, { documentError: 'Document not found.' });
     }
     return { documentDeleted: true };
-  },
-  duplicate: ({ params }) => {
-    const lens = getLens(lensId(params.id));
-    if (!lens) throw error(404, 'Lens not found');
-    const id = createLens({
-      manufacturer: lens.manufacturer,
-      mount: lens.mount ?? undefined,
-      model: `${lens.model} (copy)`,
-      serialNumber: undefined,
-      focalType: lens.focalMaxMm !== null && lens.focalMaxMm !== lens.focalMinMm ? 'zoom' : 'prime',
-      focalMinMm: lens.focalMinMm ?? undefined,
-      focalMaxMm: lens.focalMaxMm ?? undefined,
-      apertureMin: lens.apertureMin ?? undefined,
-      apertureMax: lens.apertureMax ?? undefined,
-      lengthMm: lens.lengthMm ?? undefined,
-      diameterMm: lens.diameterMm ?? undefined,
-      weightGrams: lens.weightGrams ?? undefined,
-      filterThreadMm: lens.filterThreadMm ?? undefined,
-      elements: lens.elements ?? undefined,
-      groups: lens.groups ?? undefined,
-      releaseYear: lens.releaseYear ?? undefined,
-      purchaseDate: undefined,
-      purchasePrice: undefined,
-      estimatedValue: undefined,
-      storageLocation: lens.storageLocation ?? undefined,
-      tags: lens.tags ?? undefined,
-      currency: lens.currency,
-      condition: lens.condition as 'mint' | 'excellent' | 'good' | 'fair' | 'poor',
-      ownership: lens.ownership as 'owned' | 'sold' | 'wishlist' | 'borrowed'
-    });
-    throw redirect(303, `/lenses/${id}/edit?done=duplicated`);
   },
   createEntry: async ({ params, request }) => {
     const id = lensId(params.id);
