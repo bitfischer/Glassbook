@@ -173,7 +173,7 @@ A restrained, warm palette: paper and ink do the work, orange is the signature, 
 
 ## Layout
 
-A content column of about 1240px, centered, with at least 1.25rem side padding. The sticky top bar holds the brand, a flexible search/context area and navigation. The collection is a card grid (grid or list view) with a collapsible filter panel above it. Responsive steps happen at 1080px (grid to two columns, topbar chips hide), 760px (topbar becomes two rows, tighter padding) and 520/400px (single column, compact controls). Interactive targets are at least 44-46px tall on primary controls. Spacing is rem-based and comfortable rather than tight, around 0.45-1.2rem between related items and larger rhythm between sections.
+A content column of about 1240px, centered, with at least 1.25rem side padding. The sticky top bar holds the brand, a flexible search/context area and navigation. The collection is a card grid (grid or list view) with a collapsible filter panel above it. Responsive steps happen at 1080px (grid to two columns, topbar chips hide), 760px (topbar becomes two rows, tighter padding) and 520/400px (single column, compact controls; the lens grid stays two columns on phones). Interactive targets are at least 44-46px tall on primary controls. Spacing is rem-based and comfortable rather than tight, around 0.45-1.2rem between related items and larger rhythm between sections.
 
 ## Elevation & Depth
 

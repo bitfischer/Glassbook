@@ -88,6 +88,7 @@ export type CollectionSummary = {
   total: number;
   owned: number;
   manufacturers: number;
+  ownedManufacturers: number;
   valueMinor: number;
 };
 

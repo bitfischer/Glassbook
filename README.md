@@ -40,7 +40,7 @@
 - **Paperwork included.** Attach receipts, manuals and service slips to each lens.
 - **Lens of the day and a challenge wheel.** Rediscover what you own and get a photography assignment
   matched to your lenses.
-- **Insurance-ready.** Export a customizable PDF report of the whole collection.
+- **Insurance-ready.** Export a customizable PDF report of every lens you own.
 - **Safe to keep.** One-click backup and validated, transactional restore.
 - **Runs anywhere.** `docker compose up` and you are done. Installable as a PWA on your phone.
 - **Careful with your data.** Argon2id passwords, hashed sessions, a strict content

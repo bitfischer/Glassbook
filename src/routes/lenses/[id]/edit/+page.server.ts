@@ -36,6 +36,6 @@ export const actions = {
       });
     }
     updateLens(id, result.data);
-    throw redirect(303, `/lenses/${id}`);
+    throw redirect(303, `/lenses/${id}?done=saved`);
   }
 } satisfies Actions;

@@ -11,6 +11,7 @@ import { PDFDocument } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import {
   generateInsuranceReport,
+  insuranceReportTotals,
   insuranceReportFieldIds,
   selectedInsuranceReportFields,
   type InsuranceReportLens
@@ -25,6 +26,19 @@ const lens: InsuranceReportLens = {
 };
 
 describe('insurance report', () => {
+  it('totals each currency on its own and skips lenses without a price', () => {
+    const totals = insuranceReportTotals([
+      lens,
+      { ...lens, purchasePriceMinor: 1, estimatedValueMinor: 500 },
+      { ...lens, currency: 'USD', purchasePriceMinor: null, estimatedValueMinor: 900 },
+      { ...lens, currency: 'CHF', purchasePriceMinor: null }
+    ]);
+    expect(totals.map((t) => [t.currency, t.purchasePriceMinor, t.estimatedValueMinor])).toEqual([
+      ['EUR', 46000, 500],
+      ['USD', null, 900]
+    ]);
+  });
+
   it('selects every field by default and accepts a configured subset', () => {
     expect(selectedInsuranceReportFields(new URLSearchParams())).toEqual(insuranceReportFieldIds);
     expect(

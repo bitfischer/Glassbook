@@ -14,6 +14,7 @@
   import '../app.css';
   import BrandLogo from '$lib/components/BrandLogo.svelte';
   import NavIcon from '$lib/components/NavIcon.svelte';
+  import Notice from '$lib/components/Notice.svelte';
   import { connection, markOnline } from '$lib/offline/connection.svelte';
   import {
     clearOfflineData,
@@ -300,6 +301,7 @@
     >
       {@render children()}
     </main>
+    <Notice />
   </div>
 {:else}
   <main class="auth-main">{@render children()}</main>

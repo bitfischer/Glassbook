@@ -38,6 +38,6 @@ export const actions = {
       }
     }
     // The record is saved either way; a rejected image is reported on its page.
-    throw redirect(303, `/lenses/${id}${failed ? '?photoError=1' : ''}`);
+    throw redirect(303, `/lenses/${id}?done=added${failed ? '&photoError=1' : ''}`);
   }
 } satisfies Actions;

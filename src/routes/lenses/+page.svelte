@@ -369,7 +369,12 @@
   <section class="empty card">
     <h2>No lenses found</h2>
     <p class="muted">
-      {data.summary.total ? 'Try changing the filters.' : 'Start by recording your first lens.'}
+      {data.summary.total
+        ? 'Nothing matches this search and these filters.'
+        : 'Start by recording your first lens.'}
     </p>
+    {#if data.summary.total}
+      <p><a class="button ghost" href="/lenses">Clear search and filters</a></p>
+    {/if}
   </section>
 {/if}

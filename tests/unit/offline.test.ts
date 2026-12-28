@@ -16,6 +16,7 @@ import {
   buildFacets,
   filterLenses,
   ownedChallengeLenses as mirrorOwnedLenses,
+  peersOf,
   pickStory,
   summarize
 } from '../../src/lib/offline/catalogue';
@@ -196,6 +197,7 @@ describe('offline catalogue', () => {
         .prepare(
           `SELECT COUNT(*) AS total, SUM(CASE WHEN ownership = 'owned' THEN 1 ELSE 0 END) AS owned,
             COUNT(DISTINCT manufacturer_id) AS manufacturers,
+            COUNT(DISTINCT CASE WHEN ownership = 'owned' THEN manufacturer_id END) AS ownedManufacturers,
             COALESCE(SUM(CASE WHEN ownership = 'owned' THEN purchase_price_minor ELSE 0 END), 0) AS valueMinor
            FROM lenses`
         )
@@ -205,6 +207,13 @@ describe('offline catalogue', () => {
     expect(buildFacets(snapshot.manufacturers, snapshot.mounts, snapshot.lenses)).toEqual(
       server.lenses.catalogueFacets()
     );
+  });
+
+  it('charts owned lenses only', () => {
+    const all = server.lenses.listLenses(new URLSearchParams());
+    const lent = all.map((lens) => ({ ...lens, ownership: 'borrowed' }));
+    expect(peersOf(all).length).toBeGreaterThan(0);
+    expect(peersOf(lent)).toEqual([]);
   });
 
   it('derives the challenge lenses like the server', () => {

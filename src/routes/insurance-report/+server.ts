@@ -19,7 +19,7 @@ export const GET = async ({ url }) => {
   if (!fields.length) throw error(400, 'Select at least one field for the insurance report.');
 
   const generatedAt = new Date();
-  const lenses = listLenses(new URLSearchParams({ sort: 'name' }));
+  const lenses = listLenses(new URLSearchParams({ sort: 'name', ownership: 'owned' }));
   const report = await generateInsuranceReport(lenses, fields, generatedAt);
   const date = generatedAt.toISOString().slice(0, 10);
 

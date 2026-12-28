@@ -52,7 +52,7 @@ function formatPrice(lens: InsuranceReportLens): string {
 
 const reportColumns: ReportColumn[] = [
   { id: 'lensName', label: 'Lens name', weight: 1.3, value: (lens) => lens.model },
-  { id: 'vendor', label: 'Vendor', weight: 1, value: (lens) => lens.manufacturer },
+  { id: 'vendor', label: 'Maker', weight: 1, value: (lens) => lens.manufacturer },
   {
     id: 'serialNumber',
     label: 'Serial number',
@@ -67,6 +67,27 @@ const reportColumns: ReportColumn[] = [
     value: (lens) => formatPrice({ ...lens, purchasePriceMinor: lens.estimatedValueMinor ?? null })
   }
 ];
+
+// Money is never added across currencies.
+export function insuranceReportTotals(lenses: InsuranceReportLens[]) {
+  const totals = new Map<string, InsuranceReportLens>();
+  for (const lens of lenses) {
+    const { currency, purchasePriceMinor: paid, estimatedValueMinor: value = null } = lens;
+    if (paid === null && value === null) continue;
+    const total = totals.get(currency) ?? {
+      model: '',
+      manufacturer: '',
+      serialNumber: null,
+      currency,
+      purchasePriceMinor: null,
+      estimatedValueMinor: null
+    };
+    if (paid !== null) total.purchasePriceMinor = (total.purchasePriceMinor ?? 0) + paid;
+    if (value !== null) total.estimatedValueMinor = (total.estimatedValueMinor ?? 0) + value;
+    totals.set(currency, total);
+  }
+  return [...totals.values()];
+}
 
 export function selectedInsuranceReportFields(
   searchParams: URLSearchParams
@@ -127,13 +148,16 @@ function drawReportHeading(
     month: 'long',
     year: 'numeric'
   }).format(generatedAt);
-  page.drawText(`Generated ${date}  |  ${lensCount} ${lensCount === 1 ? 'lens' : 'lenses'}`, {
-    x: margin,
-    y: pageHeight - margin - 51,
-    size: 9,
-    font: regular,
-    color: rgb(0.35, 0.39, 0.38)
-  });
+  page.drawText(
+    `Generated ${date}  |  ${lensCount} ${lensCount === 1 ? 'owned lens' : 'owned lenses'}`,
+    {
+      x: margin,
+      y: pageHeight - margin - 51,
+      size: 9,
+      font: regular,
+      color: rgb(0.35, 0.39, 0.38)
+    }
+  );
   return pageHeight - margin - 75;
 }
 
@@ -259,13 +283,47 @@ export async function generateInsuranceReport(
   }
 
   if (!lenses.length) {
-    page.drawText('No lenses are currently in the catalogue.', {
+    page.drawText('No owned lenses are currently in the catalogue.', {
       x: margin + 8,
       y: y - 19,
       size: 9,
       font: regular,
       color: rgb(0.35, 0.39, 0.38)
     });
+  }
+
+  const priceColumns = columns.filter(
+    (column) => column.id === 'purchasePrice' || column.id === 'estimatedValue'
+  );
+  if (priceColumns.length) {
+    // The label only fits when something other than a price sits left of the first total.
+    const labelRoom = priceColumns[0].x - margin - 12;
+    for (const total of insuranceReportTotals(lenses)) {
+      if (y - rowHeight < margin + 18) {
+        page = document.addPage([pageWidth, pageHeight]);
+        y = drawReportHeading(page, regular, bold, generatedAt, lenses.length, true);
+        y = drawTableHeader(page, columns, indexWidth, bold, y);
+      }
+      if (labelRoom > indexWidth) {
+        page.drawText(fitText(`Total ${total.currency}`, bold, 8, labelRoom), {
+          x: margin + 8,
+          y: y - 16,
+          size: 8,
+          font: bold,
+          color: rgb(0.09, 0.15, 0.23)
+        });
+      }
+      for (const column of priceColumns) {
+        page.drawText(fitText(column.value(total), bold, 8, column.width - 12), {
+          x: column.x + 6,
+          y: y - 16,
+          size: 8,
+          font: bold,
+          color: rgb(0.09, 0.15, 0.23)
+        });
+      }
+      y -= rowHeight;
+    }
   }
 
   const pages = document.getPages();
