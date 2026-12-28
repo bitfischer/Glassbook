@@ -123,6 +123,7 @@ export function summarize(lenses: LensView[]): CollectionSummary {
     total: lenses.length,
     owned: owned.length,
     manufacturers: new Set(lenses.map((lens) => lens.manufacturerId)).size,
+    ownedManufacturers: new Set(owned.map((lens) => lens.manufacturerId)).size,
     valueMinor: owned.reduce((sum, lens) => sum + (lens.purchasePriceMinor ?? 0), 0)
   };
 }
@@ -138,10 +139,7 @@ const HOME_MEMORIES = 3;
 
 export function peersOf(lenses: LensView[]): PeerLens[] {
   return lenses
-    .filter(
-      (lens) =>
-        (lens.ownership === 'owned' || lens.ownership === 'borrowed') && lens.focalMinMm !== null
-    )
+    .filter((lens) => lens.ownership === 'owned' && lens.focalMinMm !== null)
     .map((lens) => ({
       id: lens.id,
       name: `${lens.manufacturer} ${lens.model}`,

@@ -8,6 +8,7 @@
 -->
 
 <script lang="ts">
+  import { beforeNavigate } from '$app/navigation';
   import { conditions, focalTypes, ownerships, priceFromMinor } from '$lib/domain';
 
   let {
@@ -53,8 +54,21 @@
   function revealInvalid(event: Event) {
     (event.target as Element).closest('details')?.setAttribute('open', '');
   }
+  // Typed input only lives in this page, so leaving it asks first.
+  let edited = false;
+  let submitting = false;
+  beforeNavigate((navigation) => {
+    const rejected = Boolean(form?.errors || form?.message);
+    if (submitting || !(edited || rejected)) return;
+    // Closing or reloading the tab gets the browser's own prompt.
+    if (navigation.type === 'leave' || !confirm('Discard your unsaved changes?')) {
+      navigation.cancel();
+    }
+  });
   let focalType = $state(String(field('focalType', inferredFocalType())));
 </script>
+
+<svelte:window onpageshow={() => (submitting = false)} />
 
 {#if form?.message}<p class="error-banner" role="alert">{form.message}</p>{/if}
 <form
@@ -62,6 +76,8 @@
   enctype="multipart/form-data"
   class="lens-form card"
   oninvalidcapture={revealInvalid}
+  oninput={() => (edited = true)}
+  onsubmit={() => (submitting = true)}
 >
   <section class="form-section">
     <h2>Identity</h2>

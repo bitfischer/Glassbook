@@ -154,7 +154,7 @@ export const actions = {
       condition: lens.condition as 'mint' | 'excellent' | 'good' | 'fair' | 'poor',
       ownership: lens.ownership as 'owned' | 'sold' | 'wishlist' | 'borrowed'
     });
-    throw redirect(303, `/lenses/${id}/edit`);
+    throw redirect(303, `/lenses/${id}/edit?done=duplicated`);
   },
   createEntry: async ({ params, request }) => {
     const id = lensId(params.id);
@@ -269,6 +269,6 @@ export const actions = {
     for (const photo of photos) await deletePhoto(photo.id, id);
     for (const document of listDocuments(id)) await deleteDocument(document.id, id);
     sqlite.prepare('DELETE FROM lenses WHERE id = ?').run(id);
-    throw redirect(303, '/lenses');
+    throw redirect(303, '/lenses?done=deleted');
   }
 } satisfies Actions;

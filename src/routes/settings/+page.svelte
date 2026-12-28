@@ -154,7 +154,7 @@
 
     <section id="insurance" aria-labelledby="insurance-heading">
       <h2 id="insurance-heading">Insurance report</h2>
-      <p class="muted">A PDF of every lens with the details you choose.</p>
+      <p class="muted">A PDF of every lens you own, with the details you choose.</p>
       <form method="GET" action="/insurance-report" class="settings-report-form">
         <input type="hidden" name="fieldsConfigured" value="true" />
         <fieldset class="settings-report-fields">
@@ -165,7 +165,7 @@
           </label>
           <label class="checkbox-field">
             <input type="checkbox" name="field" value="vendor" bind:group={reportFields} />
-            <span>Vendor</span>
+            <span>Maker</span>
           </label>
           <label class="checkbox-field">
             <input type="checkbox" name="field" value="serialNumber" bind:group={reportFields} />

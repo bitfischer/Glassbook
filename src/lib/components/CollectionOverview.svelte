@@ -39,7 +39,7 @@
     {#if peers.length}
       <FocalRange lenses={peers} />
     {:else}
-      <p class="muted">No owned or borrowed lens here has a focal length.</p>
+      <p class="muted">No owned lens here has a focal length.</p>
     {/if}
   </section>
 

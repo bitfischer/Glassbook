@@ -16,5 +16,7 @@ export const load = async ({ fetch, url }) => {
     summary: summarize(snapshot.lenses),
     facets: buildFacets(snapshot.manufacturers, snapshot.mounts, snapshot.lenses)
   }));
-  return { ...data, query: Object.fromEntries(url.searchParams) };
+  // `done` belongs to the one-off notice and must not travel on into filter links.
+  const query = Object.fromEntries([...url.searchParams].filter(([key]) => key !== 'done'));
+  return { ...data, query };
 };

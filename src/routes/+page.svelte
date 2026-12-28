@@ -72,8 +72,8 @@
     <h1 id="lens-of-the-day">Lens of the day</h1>
     {#if lens}
       <p>
-        {count(data.summary.total, 'lens', 'lenses')} from {count(
-          data.summary.manufacturers,
+        {count(data.summary.owned, 'owned lens', 'owned lenses')} from {count(
+          data.summary.ownedManufacturers,
           'maker'
         )}
       </p>

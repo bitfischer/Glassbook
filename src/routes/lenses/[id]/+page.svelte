@@ -235,7 +235,14 @@
                   <button class="ghost small" type="submit">Make cover</button>
                 </form>
               {/if}
-              <form data-online-only method="POST" action="?/deletePhoto">
+              <form
+                data-online-only
+                method="POST"
+                action="?/deletePhoto"
+                onsubmit={(event) => {
+                  if (!confirm('Remove this photo?')) event.preventDefault();
+                }}
+              >
                 <input type="hidden" name="photoId" value={photo.id} />
                 <button class="danger small" type="submit">Remove</button>
               </form>
