@@ -99,4 +99,26 @@ describe('lens entry validation', () => {
       }).success
     ).toBe(false);
   });
+
+  it('stores apertures as bare f-numbers and rejects other text', () => {
+    const parse = (apertureMin: string) =>
+      lensSchema.safeParse({ ...valid, focalType: 'prime', focalMinMm: '50', apertureMin });
+    for (const [typed, stored] of [
+      ['f/1.4', '1.4'],
+      ['ƒ 1,4', '1.4'],
+      ['1:2', '2'],
+      ['4,5–6,7', '4.5-6.7'],
+      ['', undefined]
+    ] as const) {
+      expect(parse(typed).data?.apertureMin).toBe(stored);
+    }
+    for (const typed of ['banana', '0', 'f/']) expect(parse(typed).success).toBe(false);
+  });
+
+  it('explains a rejected field in plain words', () => {
+    const result = lensSchema.safeParse({ ...valid, focalMinMm: '50', currency: 'E1' });
+    expect(result.error?.flatten().fieldErrors.currency).toEqual([
+      'Use a three-letter code such as EUR'
+    ]);
+  });
 });

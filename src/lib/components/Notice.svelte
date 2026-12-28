@@ -15,7 +15,6 @@
   const redirects: Record<string, string> = {
     added: 'Lens added',
     saved: 'Changes saved',
-    duplicated: 'Lens duplicated',
     deleted: 'Lens deleted'
   };
   const results: Record<string, string> = {

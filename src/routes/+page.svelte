@@ -60,6 +60,8 @@
   }
 
   onMount(() => {
+    // Asked for less motion: start paused, with Resume still offered.
+    manualPaused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     scheduleNext();
     return () => clearTimeout(timer);
   });
