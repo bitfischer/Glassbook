@@ -193,6 +193,11 @@ export function listLenses(params: URLSearchParams): LensView[] {
     where.push('l.release_year = ?');
     values.push(year);
   }
+  const decade = Number(params.get('decade'));
+  if (Number.isInteger(decade) && decade >= 1800 && decade <= 2200) {
+    where.push('l.release_year BETWEEN ? AND ?');
+    values.push(decade, decade + 9);
+  }
   const dateDirection = params.get('order') === 'asc' ? 'ASC' : 'DESC';
   const orderBy: Record<string, string> = {
     name: 'm.name COLLATE NOCASE, l.model COLLATE NOCASE',

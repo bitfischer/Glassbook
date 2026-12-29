@@ -9,7 +9,12 @@
 
 import type { LensView } from '$lib/catalogue-types';
 
+export const NO_MOUNT = 'No mount recorded';
+
 export type Tally = { label: string; count: number };
+export type MakerTally = Tally & { coverId: number | null };
+/** `years` counts the lenses of each of its ten years. */
+export type Decade = { from: number; count: number; years: number[] };
 
 function tally(values: string[]): Tally[] {
   const counts = new Map<string, number>();
@@ -33,20 +38,47 @@ export function moneyTotals(lenses: LensView[]) {
   return [...totals.values()];
 }
 
+// What the owned lenses cost and are worth, and how much of that is on record.
+export function moneySummary(all: LensView[]) {
+  const owned = all.filter((lens) => lens.ownership === 'owned');
+  return {
+    owned: owned.length,
+    totals: moneyTotals(owned),
+    priced: owned.filter((lens) => lens.purchasePriceMinor !== null).length,
+    valued: owned.filter((lens) => lens.estimatedValueMinor !== null).length
+  };
+}
+
+// Every decade from the first lens to the last, the empty ones too, so that time keeps its scale.
+export function releaseDecades(lenses: Pick<LensView, 'releaseYear'>[]): Decade[] {
+  const years = lenses.flatMap((lens) => (lens.releaseYear === null ? [] : [lens.releaseYear]));
+  if (!years.length) return [];
+  const first = Math.floor(Math.min(...years) / 10);
+  const last = Math.floor(Math.max(...years) / 10);
+  return Array.from({ length: last - first + 1 }, (_, index) => {
+    const from = (first + index) * 10;
+    const counts = Array.from(
+      { length: 10 },
+      (_, year) => years.filter((value) => value === from + year).length
+    );
+    return { from, count: counts.reduce((sum, count) => sum + count, 0), years: counts };
+  });
+}
+
 export function collectionInsights(all: LensView[]) {
   const owned = all.filter((lens) => lens.ownership === 'owned');
   return {
     owned: owned.length,
-    money: moneyTotals(owned),
-    priced: owned.filter((lens) => lens.purchasePriceMinor !== null).length,
-    valued: owned.filter((lens) => lens.estimatedValueMinor !== null).length,
-    mounts: tally(owned.map((lens) => lens.mount ?? 'No mount recorded')),
-    makers: tally(owned.map((lens) => lens.manufacturer)),
-    decades: tally(
-      owned.flatMap((lens) =>
-        lens.releaseYear === null ? [] : [`${Math.floor(lens.releaseYear / 10) * 10}s`]
-      )
-    ).sort((a, b) => a.label.localeCompare(b.label)),
+    mounts: tally(owned.map((lens) => lens.mount ?? NO_MOUNT)),
+    // A prime usually shows its front, which is what the round frame is cut for.
+    makers: tally(owned.map((lens) => lens.manufacturer)).map((maker): MakerTally => {
+      const pictured = owned.filter(
+        (lens) => lens.manufacturer === maker.label && lens.coverId !== null
+      );
+      const face = pictured.find((lens) => lens.focalType === 'prime') ?? pictured[0];
+      return { ...maker, coverId: face?.coverId ?? null };
+    }),
+    decades: releaseDecades(owned),
     // What an insurer or a future owner would ask for and the record does not yet say.
     gaps: [
       { label: 'No photo', lenses: owned.filter((lens) => !lens.photoIds.length) },

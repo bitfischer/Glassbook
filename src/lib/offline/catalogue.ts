@@ -76,6 +76,7 @@ export function filterLenses(all: LensView[], params: URLSearchParams): LensView
   const photo = params.get('photo');
   const focalLength = Number(params.get('focal'));
   const year = Number(params.get('year'));
+  const decade = Number(params.get('decade'));
 
   const matches = all.filter((lens) => {
     if (q && !matchesSearch(lens.searchText, q)) return false;
@@ -109,6 +110,10 @@ export function filterLenses(all: LensView[], params: URLSearchParams): LensView
     }
     if (Number.isInteger(year) && year >= 1800 && year <= 2200 && lens.releaseYear !== year)
       return false;
+    if (Number.isInteger(decade) && decade >= 1800 && decade <= 2200) {
+      if (lens.releaseYear === null || lens.releaseYear < decade || lens.releaseYear > decade + 9)
+        return false;
+    }
     return true;
   });
 

@@ -11,12 +11,21 @@
   import type { LensView, PeerLens } from '$lib/catalogue-types';
   import LensShelf from '$lib/components/LensShelf.svelte';
   import FocalRange from '$lib/components/FocalRange.svelte';
-  import { collectionInsights, type Tally } from '$lib/insights';
+  import MakerRings from '$lib/components/MakerRings.svelte';
+  import ReleaseTimeline from '$lib/components/ReleaseTimeline.svelte';
+  import { collectionInsights, NO_MOUNT } from '$lib/insights';
   import { peersOf } from '$lib/offline/catalogue';
   import { equivalent } from '$lib/focal-columns';
-  import { money, parseAperture } from '$lib/optics';
+  import { parseAperture } from '$lib/optics';
 
-  let { lenses }: { lenses: LensView[] } = $props();
+  let {
+    lenses,
+    filterHref
+  }: {
+    lenses: LensView[];
+    /** Where the collection shows only the lenses with these attributes. */
+    filterHref: (filter: Record<string, string>) => string;
+  } = $props();
   const insights = $derived(collectionInsights(lenses));
   const peers = $derived(peersOf(lenses));
   const byId = $derived(new Map(lenses.map((lens) => [lens.id, lens])));
@@ -28,22 +37,13 @@
       .sort((a, b) => a.mm - b.mm || speed(a.lens) - speed(b.lens) || a.lens.id - b.lens.id)
       .map(({ lens }) => lens);
   // Folding away a single row would save nothing.
-  const shownMakers = $derived(insights.makers.length === 9 ? 9 : 8);
+  const shownMakers = $derived(insights.makers.length === 10 ? 10 : 9);
+  const topMaker = $derived(insights.makers[0]?.count ?? 1);
+  const topMount = $derived(insights.mounts[0]?.count ?? 1);
+  // The charts count owned lenses, so a filter from them must find the same ones.
+  const linkTo = (filter: Record<string, string>) =>
+    filterHref(insights.owned < lenses.length ? { ...filter, ownership: 'owned' } : filter);
 </script>
-
-{#snippet bars(rows: Tally[], top = Math.max(1, ...rows.map((row) => row.count)))}
-  <ul class="bars">
-    {#each rows as row}
-      <li class:empty-row={!row.count}>
-        <span>{row.label}</span>
-        <span class="bar" aria-hidden="true"
-          ><i style:width={`${(row.count / top) * 100}%`}></i></span
-        >
-        <strong>{row.count}</strong>
-      </li>
-    {/each}
-  </ul>
-{/snippet}
 
 {#snippet shelf(primes: PeerLens[])}
   <LensShelf lenses={shelved(primes)} />
@@ -52,7 +52,7 @@
 <div class="overview">
   {#if insights.owned < lenses.length}
     <p class="muted overview-wide">
-      Charts and totals count your {insights.owned} owned
+      Charts count your {insights.owned} owned
       {insights.owned === 1 ? 'lens' : 'lenses'}. Sold, wishlist and borrowed lenses are left out.
     </p>
   {/if}
@@ -65,58 +65,59 @@
     {/if}
   </section>
 
-  <section>
-    <h2>Money</h2>
-    {#if insights.money.length}
-      {#each insights.money as total}
-        <dl class="totals">
-          <div>
-            <dt>Paid</dt>
-            <dd>{money(total.paid, total.currency)}</dd>
-          </div>
-          <div>
-            <dt>Current value</dt>
-            <dd>{total.value ? money(total.value, total.currency) : 'Not recorded'}</dd>
-          </div>
-        </dl>
-      {/each}
-      <p class="muted">
-        Owned lenses only: {insights.priced} of {insights.owned} have a price, {insights.valued} a current
-        value.
-      </p>
-    {:else}
-      <p class="muted">No prices or values recorded yet.</p>
-    {/if}
-  </section>
+  {#if insights.makers.length}
+    <section class="overview-wide">
+      <h2>Makers</h2>
+      {#if topMaker > 1}<p class="chart-note">Each notch on a ring is one lens.</p>{/if}
+      <MakerRings
+        makers={insights.makers.slice(0, shownMakers)}
+        top={topMaker}
+        href={(manufacturer) => linkTo({ manufacturer })}
+      />
+      {#if insights.makers.length > shownMakers}
+        <details class="gap">
+          <summary><span>{insights.makers.length - shownMakers} more makers</span></summary>
+          <MakerRings
+            makers={insights.makers.slice(shownMakers)}
+            top={topMaker}
+            href={(manufacturer) => linkTo({ manufacturer })}
+          />
+        </details>
+      {/if}
+    </section>
+  {/if}
+
+  {#if insights.decades.length}
+    <section class="overview-wide">
+      <h2>Released</h2>
+      <p class="chart-note">Each block is one lens, in its year.</p>
+      <ReleaseTimeline
+        decades={insights.decades}
+        href={(decade) => linkTo({ decade: String(decade) })}
+      />
+    </section>
+  {/if}
 
   <section>
     <h2>Mounts</h2>
-    {@render bars(insights.mounts)}
+    <ul class="bars">
+      {#each insights.mounts as { label, count } (label)}
+        <li>
+          <svelte:element
+            this={label === NO_MOUNT ? 'span' : 'a'}
+            class="bar-row"
+            href={label === NO_MOUNT ? undefined : linkTo({ mount: label })}
+          >
+            <span>{label}</span>
+            <span class="bar" aria-hidden="true"
+              ><i style:width={`${(count / topMount) * 100}%`}></i></span
+            >
+            <strong>{count}</strong>
+          </svelte:element>
+        </li>
+      {/each}
+    </ul>
   </section>
-
-  <section>
-    <h2>Makers</h2>
-    {@render bars(insights.makers.slice(0, shownMakers))}
-    {#if insights.makers.length > shownMakers}
-      <details class="gap">
-        <summary
-          ><span
-            >{insights.makers.length - shownMakers} more {insights.makers.length - shownMakers === 1
-              ? 'maker'
-              : 'makers'}</span
-          ></summary
-        >
-        {@render bars(insights.makers.slice(shownMakers), insights.makers[0].count)}
-      </details>
-    {/if}
-  </section>
-
-  {#if insights.decades.length}
-    <section>
-      <h2>Released</h2>
-      {@render bars(insights.decades)}
-    </section>
-  {/if}
 
   {#if insights.gaps.length}
     <section>

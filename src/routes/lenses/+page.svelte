@@ -57,14 +57,18 @@
         ],
         ['focal', data.query.focal ? `${data.query.focal} mm` : ''],
         ['era', data.query.era === 'vintage' ? 'Vintage' : data.query.era ? 'Modern' : ''],
+        ['decade', data.query.decade ? `${data.query.decade}s` : ''],
         ['photo', data.query.photo === 'none' ? 'No photo' : data.query.photo ? 'With photo' : '']
       ] as [string, string][]
     ).filter(([, label]) => label)
   );
   const moreActive = $derived(
-    ['ownership', 'condition', 'tag', 'era', 'photo'].some((key) => data.query[key]) ||
+    ['ownership', 'condition', 'tag', 'era', 'decade', 'photo'].some((key) => data.query[key]) ||
       (data.query.sort ?? 'added') !== 'added'
   );
+  const decades = $derived([
+    ...new Set(data.facets.years.map(({ year }) => Math.floor(year / 10) * 10))
+  ]);
   const activeFilterCount = $derived(filterChips.filter(([key]) => key !== 'q').length);
   const queryHref = (updates: Record<string, string>) => {
     // Local, non-reactive throwaway used only to serialise the query string.
@@ -297,6 +301,15 @@
             </select>
           </label>
           <label>
+            <span class="muted">Released</span>
+            <select name="decade">
+              <option value="">All</option>
+              {#each decades as value}
+                <option {value} selected={data.query.decade === String(value)}>{value}s</option>
+              {/each}
+            </select>
+          </label>
+          <label>
             <span class="muted">Photos</span>
             <select name="photo">
               <option value="">All</option>
@@ -356,7 +369,10 @@
     <BulkEdit error={page.form?.bulkError} total={data.lenses.length} />
   {/if}
   {#if currentView === 'overview'}
-    <CollectionOverview lenses={data.lenses} />
+    <CollectionOverview
+      lenses={data.lenses}
+      filterHref={(filter) => queryHref({ ...filter, view: 'grid' })}
+    />
   {:else if currentView === 'grid'}
     <section class="lens-grid" aria-label="Lenses">
       {#each data.lenses as lens}

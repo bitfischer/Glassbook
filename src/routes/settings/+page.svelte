@@ -12,6 +12,7 @@
   import { page } from '$app/state';
   import { onMount } from 'svelte';
   import { keepPlace } from '$lib/keep-place';
+  import { money } from '$lib/optics';
 
   let { data, form } = $props();
   const allFields = ['lensName', 'vendor', 'serialNumber', 'purchasePrice', 'estimatedValue'];
@@ -222,6 +223,29 @@
         </fieldset>
         <button class="ghost" type="submit" disabled={!reportFields.length}>Export PDF</button>
       </form>
+      <details class="settings-money">
+        <summary>What the collection cost</summary>
+        {#each data.money.totals as total}
+          <dl class="totals">
+            <div>
+              <dt>Paid</dt>
+              <dd>{money(total.paid, total.currency)}</dd>
+            </div>
+            <div>
+              <dt>Current value</dt>
+              <dd>{total.value ? money(total.value, total.currency) : 'Not recorded'}</dd>
+            </div>
+          </dl>
+        {:else}
+          <p class="muted">No prices or values recorded yet.</p>
+        {/each}
+        {#if data.money.totals.length}
+          <p class="muted">
+            Owned lenses only: {data.money.priced} of {data.money.owned} have a price, {data.money
+              .valued} a current value.
+          </p>
+        {/if}
+      </details>
     </section>
 
     <section id="daily" aria-labelledby="daily-heading">

@@ -14,13 +14,15 @@ import { restoreBackup } from '$lib/server/backups';
 import { config, paths } from '$lib/server/config';
 import { sqlite } from '$lib/server/db';
 import { decodeText, importLenses } from '$lib/server/csv-import';
-import { chooseNewLensOfTheDay } from '$lib/server/lenses';
+import { moneySummary } from '$lib/insights';
+import { chooseNewLensOfTheDay, listLenses } from '$lib/server/lenses';
 import { destroySession, hashPassword } from '$lib/server/auth';
 import { isAuthenticationEnabled, setAuthenticationEnabled } from '$lib/server/auth-settings';
 
 const tables = { manufacturer: 'manufacturers', mount: 'mounts' } as const;
 
 export const load = () => ({
+  money: moneySummary(listLenses(new URLSearchParams())),
   authentication: {
     enabled: isAuthenticationEnabled(),
     user: sqlite.prepare('SELECT username FROM users WHERE id = 1').get() as
