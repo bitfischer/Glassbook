@@ -1,67 +1,37 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-29T09:22:44.000Z",
+  "generatedAt": "2026-12-29T15:43:52.092Z",
   "title": "Design System: Glassbook",
   "extensions": {
     "colorMeta": {
-      "accent": {
-        "role": "primary",
-        "displayName": "Aperture Orange",
-        "canonical": "#dc5839",
-        "tonalRamp": [
-          "#0c0e12",
-          "#47231d",
-          "#833828",
-          "#be4d33",
-          "#e06b50",
-          "#e7927d",
-          "#eeb9aa",
-          "#f6e0d7"
-        ]
-      },
-      "accent-hover": {
-        "role": "primary",
-        "displayName": "Burnt Aperture",
-        "canonical": "#a63a20",
-        "tonalRamp": [
-          "#0c0e12",
-          "#371a17",
-          "#612519",
-          "#8a301b",
-          "#ad4a32",
-          "#c37a68",
-          "#d8ab9f",
-          "#eedad3"
-        ]
-      },
-      "teal": {
-        "role": "secondary",
-        "displayName": "Optic Teal",
-        "canonical": "#1b6974",
-        "tonalRamp": [
-          "#0c0e12",
-          "#10282e",
-          "#15424a",
-          "#195c66",
-          "#367a83",
-          "#6c9da2",
-          "#a2c0c1",
-          "#d9e3e0"
-        ]
-      },
       "paper": {
         "role": "neutral",
         "displayName": "Paper",
         "canonical": "#f6f3eb",
         "tonalRamp": [
-          "#0c0e12",
-          "#4f4f50",
-          "#92918e",
-          "#d5d2cc",
-          "#f6f4ec",
-          "#f7f5ee",
-          "#f8f6f0",
-          "#f9f7f2"
+          "#0c0b08",
+          "#27251f",
+          "#44423b",
+          "#64615a",
+          "#85827b",
+          "#a8a59d",
+          "#ccc9c1",
+          "#f0eee9"
+        ]
+      },
+      "paper-deep": {
+        "role": "neutral",
+        "displayName": "Paper Deep",
+        "canonical": "#ece9e0",
+        "tonalRamp": [
+          "#0c0b07",
+          "#27251e",
+          "#44423b",
+          "#646159",
+          "#85827a",
+          "#a8a59c",
+          "#ccc9c0",
+          "#f0eee8"
         ]
       },
       "surface": {
@@ -69,14 +39,14 @@
         "displayName": "Surface",
         "canonical": "#fffdf8",
         "tonalRamp": [
-          "#0c0e12",
-          "#515254",
-          "#979795",
-          "#dcdbd7",
-          "#fefcf7",
-          "#fdfbf6",
-          "#fcfaf5",
-          "#fbf9f4"
+          "#0c0b09",
+          "#262521",
+          "#43423e",
+          "#63615d",
+          "#84827e",
+          "#a7a5a0",
+          "#cbc9c4",
+          "#f0eeeb"
         ]
       },
       "ink": {
@@ -84,14 +54,14 @@
         "displayName": "Navy Ink",
         "canonical": "#17263a",
         "tonalRamp": [
-          "#0c0e12",
-          "#0f151d",
-          "#121c29",
-          "#152334",
-          "#333f50",
-          "#6a737d",
-          "#a1a6aa",
-          "#d8d9d7"
+          "#040b17",
+          "#17263a",
+          "#334359",
+          "#51637a",
+          "#72849c",
+          "#94a7c0",
+          "#b7cbe5",
+          "#e5f0fe"
         ]
       },
       "ink-soft": {
@@ -99,14 +69,14 @@
         "displayName": "Soft Ink",
         "canonical": "#425064",
         "tonalRamp": [
-          "#0c0e12",
-          "#1b2129",
-          "#2b3441",
-          "#3a4758",
-          "#586475",
-          "#858d98",
-          "#b2b6bb",
-          "#dedfde"
+          "#050b16",
+          "#192637",
+          "#354356",
+          "#546277",
+          "#748499",
+          "#96a6bd",
+          "#bacbe2",
+          "#e5efff"
         ]
       },
       "muted": {
@@ -114,14 +84,29 @@
         "displayName": "Muted Sage",
         "canonical": "#596159",
         "tonalRamp": [
-          "#0c0e12",
-          "#222626",
-          "#383d3b",
-          "#4e554f",
-          "#6d736c",
-          "#949891",
-          "#bbbdb7",
-          "#e2e1dc"
+          "#080c08",
+          "#202720",
+          "#3d443d",
+          "#5c645c",
+          "#7d857d",
+          "#9fa89f",
+          "#c3ccc3",
+          "#eaf0ea"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Aperture Orange",
+        "canonical": "#dc5839",
+        "tonalRamp": [
+          "#1d0200",
+          "#480b00",
+          "#791900",
+          "#ad2b04",
+          "#d55233",
+          "#fe7656",
+          "#ffb4a1",
+          "#fee9e4"
         ]
       },
       "accent-fill": {
@@ -129,14 +114,29 @@
         "displayName": "Aperture Fill",
         "canonical": "#c24427",
         "tonalRamp": [
-          "#0c0e12",
-          "#401d18",
-          "#742d1e",
-          "#a83c24",
-          "#c95a40",
-          "#d68671",
-          "#e4b1a3",
-          "#f2ddd4"
+          "#1d0200",
+          "#490a00",
+          "#7a1900",
+          "#ab2e0d",
+          "#d35437",
+          "#fb785a",
+          "#feb4a2",
+          "#fee9e4"
+        ]
+      },
+      "accent-hover": {
+        "role": "primary",
+        "displayName": "Burnt Aperture",
+        "canonical": "#a63a20",
+        "tonalRamp": [
+          "#1d0200",
+          "#480b00",
+          "#791a00",
+          "#a4381e",
+          "#cb5c41",
+          "#f37f63",
+          "#ffb4a1",
+          "#ffe9e3"
         ]
       },
       "accent-ink": {
@@ -144,14 +144,29 @@
         "displayName": "Aperture Ink",
         "canonical": "#b13d22",
         "tonalRamp": [
-          "#0c0e12",
-          "#3b1b17",
-          "#6a291b",
-          "#993620",
-          "#ba543b",
-          "#cc816e",
-          "#ddafa1",
-          "#efdcd4"
+          "#1d0200",
+          "#480b00",
+          "#791900",
+          "#a73418",
+          "#ce583d",
+          "#f77c5f",
+          "#ffb4a1",
+          "#ffe9e4"
+        ]
+      },
+      "teal": {
+        "role": "secondary",
+        "displayName": "Optic Teal",
+        "canonical": "#1b6974",
+        "tonalRamp": [
+          "#000e11",
+          "#022b30",
+          "#034b54",
+          "#206d78",
+          "#468f9a",
+          "#6ab2be",
+          "#8fd7e3",
+          "#cef7fe"
         ]
       },
       "line": {
@@ -159,14 +174,29 @@
         "displayName": "Pencil Line",
         "canonical": "#d8d3c8",
         "tonalRamp": [
-          "#0c0e12",
-          "#464646",
-          "#817f7a",
-          "#bbb7ae",
-          "#dcd7cd",
-          "#e4e0d8",
-          "#ede9e2",
-          "#f5f2ed"
+          "#0d0b06",
+          "#28251c",
+          "#464239",
+          "#656157",
+          "#868278",
+          "#a9a59a",
+          "#cec9be",
+          "#f2eee7"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Graphite Line",
+        "canonical": "#aaa69d",
+        "tonalRamp": [
+          "#0d0b07",
+          "#28251e",
+          "#45423a",
+          "#646159",
+          "#868279",
+          "#a9a59c",
+          "#cdc9bf",
+          "#f1eee8"
         ]
       },
       "danger": {
@@ -174,14 +204,179 @@
         "displayName": "Brick Red",
         "canonical": "#a93b35",
         "tonalRamp": [
-          "#0c0e12",
-          "#391b1c",
-          "#662826",
-          "#933530",
-          "#b3524c",
-          "#c7807a",
-          "#daaea8",
-          "#eedcd7"
+          "#1f0001",
+          "#4d0004",
+          "#7e0b10",
+          "#a43631",
+          "#cb5a51",
+          "#f37d73",
+          "#feb3aa",
+          "#fee9e6"
+        ]
+      },
+      "field-bg": {
+        "role": "neutral",
+        "displayName": "Field",
+        "canonical": "#fffefa",
+        "tonalRamp": [
+          "#0c0b09",
+          "#262522",
+          "#43423f",
+          "#62615e",
+          "#83827f",
+          "#a6a5a1",
+          "#cac9c5",
+          "#efeeec"
+        ]
+      },
+      "field-border": {
+        "role": "neutral",
+        "displayName": "Field Border",
+        "canonical": "#878378",
+        "tonalRamp": [
+          "#0d0b06",
+          "#28251c",
+          "#454238",
+          "#656157",
+          "#868277",
+          "#a9a599",
+          "#cdc9bd",
+          "#f1eee6"
+        ]
+      },
+      "stage-bg": {
+        "role": "neutral",
+        "displayName": "Stage Gray",
+        "canonical": "#e9e6dc",
+        "tonalRamp": [
+          "#0c0b07",
+          "#27251e",
+          "#44423a",
+          "#646159",
+          "#858279",
+          "#a8a59c",
+          "#ccc9bf",
+          "#f0eee8"
+        ]
+      },
+      "stage": {
+        "role": "neutral",
+        "displayName": "Stage",
+        "canonical": "#121418",
+        "tonalRamp": [
+          "#0a0b0e",
+          "#232529",
+          "#404247",
+          "#5f6166",
+          "#808288",
+          "#a2a5ab",
+          "#c6c9cf",
+          "#eceef2"
+        ]
+      },
+      "stage-blade": {
+        "role": "neutral",
+        "displayName": "Stage Blade",
+        "canonical": "#23262d",
+        "tonalRamp": [
+          "#090b0f",
+          "#22252c",
+          "#3f424a",
+          "#5e6169",
+          "#7f828b",
+          "#a1a5ae",
+          "#c5c9d2",
+          "#eceef5"
+        ]
+      },
+      "night-paper": {
+        "role": "neutral",
+        "displayName": "Night Paper",
+        "canonical": "#17191e",
+        "tonalRamp": [
+          "#0a0b0e",
+          "#23252a",
+          "#404248",
+          "#5f6167",
+          "#808289",
+          "#a2a5ac",
+          "#c6c9d0",
+          "#eceef3"
+        ]
+      },
+      "night-paper-deep": {
+        "role": "neutral",
+        "displayName": "Night Paper Deep",
+        "canonical": "#0f1013",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#242528",
+          "#414245",
+          "#606165",
+          "#818286",
+          "#a3a5a9",
+          "#c7c9cd",
+          "#edeef1"
+        ]
+      },
+      "night-surface": {
+        "role": "neutral",
+        "displayName": "Night Surface",
+        "canonical": "#1c1f24",
+        "tonalRamp": [
+          "#090b0e",
+          "#22252a",
+          "#3f4248",
+          "#5e6167",
+          "#7f8289",
+          "#a1a5ac",
+          "#c5c9d0",
+          "#eceff3"
+        ]
+      },
+      "night-ink": {
+        "role": "neutral",
+        "displayName": "Night Ink",
+        "canonical": "#ece7db",
+        "tonalRamp": [
+          "#0d0b06",
+          "#28251c",
+          "#464238",
+          "#656157",
+          "#868277",
+          "#a9a599",
+          "#cec9bd",
+          "#f2eee6"
+        ]
+      },
+      "night-accent": {
+        "role": "primary",
+        "displayName": "Night Aperture Orange",
+        "canonical": "#e86b4d",
+        "tonalRamp": [
+          "#1d0200",
+          "#480b00",
+          "#781b01",
+          "#a93111",
+          "#d15639",
+          "#f97a5c",
+          "#ffb4a1",
+          "#ffe9e4"
+        ]
+      },
+      "night-teal": {
+        "role": "secondary",
+        "displayName": "Night Optic Teal",
+        "canonical": "#4bb0bd",
+        "tonalRamp": [
+          "#000e11",
+          "#012b30",
+          "#014b53",
+          "#086e79",
+          "#26929f",
+          "#51b6c3",
+          "#78dbe8",
+          "#caf8ff"
         ]
       }
     },
@@ -216,52 +411,111 @@
       {
         "name": "card-lift",
         "value": "0 22px 46px rgb(23 38 58 / 13%)",
-        "purpose": "Lens cards and rows on hover."
+        "purpose": "Lens cards on hover, with a 4px rise."
       },
       {
         "name": "button-glow",
         "value": "0 7px 16px rgb(186 67 41 / 12%)",
-        "purpose": "Primary buttons."
+        "purpose": "Primary buttons at rest."
+      },
+      {
+        "name": "button-glow-hover",
+        "value": "0 9px 20px rgb(186 67 41 / 18%)",
+        "purpose": "Primary buttons on hover."
       },
       {
         "name": "topbar",
         "value": "0 12px 32px rgb(23 38 58 / 7%)",
         "purpose": "Glass top bar."
+      },
+      {
+        "name": "tab-bar",
+        "value": "0 -6px 18px rgb(23 38 58 / 10%)",
+        "purpose": "Phone bottom bar, cast upwards."
+      },
+      {
+        "name": "notice",
+        "value": "0 12px 32px rgb(23 38 58 / 22%)",
+        "purpose": "Floating notices."
+      },
+      {
+        "name": "field-focus",
+        "value": "0 0 0 3px color-mix(in srgb, var(--teal) 12%, transparent)",
+        "purpose": "Soft teal ring around a focused field."
+      },
+      {
+        "name": "lightbox",
+        "value": "0 24px 80px rgb(0 0 0 / 55%)",
+        "purpose": "Full-screen photo on the dark scrim."
       }
     ],
     "motion": [
       {
+        "name": "press",
+        "value": "120ms ease",
+        "purpose": "Tab press state."
+      },
+      {
+        "name": "field",
+        "value": "140ms ease",
+        "purpose": "Field border and focus ring."
+      },
+      {
         "name": "ui-fast",
         "value": "150ms ease",
-        "purpose": "Button and field state changes."
+        "purpose": "Button and tab state changes."
       },
       {
         "name": "card-hover",
         "value": "180ms ease",
-        "purpose": "Card lift and border change."
+        "purpose": "Card lift, border and shadow."
+      },
+      {
+        "name": "aperture-ring",
+        "value": "180ms cubicOut",
+        "purpose": "The iris on the lens page following the ring (svelte/motion Tween). At once with reduced motion."
       },
       {
         "name": "iris-ease",
-        "value": "cubic-bezier(0.2, 0.8, 0.2, 1)",
-        "purpose": "Logo iris and gallery-style movement."
+        "value": "260ms cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "purpose": "Logo iris closing on hover; it opens again in 320ms."
+      },
+      {
+        "name": "page-swipe",
+        "value": "240ms cubic-bezier(0.22, 0.8, 0.24, 1)",
+        "purpose": "Swipe between the main pages."
+      },
+      {
+        "name": "photo-fade",
+        "value": "600ms cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Cross-fade between home photos."
+      },
+      {
+        "name": "wheel-spin",
+        "value": "1.15s cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The challenge wheel settling."
       }
     ],
     "breakpoints": [
       {
+        "name": "search",
+        "value": "1200px (74.9375em)"
+      },
+      {
         "name": "lg",
-        "value": "1080px"
+        "value": "1080px (67.5em)"
       },
       {
         "name": "md",
-        "value": "760px"
+        "value": "760px (47.5em)"
       },
       {
         "name": "sm",
-        "value": "520px"
+        "value": "520px (32.5em)"
       },
       {
         "name": "xs",
-        "value": "400px"
+        "value": "400px (25em)"
       }
     ]
   },
@@ -272,15 +526,15 @@
       "refersTo": "button-primary",
       "description": "The one main action on a screen.",
       "html": "<button class=\"ds-btn-primary\">Save lens</button>",
-      "css": ".ds-btn-primary{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:.68rem 1.05rem;border-radius:3px;font:800 .875rem/1 var(--font-body,system-ui);letter-spacing:.015em;cursor:pointer;transition:background 150ms ease,border-color 150ms ease,transform 150ms ease;border:1px solid #c24427;background:#c24427;color:#fff;box-shadow:0 7px 16px rgb(186 67 41 / 12%)}.ds-btn-primary:hover{background:#a63a20;border-color:#a63a20;color:#fff;transform:translateY(-1px)}.ds-btn-primary:focus-visible{outline:3px solid #b13d22;outline-offset:3px}"
+      "css": ".ds-btn-primary{display:inline-flex;gap:.4rem;align-items:center;justify-content:center;min-height:46px;padding:.68rem 1.05rem;border:1px solid;border-radius:3px;font-family:var(--font-body, 'Avenir Next', Avenir, 'Segoe UI', 'Century Gothic', system-ui, sans-serif);font-size:.875rem;font-weight:800;letter-spacing:.015em;cursor:pointer;transition:background 150ms ease,border-color 150ms ease,box-shadow 150ms ease,transform 150ms ease}.ds-btn-primary:hover{transform:translateY(-1px)}.ds-btn-primary:active{filter:brightness(.92)}.ds-btn-primary:focus-visible{outline:3px solid var(--accent-ink, #b13d22);outline-offset:3px}@media (prefers-reduced-motion:reduce){.ds-btn-primary{transition:none}.ds-btn-primary:hover{transform:none}}.ds-btn-primary{border-color:var(--accent-fill, #c24427);background:var(--accent-fill, #c24427);color:var(--on-accent, #ffffff);box-shadow:0 7px 16px rgb(186 67 41 / 12%)}.ds-btn-primary:hover{border-color:var(--accent-hover, #a63a20);background:var(--accent-hover, #a63a20);box-shadow:0 9px 20px rgb(186 67 41 / 18%)}"
     },
     {
       "name": "Ghost Button",
       "kind": "button",
       "refersTo": "button-ghost",
-      "description": "Secondary actions: cancel, filter, sort.",
+      "description": "Every other action on the screen: cancel, filter, sort.",
       "html": "<button class=\"ds-btn-ghost\">Cancel</button>",
-      "css": ".ds-btn-ghost{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:.68rem 1.05rem;border-radius:3px;font:800 .875rem/1 var(--font-body,system-ui);letter-spacing:.015em;cursor:pointer;transition:background 150ms ease,border-color 150ms ease,transform 150ms ease;border:1px solid #aaa69d;background:transparent;color:#425064}.ds-btn-ghost:hover{background:#17263a;border-color:#17263a;color:#fffdf8}.ds-btn-ghost:focus-visible{outline:3px solid #b13d22;outline-offset:3px}"
+      "css": ".ds-btn-ghost{display:inline-flex;gap:.4rem;align-items:center;justify-content:center;min-height:46px;padding:.68rem 1.05rem;border:1px solid;border-radius:3px;font-family:var(--font-body, 'Avenir Next', Avenir, 'Segoe UI', 'Century Gothic', system-ui, sans-serif);font-size:.875rem;font-weight:800;letter-spacing:.015em;cursor:pointer;transition:background 150ms ease,border-color 150ms ease,box-shadow 150ms ease,transform 150ms ease}.ds-btn-ghost:hover{transform:translateY(-1px)}.ds-btn-ghost:active{filter:brightness(.92)}.ds-btn-ghost:focus-visible{outline:3px solid var(--accent-ink, #b13d22);outline-offset:3px}@media (prefers-reduced-motion:reduce){.ds-btn-ghost{transition:none}.ds-btn-ghost:hover{transform:none}}.ds-btn-ghost{border-color:var(--line-strong, #aaa69d);background:transparent;color:var(--ink-soft, #425064)}.ds-btn-ghost:hover{border-color:var(--ink, #17263a);background:var(--ink, #17263a);color:var(--surface, #fffdf8)}"
     },
     {
       "name": "Danger Button",
@@ -288,61 +542,78 @@
       "refersTo": "button-danger",
       "description": "Destructive actions such as delete or restore.",
       "html": "<button class=\"ds-btn-danger\">Delete lens</button>",
-      "css": ".ds-btn-danger{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:.68rem 1.05rem;border-radius:3px;font:800 .875rem/1 var(--font-body,system-ui);letter-spacing:.015em;cursor:pointer;transition:background 150ms ease,border-color 150ms ease,transform 150ms ease;border:1px solid rgb(169 59 53 / 48%);background:transparent;color:#a93b35}.ds-btn-danger:hover{background:#a93b35;border-color:#a93b35;color:#fff}"
+      "css": ".ds-btn-danger{display:inline-flex;gap:.4rem;align-items:center;justify-content:center;min-height:46px;padding:.68rem 1.05rem;border:1px solid;border-radius:3px;font-family:var(--font-body, 'Avenir Next', Avenir, 'Segoe UI', 'Century Gothic', system-ui, sans-serif);font-size:.875rem;font-weight:800;letter-spacing:.015em;cursor:pointer;transition:background 150ms ease,border-color 150ms ease,box-shadow 150ms ease,transform 150ms ease}.ds-btn-danger:hover{transform:translateY(-1px)}.ds-btn-danger:active{filter:brightness(.92)}.ds-btn-danger:focus-visible{outline:3px solid var(--accent-ink, #b13d22);outline-offset:3px}@media (prefers-reduced-motion:reduce){.ds-btn-danger{transition:none}.ds-btn-danger:hover{transform:none}}.ds-btn-danger{border-color:color-mix(in srgb,var(--danger, #a93b35) 48%,transparent);background:transparent;color:var(--danger, #a93b35)}.ds-btn-danger:hover{border-color:var(--danger, #a93b35);background:var(--danger, #a93b35);color:var(--on-danger, #ffffff)}"
     },
     {
       "name": "Text Field",
       "kind": "input",
       "refersTo": "input",
-      "description": "Form input with a teal focus ring.",
+      "description": "Form input with its label above and a teal focus ring.",
       "html": "<label class=\"ds-label\">Model<input class=\"ds-input\" placeholder=\"Summicron 50mm f/2\"></label>",
-      "css": ".ds-label{display:grid;gap:.45rem;color:#425064;font:800 .8rem/1 system-ui;letter-spacing:.035em}.ds-input{min-height:46px;padding:.65rem .75rem;border:1px solid #878378;border-radius:2px;background:#fffefa;color:#17263a;font-size:.9rem;transition:border-color 140ms ease,box-shadow 140ms ease}.ds-input:hover{border-color:#6a665c}.ds-input:focus{outline:0;border-color:#1b6974;box-shadow:0 0 0 3px rgb(27 105 116 / 12%)}.ds-input:focus-visible{outline:2px solid #1b6974;outline-offset:1px}"
+      "css": ".ds-label{display:grid;gap:.45rem;color:var(--ink-soft, #425064);font-family:var(--font-body, 'Avenir Next', Avenir, 'Segoe UI', 'Century Gothic', system-ui, sans-serif);font-size:.8rem;font-weight:800;letter-spacing:.035em}.ds-input{min-height:46px;padding:.65rem .75rem;border:1px solid var(--field-border, #878378);border-radius:2px;background:var(--field-bg, #fffefa);color:var(--ink, #17263a);font-family:inherit;font-size:.9rem;letter-spacing:0;transition:border-color 140ms ease,box-shadow 140ms ease}.ds-input::placeholder{color:var(--placeholder, #6a6e68);font-style:italic;font-weight:400}.ds-input:hover{border-color:var(--field-border-hover, #6a665c)}.ds-input:focus{outline:0;border-color:var(--teal, #1b6974);box-shadow:0 0 0 3px color-mix(in srgb,var(--teal, #1b6974) 12%,transparent)}.ds-input:focus-visible{outline:2px solid var(--teal, #1b6974);outline-offset:1px}"
     },
     {
-      "name": "Spec Badge",
+      "name": "Badge",
       "kind": "chip",
       "refersTo": "badge",
       "description": "Uppercase teal tag for lens type and status.",
-      "html": "<span class=\"ds-badge\">Prime</span>",
-      "css": ".ds-badge{display:inline-flex;padding:.28rem .52rem;border:1px solid rgb(27 105 116 / 25%);border-radius:2px;background:rgb(27 105 116 / 8%);color:#1b6974;font:800 .75rem/1 system-ui;letter-spacing:.08em;text-transform:uppercase}"
+      "html": "<span class=\"ds-badge\">Wishlist</span>",
+      "css": ".ds-badge{display:inline-flex;padding:.28rem .52rem;border:1px solid color-mix(in srgb,var(--teal, #1b6974) 25%,transparent);border-radius:2px;background:color-mix(in srgb,var(--teal, #1b6974) 8%,transparent);color:var(--teal, #1b6974);font-family:var(--font-body, 'Avenir Next', Avenir, 'Segoe UI', 'Century Gothic', system-ui, sans-serif);font-size:.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}"
     },
     {
-      "name": "Filter Count",
-      "kind": "chip",
-      "description": "Orange pill showing the number of active filters.",
-      "html": "<span class=\"ds-count\">3</span>",
-      "css": ".ds-count{display:inline-grid;min-width:1.4rem;height:1.4rem;padding:0 .35rem;place-items:center;border-radius:999px;background:#c24427;color:#fff;font:800 .75rem/1 system-ui;font-variant-numeric:tabular-nums}"
+      "name": "Phone Tab Bar",
+      "kind": "nav",
+      "description": "Bottom bar at 760px and below. The active tab is ink; the Add icon carries the one orange fill.",
+      "html": "<nav class=\"ds-tabs\" aria-label=\"Main navigation\"><a class=\"ds-tab ds-active\" href=\"#\" aria-current=\"page\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z\"/></svg><span>Home</span></a><a class=\"ds-tab\" href=\"#\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4\" y=\"4\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"13\" y=\"4\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"4\" y=\"13\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"13\" y=\"13\" width=\"7\" height=\"7\" rx=\"1\"/></svg><span>Collection</span></a><a class=\"ds-tab ds-add\" href=\"#\" aria-label=\"Add lens\"><span class=\"ds-fill\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg></span><span>Add</span></a><a class=\"ds-tab\" href=\"#\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8\"/><circle cx=\"12\" cy=\"12\" r=\"2.2\"/><path d=\"M12 4v5.8M12 14.2V20M4 12h5.8M14.2 12H20\"/></svg><span>Challenge</span></a></nav>",
+      "css": ".ds-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.25rem;width:360px;max-width:100%;box-sizing:border-box;padding:.3rem .5rem;border-top:1px solid var(--line, #d8d3c8);background:var(--nav-glass, rgb(255 253 248 / 88%));box-shadow:0 -6px 18px rgb(23 38 58 / 10%);backdrop-filter:blur(18px) saturate(130%)}.ds-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:2.85rem;padding:.3rem .25rem;border-radius:9px;color:var(--ink-soft, #425064);font-family:var(--font-body, 'Avenir Next', Avenir, 'Segoe UI', 'Century Gothic', system-ui, sans-serif);font-size:.75rem;font-weight:700;text-decoration:none;transition:background 150ms ease,transform 120ms ease}.ds-tab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.ds-tab:hover{background:color-mix(in srgb,var(--ink, #17263a) 6%,transparent);color:var(--ink, #17263a)}.ds-tab.ds-active{background:var(--ink, #17263a);color:var(--surface, #fffdf8);box-shadow:0 4px 12px rgb(23 38 58 / 22%)}.ds-tab:active{transform:scale(.96)}.ds-tab:focus-visible{outline:3px solid var(--accent-ink, #b13d22);outline-offset:3px}.ds-tab.ds-add{background:none}.ds-fill{display:grid;place-items:center;width:2.75rem;height:24px;margin-block:-1px;border-radius:7px;background:var(--accent-fill, #c24427);color:var(--on-accent, #ffffff)}@media (prefers-reduced-motion:reduce){.ds-tab{transition:none}.ds-tab:active{transform:none}}"
     },
     {
       "name": "Lens Card",
       "kind": "card",
       "refersTo": "card",
-      "description": "Catalogue card: dark photo stage, maker, serif name, mono specs. Lifts on hover.",
-      "html": "<article class=\"ds-card\"><div class=\"ds-stage\"></div><div class=\"ds-body\"><span class=\"ds-maker\">Leica</span><h3>Summicron 50mm</h3><p class=\"ds-meta\"><span>50 mm</span><span>ƒ/2</span><span>M</span></p></div></article>",
-      "css": ".ds-card{overflow:hidden;width:260px;border:1px solid #d8d3c8;border-radius:4px;background:#fffdf8;box-shadow:0 18px 45px rgb(23 38 58 / 7%);transition:border-color 180ms ease,box-shadow 180ms ease,transform 180ms ease}.ds-card:hover{border-color:#aaa69d;box-shadow:0 22px 46px rgb(23 38 58 / 13%);transform:translateY(-4px)}.ds-stage{aspect-ratio:4/3;border-bottom:1px solid #d8d3c8;background:#121418}.ds-body{padding:1.2rem 1.25rem 1.35rem}.ds-maker{display:block;color:#596159;font:700 .875rem system-ui}.ds-body h3{margin:.15rem 0 0;font:600 1.35rem/1.08 'Iowan Old Style',Palatino,Georgia,serif;letter-spacing:-.025em;color:#17263a}.ds-meta{display:flex;gap:1.1rem;margin:.4rem 0 0;color:#425064;font:.8rem ui-monospace,monospace}"
+      "description": "Collection card: photo on the dark stage, maker, serif name, mono specs. Lifts on hover.",
+      "html": "<article class=\"ds-card\"><div class=\"ds-stage\"></div><div class=\"ds-body\"><span class=\"ds-maker\">Leica</span><h2>Summicron 50mm</h2><p class=\"ds-engraving\"><span>50 mm</span><span>ƒ/2</span><span>M</span></p></div></article>",
+      "css": ".ds-card{overflow:hidden;width:260px;border:1px solid var(--line, #d8d3c8);border-radius:4px;background:var(--surface, #fffdf8);box-shadow:0 18px 45px rgb(23 38 58 / 7%);transition:border-color 180ms ease,box-shadow 180ms ease,transform 180ms ease}.ds-card:hover{border-color:var(--line-strong, #aaa69d);box-shadow:0 22px 46px rgb(23 38 58 / 13%);transform:translateY(-4px)}.ds-stage{aspect-ratio:4/3;border-bottom:1px solid var(--line, #d8d3c8);background:var(--stage, #121418)}.ds-body{padding:1.2rem 1.25rem 1.35rem}.ds-maker{display:block;color:var(--muted, #596159);font-family:var(--font-body, 'Avenir Next', Avenir, 'Segoe UI', 'Century Gothic', system-ui, sans-serif);font-size:.875rem;font-weight:700}.ds-body h2{margin:.15rem 0 0;color:var(--ink, #17263a);font-family:var(--font-display, 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif);font-size:1.35rem;font-weight:600;line-height:1.08;letter-spacing:-.025em}.ds-engraving{display:flex;flex-wrap:wrap;gap:.25rem 1.1rem;margin:.4rem 0 0;color:var(--ink-soft, #425064);font-family:var(--font-mono, 'SFMono-Regular', 'Cascadia Mono', 'JetBrains Mono', 'Roboto Mono', ui-monospace, 'Courier New', monospace);font-size:.8rem}@media (prefers-reduced-motion:reduce){.ds-card{transition:none}.ds-card:hover{transform:none}}"
     },
     {
-      "name": "Challenge Rule",
+      "name": "Aperture Ring",
       "kind": "custom",
-      "description": "The assignment: a serif heading over ruled rows of parts that can be locked.",
-      "html": "<div class=\"ds-rule\"><h3>Shoot a reflection</h3><dl><dt>Focal length</dt><dd>35 mm</dd></dl></div>",
-      "css": ".ds-rule{color:#17263a}.ds-rule h3{margin:0 0 .75rem;font:600 2rem/1.08 'Iowan Old Style',Palatino,Georgia,serif}.ds-rule dl{display:grid;grid-template-columns:8rem 1fr;gap:1rem;align-items:center;min-height:56px;margin:0;border-block:1px solid #d8d3c8}.ds-rule dt{color:#596159;font-size:.8rem}.ds-rule dd{margin:0;font-weight:700}"
+      "description": "Lens page signature: the engraved scale with its ink marker, and the iris that answers it. Shown stopped down to ƒ/2.8; turning it needs the app.",
+      "html": "<div class=\"ds-ring\"><div class=\"ds-scale\" role=\"img\" aria-label=\"Aperture range f/1.4 to f/16, set to f/2.8\"><div class=\"ds-track\"><span style=\"left:16.65%;width:58.51%\"></span><i style=\"left:33.30%\"></i></div><div class=\"ds-stops\"><span style=\"left:8.57%\">1</span><span style=\"left:16.65%\">1.4</span><span style=\"left:25.22%\">2</span><span style=\"left:33.30%\">2.8</span><span style=\"left:41.86%\">4</span><span style=\"left:49.95%\">5.6</span><span style=\"left:58.51%\">8</span><span style=\"left:66.16%\">11</span><span style=\"left:75.16%\">16</span><span style=\"left:82.81%\">22</span><span style=\"left:91.81%\">32</span></div></div><div class=\"ds-iris\"><svg viewBox=\"-50 -50 100 100\" aria-hidden=\"true\"><circle class=\"ds-barrel\" r=\"47\"/><path class=\"ds-opening\" d=\"M20.12 9.72L9.17 20.38L-6.08 21.51L-18.48 12.57L-22.23 -2.25L-15.58 -16.02L-1.64 -22.29L13.07 -18.13L21.66 -5.49Z\"/><path class=\"ds-blades\" d=\"M20.12 9.72L-11.42 40.42M9.17 20.38L-34.73 23.62M-6.08 21.51L-41.79 -4.23M-18.48 12.57L-29.29 -30.10M-22.23 -2.25L-3.09 -41.89M-15.58 -16.02L24.56 -34.07M-1.64 -22.29L40.71 -10.31M13.07 -18.13L37.82 18.27M21.66 -5.49L17.23 38.30\"/></svg><p><strong>ƒ/2.8</strong>Turn the ring to stop the lens down.</p></div></div>",
+      "css": ".ds-ring{display:grid;gap:1rem;width:420px;max-width:100%;font-family:var(--font-body, 'Avenir Next', Avenir, 'Segoe UI', 'Century Gothic', system-ui, sans-serif)}.ds-scale{padding:0 .4rem}.ds-track{position:relative;height:14px;border-bottom:2px solid var(--ink, #17263a)}.ds-track span{position:absolute;top:2px;height:8px;background:var(--accent, #dc5839)}.ds-track i{position:absolute;z-index:1;top:-3px;box-sizing:border-box;width:12px;height:20px;border:1px solid var(--surface, #fffdf8);border-radius:2px;background:var(--ink, #17263a);transform:translateX(-50%)}.ds-stops{position:relative;height:1.5rem}.ds-stops span{position:absolute;top:.25rem;color:var(--muted, #596159);font-family:var(--font-mono, 'SFMono-Regular', 'Cascadia Mono', 'JetBrains Mono', 'Roboto Mono', ui-monospace, 'Courier New', monospace);font-size:.75rem;transform:translateX(-50%)}.ds-iris{display:flex;gap:1rem;align-items:center}.ds-iris svg{flex:none;width:4.5rem;height:4.5rem}.ds-barrel{fill:var(--stage, #121418);stroke:var(--line-strong, #aaa69d)}.ds-opening{fill:#f6f3eb}.ds-blades{fill:none;stroke:rgb(246 243 235 / 38%);stroke-width:.8}.ds-iris p{margin:0;color:var(--ink-soft, #425064);font-size:.85rem;line-height:1.5}.ds-iris strong{display:block;color:var(--ink, #17263a);font-family:var(--font-mono, 'SFMono-Regular', 'Cascadia Mono', 'JetBrains Mono', 'Roboto Mono', ui-monospace, 'Courier New', monospace);font-size:1.1rem}"
+    },
+    {
+      "name": "Focal Range",
+      "kind": "custom",
+      "description": "Column chart of primes by classic focal length. The column in question is orange; the chosen one is tinted and underlined.",
+      "html": "<div class=\"ds-columns\" role=\"group\" aria-label=\"Primes by focal length\"><button type=\"button\" aria-pressed=\"false\" aria-label=\"≤17 mm: 1 prime\"><span class=\"ds-plot\"><strong>1</strong><i style=\"height:16.7%\"></i></span><span class=\"ds-col-label\">≤17</span></button><button type=\"button\" aria-pressed=\"false\" aria-label=\"21 mm: 2 primes\"><span class=\"ds-plot\"><strong>2</strong><i style=\"height:33.3%\"></i></span><span class=\"ds-col-label\">21</span></button><button type=\"button\" aria-pressed=\"false\" aria-label=\"28 mm: 3 primes\"><span class=\"ds-plot\"><strong>3</strong><i style=\"height:50.0%\"></i></span><span class=\"ds-col-label\">28</span></button><button type=\"button\" class=\"ds-marked\" aria-pressed=\"false\" aria-label=\"35 mm: 5 primes\"><span class=\"ds-plot\"><strong>5</strong><i style=\"height:83.3%\"></i></span><span class=\"ds-col-label\">35</span></button><button type=\"button\" aria-pressed=\"true\" aria-label=\"50 mm: 6 primes\"><span class=\"ds-plot\"><strong>6</strong><i style=\"height:100.0%\"></i></span><span class=\"ds-col-label\">50</span></button><button type=\"button\" aria-pressed=\"false\" aria-label=\"85 mm: 4 primes\"><span class=\"ds-plot\"><strong>4</strong><i style=\"height:66.7%\"></i></span><span class=\"ds-col-label\">85</span></button><button type=\"button\" aria-pressed=\"false\" aria-label=\"135 mm: 2 primes\"><span class=\"ds-plot\"><strong>2</strong><i style=\"height:33.3%\"></i></span><span class=\"ds-col-label\">135</span></button><button type=\"button\" aria-pressed=\"false\" aria-label=\"200+ mm: 1 prime\"><span class=\"ds-plot\"><strong>1</strong><i style=\"height:16.7%\"></i></span><span class=\"ds-col-label\">200+</span></button></div>",
+      "css": ".ds-columns{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:420px;max-width:100%}.ds-columns button{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;padding:0;border:0;border-radius:4px 4px 0 0;background:transparent;color:var(--ink, #17263a);font-family:var(--font-body, 'Avenir Next', Avenir, 'Segoe UI', 'Century Gothic', system-ui, sans-serif);cursor:pointer}.ds-columns button:hover{background:color-mix(in srgb,var(--ink, #17263a) 6%,transparent)}.ds-columns button[aria-pressed=true]{background:color-mix(in srgb,var(--ink, #17263a) 10%,transparent)}.ds-columns button:focus-visible{outline:3px solid var(--accent-ink, #b13d22);outline-offset:3px}.ds-plot{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;box-sizing:content-box;height:7rem;padding-top:1.75rem;border-bottom:2px solid var(--ink, #17263a)}.ds-plot strong{margin-bottom:.2rem;font-size:.95rem;line-height:1}.ds-plot i{flex:0 0 auto;width:min(3rem,66%);border-radius:4px 4px 0 0;background:var(--ink-soft, #425064)}.ds-marked .ds-plot i{background:var(--accent, #dc5839)}.ds-col-label{display:flex;align-items:center;justify-content:center;min-height:44px;font-family:var(--font-mono, 'SFMono-Regular', 'Cascadia Mono', 'JetBrains Mono', 'Roboto Mono', ui-monospace, 'Courier New', monospace);font-size:.85rem}.ds-marked .ds-col-label{color:var(--accent-ink, #b13d22);font-weight:800}.ds-columns button[aria-pressed=true] .ds-col-label{box-shadow:inset 0 -3px var(--ink, #17263a)}"
+    },
+    {
+      "name": "Challenge Brief",
+      "kind": "custom",
+      "description": "The assignment as ruled rows. A locked part fills its button with ink.",
+      "html": "<dl class=\"ds-brief\"><div><dt>Focal length</dt><dd>35 mm</dd><dd><button type=\"button\" class=\"ds-lock ds-locked\" aria-pressed=\"true\">Locked</button></dd></div><div><dt>Subject</dt><dd>A reflection</dd><dd><button type=\"button\" class=\"ds-lock\" aria-pressed=\"false\">Lock</button></dd></div></dl>",
+      "css": ".ds-lock{display:inline-flex;gap:.4rem;align-items:center;justify-content:center;min-height:46px;padding:.68rem 1.05rem;border:1px solid;border-radius:3px;font-family:var(--font-body, 'Avenir Next', Avenir, 'Segoe UI', 'Century Gothic', system-ui, sans-serif);font-size:.875rem;font-weight:800;letter-spacing:.015em;cursor:pointer;transition:background 150ms ease,border-color 150ms ease,box-shadow 150ms ease,transform 150ms ease}.ds-lock:hover{transform:translateY(-1px)}.ds-lock:active{filter:brightness(.92)}.ds-lock:focus-visible{outline:3px solid var(--accent-ink, #b13d22);outline-offset:3px}@media (prefers-reduced-motion:reduce){.ds-lock{transition:none}.ds-lock:hover{transform:none}}.ds-brief{width:420px;max-width:100%;margin:0;border-top:1px solid var(--line-strong, #aaa69d);color:var(--ink, #17263a);font-family:var(--font-body, 'Avenir Next', Avenir, 'Segoe UI', 'Century Gothic', system-ui, sans-serif)}.ds-brief>div{display:grid;grid-template-columns:8rem minmax(0,1fr) auto;gap:1rem;align-items:center;min-height:56px;border-bottom:1px solid var(--line, #d8d3c8)}.ds-brief dt{color:var(--muted, #596159);font-size:.8rem}.ds-brief dd{margin:0;font-weight:700}.ds-lock{min-width:5.5rem;min-height:44px;padding:.42rem .72rem;border-color:var(--line-strong, #aaa69d);background:transparent;color:var(--ink-soft, #425064);font-size:.8rem}.ds-lock:hover,.ds-lock.ds-locked{border-color:var(--ink, #17263a);background:var(--ink, #17263a);color:var(--surface, #fffdf8)}"
     }
   ],
   "narrative": {
     "northStar": "The Lens Notebook",
-    "overview": "Glassbook looks like a well-kept field notebook for glass. Warm paper stock carries navy ink, and a single orange accent stands in for the iris of an aperture. Serif names, sans explains, mono measures. Crisp and tactile: small corners, hairline borders, soft ambient shadows that lift on touch. It is not a generic SaaS dashboard and not a marketplace.",
+    "overview": "Glassbook looks like a well-kept field notebook for glass. Warm paper stock (`paper`, `surface`) carries navy ink, and a single orange accent stands in for the iris of an aperture. Headings are set in an old-style serif, working text in a humanist sans, and the measurable facts of a lens (focal length, aperture, serial) in monospace, so a page reads as handwritten prose around precise entries.\n\nThe system is dense enough to scan a collection and calm enough to be opened for pleasure. It is crisp and tactile: small corners, hairline borders, and soft ambient shadows that respond to touch. Dark mode is the same notebook by lamplight, not a different product: ink and paper swap, the accent warms slightly, and the teal lifts.\n\nIt is not a generic SaaS dashboard (no cold blue-gray admin chrome, KPI-tile styling or stock gradients) and not a marketplace (no storefront, price-tag or cart aesthetics). It is a private notebook for one person's collection.",
     "keyCharacteristics": [
-      "Warm paper neutrals with navy ink; one orange accent; teal as quiet secondary.",
-      "Serif display, sans body, mono metadata.",
-      "2-4px corners and hairline borders.",
-      "Ambient shadows that lift on hover; blurred glass top bar.",
-      "Light and dark themes both first-class."
+      "Warm paper neutrals with navy ink; one orange accent; teal as a quiet secondary for focus, tags and locked states.",
+      "Serif display, sans body, mono metadata: three voices with fixed jobs.",
+      "2-4px corners and hairline borders; shapes are drafted, not bubbly.",
+      "Ambient shadows that lift on hover; the top bar is a blurred glass strip.",
+      "Flat paper background, with no ruling or glows.",
+      "Photos sit on a dark stage in both themes, because glass is read against black.",
+      "Engraved barrel scales (aperture scale, angle of view) are the signature graphics.",
+      "Light and dark themes both first-class, with a manual toggle and system default."
     ],
     "rules": [
       {
         "name": "The One Aperture Rule",
-        "body": "Orange is the only accent and marks the one thing to act on or notice on a screen. Teal never competes with it.",
+        "body": "Orange is the only accent and marks the one thing to act on or notice on a screen: one filled orange button per screen, ghost for the rest. The active nav pill is ink, not orange, so \"where you are\" never competes with \"what to do\". Teal never competes with it.",
         "section": "colors"
       },
       {
@@ -357,24 +628,25 @@
       },
       {
         "name": "The Lift On Touch Rule",
-        "body": "Raised elements rest quietly and rise only when hovered or focused.",
+        "body": "Raised elements rest quietly and rise only when hovered or focused. Never stack shadow and a heavier border at rest.",
         "section": "elevation"
       }
     ],
     "dos": [
       "Do use Aperture Orange for the single primary action or notice on a screen.",
       "Do set lens names and headings in the serif, labels in the sans and measurements in mono.",
-      "Do keep corners to 2-4px (see Shapes for the few exceptions) and borders to hairlines; use shadow for response, not decoration.",
-      "Do keep both light and dark themes equally finished.",
-      "Do use only system fonts and local assets.",
-      "Do keep primary controls at least 44px tall and honor prefers-reduced-motion."
+      "Do keep corners to 2-4px and borders to hairlines; use shadow for response, not decoration.",
+      "Do keep both light and dark themes equally finished, remapping roles rather than inverting.",
+      "Do use only system fonts and local assets, keeping the product self-contained.",
+      "Do keep primary controls at least 44px tall and honor `prefers-reduced-motion`."
     ],
     "donts": [
-      "Don't make it a generic SaaS dashboard.",
-      "Don't make it a marketplace.",
+      "Don't make it a generic SaaS dashboard: no cold blue-gray admin chrome, KPI tiles or stock gradients.",
+      "Don't make it a marketplace: no storefront, price-tag or cart aesthetics.",
       "Don't use pure black or pure white as a background or text color.",
       "Don't add a second accent color that competes with the orange.",
       "Don't add thick colored side or top stripes to cards for emphasis.",
+      "Don't put orange text below AA contrast: use Aperture Ink, not Aperture Orange, for small orange type.",
       "Don't load web fonts, CDNs or other external assets."
     ]
   }

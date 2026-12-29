@@ -37,7 +37,7 @@ typography:
     fontSize: "clamp(2.45rem, 5vw, 4.65rem)"
     fontWeight: 600
     lineHeight: 1.08
-    letterSpacing: "-0.055em"
+    letterSpacing: "-0.03em"
   headline:
     fontFamily: "'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif"
     fontSize: "1.35rem"
@@ -228,7 +228,7 @@ A restrained, warm palette: paper and ink do the work, orange is the signature, 
 
 ### Hierarchy
 
-- **Display** (600, clamp(2.45rem, 5vw, 4.65rem), 1.08, -0.055em): page titles and the hero lens name.
+- **Display** (600, clamp(2.45rem, 5vw, 4.65rem), 1.08, -0.03em): page titles and the hero lens name.
 - **Headline** (600, ~1.35rem, 1.08, -0.025em): section headings, panel titles and the challenge rule.
 - **Body** (400, 0.9rem, 1.65): working text and form values. Keep prose to 65-75ch.
 - **Label** (800, 0.75-0.78rem, 0.035-0.18em, uppercase for eyebrows and badges): eyebrows, form labels, badges.
@@ -242,7 +242,7 @@ The roles above are not a closed ramp. Supporting text steps through 0.75, 0.8, 
 
 ## Layout
 
-A content column of about 1240px, centered, with at least 1.25rem side padding. The sticky top bar holds the brand, a flexible search/context area and navigation. The collection is a card grid (grid or list view) with a collapsible filter panel above it. Responsive steps happen at 1080px (grid to two columns, topbar chips hide), 760px (topbar becomes two rows, tighter padding) and 520/400px (single column, compact controls; the lens grid stays two columns on phones). The width breakpoints are written in em (760px is `47.5em`), so a larger default text size moves a wide window onto the narrower layouts, and rows wrap rather than clip. Interactive targets are at least 44-46px tall on primary controls. Spacing is rem-based and comfortable rather than tight, around 0.45-1.2rem between related items and larger rhythm between sections.
+A content column of about 1240px, centered, with at least 1.25rem side padding. The sticky top bar holds the brand, a flexible search/context area and navigation. The collection is a card grid that fits as many 15rem columns as the width allows (grid or list view) with a collapsible filter panel above it. Responsive steps happen at 1080px (the home feature and the lens page stack to one column, the tabs move left beside the brand), 760px (compact top bar, tabs in the bottom bar, tighter padding) and 520/400px (single column, compact controls; the lens grid stays two columns on phones). The width breakpoints are written in em (760px is `47.5em`), so a larger default text size moves a wide window onto the narrower layouts, and rows wrap rather than clip. Interactive targets are at least 44-46px tall on primary controls. Spacing is rem-based and comfortable rather than tight, around 0.45-1.2rem between related items and larger rhythm between sections.
 
 ## Elevation & Depth
 
@@ -270,9 +270,9 @@ Drafted, not bubbly. Inputs and badges use 2px corners, buttons 3px, cards and p
 
 ### Buttons
 
-- **Shape:** gently squared (3px radius), 46px tall (36px small).
+- **Shape:** gently squared (3px radius), 46px tall (44px small).
 - **Primary:** Aperture Orange fill, warm white text, 800 weight, subtle orange glow.
-- **Hover / Focus:** deepens to Burnt Aperture and rises 1px; keyboard focus shows a 3px orange 35% outline offset by 3px.
+- **Hover / Focus:** deepens to Burnt Aperture and rises 1px; keyboard focus shows a 3px Aperture Ink outline offset by 3px.
 - **Ghost:** transparent with a Graphite Line border and Soft Ink text; on hover it fills with Navy Ink.
 - **Danger:** transparent with a muted red border; fills Brick Red on hover.
 
@@ -281,13 +281,13 @@ Drafted, not bubbly. Inputs and badges use 2px corners, buttons 3px, cards and p
 - **Corner Style:** 4px.
 - **Background:** Surface, with a Pencil Line border.
 - **Shadow Strategy:** resting then lifted, per Elevation.
-- **Lens card:** a 4:3 photo stage on a teal-tinted radial wash, then name, meta line in mono and badges; it lifts on hover.
+- **Lens card:** a 4:3 photo on the dark stage, then name, meta line in mono and badges; it lifts on hover.
 
 ### Inputs / Fields
 
 - **Style:** 2px radius, Field background, Field Border hairline, 46px height; label above in 800-weight Soft Ink.
 - **Focus:** border shifts to Optic Teal with a soft teal ring.
-- **Error:** Brick Red text with a hairline top rule.
+- **Error:** Brick Red text under the field. A form-level error is a banner: Brick Red text on an 8% red tint with a 35% red hairline, 2px radius.
 
 ### Badges and Chips
 
@@ -296,7 +296,7 @@ Drafted, not bubbly. Inputs and badges use 2px corners, buttons 3px, cards and p
 ### Navigation
 
 - **Desktop and tablet (761px and up):** one sticky glass strip at the top: brand on the left, the four text tabs (Home, Collection, Challenge, Settings) in the middle, `Add lens` and the theme toggle on the right. There is no bottom bar. Collection counts live on the collection page, not in the strip.
-- **Phone (760px and below):** the bottom bar is Home, Collection, a raised **Add** disc, Challenge, each with a 22px line icon above a 12px label. The Add disc is the one filled orange control on phone screens, so `Open lens`, `Edit lens` and `Spin` turn into ghost buttons there. Settings becomes a sliders icon in the top bar beside the theme toggle. The active tab is an ink pill with inverted text.
+- **Phone (760px and below):** the bottom bar is Home, Collection, **Add**, Challenge, all on one line, each with a 22px line icon above a 12px label. The Add icon sits on a small orange fill (44 by 24px, 7px corners) and is the one filled orange control on phone screens, so `Open lens`, `Edit lens` and `Spin` turn into ghost buttons there. Settings becomes a sliders icon in the top bar beside the theme toggle. The active tab is an ink pill with inverted text.
 - **Nested pages:** a back chevron appears in the top bar on lens detail, new and edit. On new and edit the bar gives way to a sticky Save and Cancel bar.
 - **Standalone PWA:** `viewport-fit=cover`, safe-area insets on the top bar and bottom bar, a paper-toned `theme-color` that follows the theme, and a short press state on tabs (off for reduced motion).
 - **Swipe between pages** works only from the four main pages and never from photo galleries, the wheel, the home photo or any horizontally scrolling area.
@@ -315,7 +315,7 @@ A nine-blade iris dial on the dark stage turns on each spin and reads out the fo
 
 ### Lens of the day (home)
 
-A two-column feature card: a bounded 4:3 photo stage (max 68vh) with dots over the image (revealed on hover or keyboard focus; left out on touch screens), no arrows or pause button, beside the maker, name, specs, the latest memory or note in the serif, and the one filled `Open lens` button. It stacks under 760px.
+A two-column feature card: a bounded 4:3 photo stage (max 68vh) with dots over the image (revealed on hover or keyboard focus; left out on touch screens), no arrows or pause button, beside the maker, name, specs, the latest memory or note in the serif, and the one filled `Open lens` button. It stacks at 1080px and below.
 
 When a memory or purchase is a whole number of years old to the day, a band under the card says so ("Three years ago today"). One event at most: a memory before a purchase, the oldest first. If the card already shows that memory, its date line says it instead. Other days show nothing.
 

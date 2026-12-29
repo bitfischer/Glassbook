@@ -257,7 +257,7 @@
           ><NavIcon name="collection" /><span>Collection</span></a
         >
         <a class="nav-add" href="/lenses/new" aria-label="Add lens" data-online-only
-          ><span class="nav-add-disc"><NavIcon name="add" /></span><span>Add</span></a
+          ><span class="nav-add-fill"><NavIcon name="add" /></span><span>Add</span></a
         >
         <a
           href="/challenge"

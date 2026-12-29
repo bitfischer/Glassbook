@@ -1975,27 +1975,25 @@ body {
     font-size: 0.75rem;
   }
   .main-nav > a.nav-add:not(.button) {
-    justify-content: flex-end;
-    padding-bottom: 0.3rem;
     background: none;
-    box-shadow: none;
     color: var(--ink-soft);
   }
-  .nav-add-disc {
+  /* The fill reaches 1px past the icon without taking room, so Add lines up with the other tabs. */
+  .nav-add-fill {
     display: grid;
+    width: 2.75rem;
+    height: 24px;
+    margin-block: -1px;
     place-items: center;
-    border-radius: 50%;
+    border-radius: 7px;
     background: var(--accent-fill);
     color: var(--on-accent);
-    box-shadow:
-      0 6px 14px rgb(166 58 32 / 30%),
-      0 0 0 4px var(--paper);
     transition: transform 120ms ease;
   }
   .main-nav > a.nav-add:active {
     transform: none;
   }
-  .main-nav > a.nav-add:active .nav-add-disc {
+  .main-nav > a.nav-add:active .nav-add-fill {
     transform: scale(0.94);
   }
   .main-nav.form-route {
@@ -2023,11 +2021,11 @@ body {
 }
 @media (prefers-reduced-motion: reduce) {
   .main-nav > a:not(.button),
-  .nav-add-disc {
+  .nav-add-fill {
     transition: none;
   }
   .main-nav > a:not(.button):active,
-  .main-nav > a.nav-add:active .nav-add-disc {
+  .main-nav > a.nav-add:active .nav-add-fill {
     transform: none;
   }
 }
@@ -4340,11 +4338,6 @@ input[type='radio'] {
     min-width: 0;
     padding-inline: 0;
   }
-  .nav-add-disc {
-    width: min(3.1rem, 56px);
-    height: min(3.1rem, 56px);
-    margin-top: calc(min(3.1rem, 56px) / -2);
-  }
   .lens-grid {
     grid-template-columns: repeat(auto-fill, minmax(min(max(9rem, calc(50% - 0.3rem)), 100%), 1fr));
   }
@@ -4426,12 +4419,6 @@ input[type='radio'] {
     min-height: 44px;
     padding-block: 0.1rem;
   }
-  .nav-add-disc {
-    width: 28px;
-    height: 28px;
-    margin-top: 0;
-    box-shadow: none;
-  }
   /* List rows: the thumbnail stops growing, so the values keep their room. */
   .ledger tbody tr {
     padding-left: calc(min(3.1rem, 62px) + 1rem);
@@ -4466,7 +4453,7 @@ input[type='radio'] {
   /* Surfaces that were set apart by fill or shadow get an edge. */
   .notice,
   .filter-count,
-  .nav-add-disc {
+  .nav-add-fill {
     border: 1px solid CanvasText;
   }
 
