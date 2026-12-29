@@ -25,5 +25,10 @@ export const GET = () => {
   const story = lensOfTheDay ? pickStory(lensOfTheDay, listLensEntries(lensOfTheDay.id)) : null;
   const lenses = listLenses(new URLSearchParams());
   const entries = lenses.flatMap((lens) => listLensEntries(lens.id));
-  return apiJson({ lensOfTheDay, story, summary, ...homeArchive(lenses, entries, localDayKey()) });
+  return apiJson({
+    lensOfTheDay,
+    story,
+    summary,
+    ...homeArchive(lenses, entries, localDayKey(), lensOfTheDay)
+  });
 };

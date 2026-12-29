@@ -9,7 +9,7 @@
 
 <script lang="ts">
   import { onMount } from 'svelte';
-  import FocalRange from '$lib/components/FocalRange.svelte';
+  import LensShelf from '$lib/components/LensShelf.svelte';
   import { focalLabel, unbroken } from '$lib/optics';
 
   let { data } = $props();
@@ -182,13 +182,13 @@
   </section>
 {/if}
 
-{#if data.peers.length > 1}
-  <section class="home-band" aria-labelledby="range-heading">
+{#if data.similar}
+  <section class="home-band" aria-labelledby="similar-heading" data-swipe-navigation-exempt>
     <div class="band-heading">
-      <h2 id="range-heading">Your range</h2>
-      <a href="/lenses?view=overview">Collection overview</a>
+      <h2 id="similar-heading">{data.similar.title}</h2>
+      <a href="/lenses?view=overview">See your whole range</a>
     </div>
-    <FocalRange lenses={data.peers} current={lens?.id} compact />
+    <div class="prime-shelf"><LensShelf lenses={data.similar.lenses} /></div>
   </section>
 {/if}
 

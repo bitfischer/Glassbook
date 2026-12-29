@@ -9,11 +9,12 @@
 
 <script lang="ts">
   import type { LensView, PeerLens } from '$lib/catalogue-types';
+  import LensShelf from '$lib/components/LensShelf.svelte';
   import FocalRange from '$lib/components/FocalRange.svelte';
   import { collectionInsights, type Tally } from '$lib/insights';
   import { peersOf } from '$lib/offline/catalogue';
   import { equivalent } from '$lib/focal-columns';
-  import { focalLabel, money, parseAperture, unbroken } from '$lib/optics';
+  import { money, parseAperture } from '$lib/optics';
 
   let { lenses }: { lenses: LensView[] } = $props();
   const insights = $derived(collectionInsights(lenses));
@@ -24,7 +25,8 @@
   const shelved = (primes: PeerLens[]) =>
     primes
       .map((peer) => ({ mm: equivalent(peer).min, lens: byId.get(peer.id)! }))
-      .sort((a, b) => a.mm - b.mm || speed(a.lens) - speed(b.lens) || a.lens.id - b.lens.id);
+      .sort((a, b) => a.mm - b.mm || speed(a.lens) - speed(b.lens) || a.lens.id - b.lens.id)
+      .map(({ lens }) => lens);
   // Folding away a single row would save nothing.
   const shownMakers = $derived(insights.makers.length === 9 ? 9 : 8);
 </script>
@@ -44,26 +46,7 @@
 {/snippet}
 
 {#snippet shelf(primes: PeerLens[])}
-  <ul>
-    {#each shelved(primes) as { lens, mm } (lens.id)}
-      <li>
-        <a href={`/lenses/${lens.id}`}>
-          <span class="shelf-photo">
-            {#if lens.coverId}
-              <img src={`/images/${lens.coverId}/thumbnail`} alt="" loading="lazy" />
-            {:else}
-              <span class="focal-stand-in" aria-hidden="true">{focalLabel(lens)}</span>
-            {/if}
-          </span>
-          <span class="shelf-figures"
-            >{focalLabel(lens)}{#if lens.apertureMin}&ensp;ƒ/{lens.apertureMin}{/if}</span
-          >
-          <span class="shelf-name">{lens.manufacturer} {unbroken(lens.model)}</span>
-          {#if mm !== lens.focalMinMm}<small>Frames like {mm}&nbsp;mm</small>{/if}
-        </a>
-      </li>
-    {/each}
-  </ul>
+  <LensShelf lenses={shelved(primes)} />
 {/snippet}
 
 <div class="overview">

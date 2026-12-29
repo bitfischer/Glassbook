@@ -17,6 +17,7 @@ import type {
   LensView,
   PeerLens
 } from '$lib/catalogue-types';
+import { classicFocal, columnOf, equivalent } from '$lib/focal-columns';
 import { cropFactor } from '$lib/optics';
 import type { MatchingLens } from '$lib/challenges';
 import { splitTags } from '$lib/domain';
@@ -135,6 +136,7 @@ export function collectTags(lenses: Pick<LensView, 'tags'>[]): string[] {
 }
 
 const HOME_RECENT = 4;
+const HOME_SIMILAR = 7;
 const HOME_MEMORIES = 3;
 
 // The lenses either side of one, in name order.
@@ -160,6 +162,46 @@ export function peersOf(lenses: LensView[]): PeerLens[] {
       crop: cropFactor(lens.mount) ?? 1
     }))
     .sort((a, b) => a.focalMinMm * a.crop - b.focalMinMm * b.crop || a.id - b.id);
+}
+
+// The owned lenses closest to one, nearest first: for a prime those of its classic focal length,
+// for a zoom those that share a good part of its range. Null when it stands alone.
+export function similarTo(
+  lens: LensView | null | undefined,
+  lenses: LensView[]
+): { title: string; lenses: LensView[] } | null {
+  if (!lens?.focalMinMm) return null;
+  const peers = peersOf(lenses).filter((peer) => peer.id !== lens.id);
+  const own = equivalent({
+    focalMinMm: lens.focalMinMm,
+    focalMaxMm: lens.focalMaxMm ?? lens.focalMinMm,
+    crop: cropFactor(lens.mount) ?? 1
+  });
+  const isZoom = own.min !== own.max;
+  // How much of the two ranges together both can frame, in stops of magnification.
+  const shared = ({ min, max }: { min: number; max: number }) =>
+    Math.log(Math.min(max, own.max) / Math.max(min, own.min)) /
+    Math.log(Math.max(max, own.max) / Math.min(min, own.min));
+  const away = ({ min }: { min: number }) => Math.abs(Math.log(min / own.min));
+  const column = columnOf(own.min);
+  const near = peers
+    .map((peer) => ({ id: peer.id, range: equivalent(peer) }))
+    .filter(({ range }) =>
+      isZoom
+        ? range.min !== range.max && shared(range) >= 0.4
+        : range.min === range.max && columnOf(range.min) === column
+    )
+    .sort(
+      (a, b) =>
+        (isZoom ? shared(b.range) - shared(a.range) : away(a.range) - away(b.range)) || a.id - b.id
+    )
+    .slice(0, HOME_SIMILAR);
+  if (!near.length) return null;
+  const byId = new Map(lenses.map((candidate) => [candidate.id, candidate]));
+  return {
+    title: isZoom ? 'Similar zooms' : `Also around ${classicFocal(column)}`,
+    lenses: near.map(({ id }) => byId.get(id)!)
+  };
 }
 
 // What happened on this calendar day in an earlier year: a memory first, else a lens bought. The
@@ -201,13 +243,14 @@ export function onThisDay(
 export function homeArchive(
   lenses: LensView[],
   entries: Pick<LensEntryView, 'id' | 'lensId' | 'type' | 'body' | 'eventDate' | 'createdAt'>[],
-  today: string
+  today: string,
+  lensOfTheDay: LensView | null = null
 ) {
   const byId = new Map(lenses.map((lens) => [lens.id, lens]));
   const when = (entry: (typeof entries)[number]) =>
     entry.eventDate ?? new Date(entry.createdAt).toISOString().slice(0, 10);
   return {
-    peers: peersOf(lenses),
+    similar: similarTo(lensOfTheDay, lenses),
     anniversary: onThisDay(lenses, entries, today),
     recent: lenses
       .filter((lens) => lens.ownership === 'owned')

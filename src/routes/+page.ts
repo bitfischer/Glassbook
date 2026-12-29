@@ -19,6 +19,11 @@ export const load = ({ fetch, url }) =>
       lensOfTheDay,
       story: lensOfTheDay ? pickStory(lensOfTheDay, entries) : null,
       summary: summarize(snapshot.lenses),
-      ...homeArchive(snapshot.lenses, snapshot.entries, new Date().toLocaleDateString('en-CA'))
+      ...homeArchive(
+        snapshot.lenses,
+        snapshot.entries,
+        new Date().toLocaleDateString('en-CA'),
+        lensOfTheDay
+      )
     };
   });

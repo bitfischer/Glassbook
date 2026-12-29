@@ -319,6 +319,10 @@ A two-column feature card: a bounded 4:3 photo stage (max 68vh) with dots over t
 
 When a memory or purchase is a whole number of years old to the day, a band under the card says so ("Three years ago today"). One event at most: a memory before a purchase, the oldest first. If the card already shows that memory, its date line says it instead. Other days show nothing.
 
+### Close to today's lens (home)
+
+Below the card, a dark shelf of up to seven owned lenses closest to the lens of the day: for a prime those of the same classic focal length ("Also around 85 mm"), for a zoom those that share a good part of its range. Nearest first, and hidden when the lens stands alone. It is the shelf of the collection overview, which keeps the full range chart; home shows no chart.
+
 ### Aperture ring (lens page)
 
 The aperture scale on the plate is a ring to turn: an ink marker clicks through third stops between the lens's own two ends. A nine-blade iris opens and closes to scale beside it, with the distance to focus at for the deepest sharpness. It rests wide open, moves in 180ms (at once with reduced motion), and works with arrow keys. A lens with only one aperture recorded keeps the plain scale.
@@ -330,7 +334,7 @@ Zooms get a second ring of the same make above the angle of view, engraved with 
 ## Archive surfaces
 
 - **Stage** (`--stage` #121418, `--stage-ink`, `--stage-soft`, `--stage-line`): home feature, grid covers, thumbnails. The same in light and dark.
-- **Focal range:** column chart of lens counts by classic focal length (≤17 to 200+). Primes solid, zooms a lighter step of the same ink, counted in each range they cover. The column in question is orange. Choosing a column lists its lenses below. Up to 375px wide the columns run to the screen edges. Used on home, overview, lens and challenge pages; home shows the primes and sums up the zooms in one line. On the overview each prime is a block of its own and the chosen column is the orange one; its primes stand on a dark shelf right under the chart, with photo, focal length and aperture, the fastest first among equals. On phones the shelf is a strip to push sideways.
+- **Focal range:** column chart of lens counts by classic focal length (≤17 to 200+). Primes solid, zooms a lighter step of the same ink, counted in each range they cover. The column in question is orange. Choosing a column lists its lenses below. Up to 375px wide the columns run to the screen edges. Used on the overview, lens and challenge pages. On the overview each prime is a block of its own and the chosen column is the orange one; its primes stand on a dark shelf right under the chart, with photo, focal length and aperture, the fastest first among equals. On phones the shelf is a strip to push sideways.
 - **Aperture ring, zoom ring, aperture scale and angle of view:** on the lens page plate only.
 - **Ledger:** the list view is a table with mono values; on phones each row becomes a labelled block.
 - **Global search:** in the top bar from 1200px; the collection page has its own field. `/` focuses it.

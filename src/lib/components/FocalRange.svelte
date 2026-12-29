@@ -23,7 +23,6 @@
     current,
     highlight = [],
     target,
-    compact = false,
     shelf
   }: {
     lenses: PeerLens[];
@@ -31,8 +30,6 @@
     highlight?: number[];
     /** A focal length whose column is marked and opened first. */
     target?: number;
-    /** Primes only until a column is chosen, with the zooms summed up in one line. */
-    compact?: boolean;
     /** Draws the chosen column's primes, straight under their chart. */
     shelf?: Snippet<[PeerLens[]]>;
   } = $props();
@@ -144,12 +141,7 @@
       {/if}
     </section>
   {/if}
-  {#if zooms.length && compact}
-    <p class="muted">
-      {zooms.length === 1 ? '1 zoom is' : `${zooms.length} zooms are`} charted in the
-      <a href="/lenses?view=overview">collection overview</a>.
-    </p>
-  {:else if zooms.length}
+  {#if zooms.length}
     <section class="focal-chart">
       <h3>Zooms <span>{zooms.length}</span> <small>each bar is one lens</small></h3>
       <div class="focal-columns focal-scale" role="group" aria-label="Zooms by focal length">
@@ -208,7 +200,7 @@
     </p>
   {/if}
   {#if !shelf}
-    <div class="focal-detail" hidden={compact && picked === undefined}>
+    <div class="focal-detail">
       <h3 aria-live="polite">{open.title} <span>{columnRange(open)}</span></h3>
       {#if shown.length}
         <h4>Primes</h4>

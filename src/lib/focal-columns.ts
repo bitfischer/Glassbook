@@ -28,8 +28,15 @@ const inRange = (mm: number, { from, to }: { from: number; to: number }) => mm >
 
 export const columnOf = (mm: number) => FOCAL_COLUMNS.findIndex((column) => inRange(mm, column));
 
+// "85 mm", or for the open ends "17 mm and wider" and "200 mm and longer".
+export function classicFocal(index: number) {
+  const mm = FOCAL_COLUMNS[index].label.replace(/\D/g, '');
+  if (index === 0) return `${mm} mm and wider`;
+  return index === FOCAL_COLUMNS.length - 1 ? `${mm} mm and longer` : `${mm} mm`;
+}
+
 // What a lens frames like on full frame, so that APS-C and full-frame glass compare.
-export const equivalent = (lens: PeerLens) => ({
+export const equivalent = (lens: Pick<PeerLens, 'focalMinMm' | 'focalMaxMm' | 'crop'>) => ({
   min: Math.round(lens.focalMinMm * lens.crop),
   max: Math.round(lens.focalMaxMm * lens.crop)
 });

@@ -21,6 +21,7 @@ import {
   onThisDay,
   peersOf,
   pickStory,
+  similarTo,
   summarize
 } from '../../src/lib/offline/catalogue';
 
@@ -225,6 +226,39 @@ describe('offline catalogue', () => {
     const lent = all.map((lens) => ({ ...lens, ownership: 'borrowed' }));
     expect(peersOf(all).length).toBeGreaterThan(0);
     expect(peersOf(lent)).toEqual([]);
+  });
+
+  it('finds the owned lenses closest to the lens of the day', () => {
+    const [any] = server.lenses.listLenses(new URLSearchParams());
+    const make = (id: number, min: number | null, max = min, more: Partial<LensView> = {}) =>
+      ({ ...any, id, focalMinMm: min, focalMaxMm: max, mount: 'M42', ...more }) as LensView;
+    const all = [
+      make(1, 90),
+      make(2, 100),
+      make(3, 85),
+      make(4, 56, 56, { mount: 'Fujifilm X' }),
+      make(5, 135),
+      make(6, 90, 90, { ownership: 'sold' }),
+      make(7, 70, 210),
+      make(8, 70, 200),
+      make(9, 80, 200),
+      make(10, 24, 70),
+      make(11, null)
+    ];
+    const near = (id: number) =>
+      similarTo(
+        all.find((lens) => lens.id === id)!,
+        all
+      );
+    // 56 mm on APS-C frames like 84 mm, so it belongs with the portrait lenses.
+    expect(near(1)?.title).toBe('Also around 85 mm');
+    expect(near(1)?.lenses.map((lens) => lens.id)).toEqual([3, 4, 2]);
+    expect(near(7)?.title).toBe('Similar zooms');
+    expect(near(7)?.lenses.map((lens) => lens.id)).toEqual([8, 9]);
+    expect(near(5)).toBeNull();
+    expect(near(10)).toBeNull();
+    expect(near(11)).toBeNull();
+    expect(similarTo(null, all)).toBeNull();
   });
 
   it('derives the challenge lenses like the server', () => {
