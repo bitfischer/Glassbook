@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="linear-gradient-1" x1="150" y1="0" x2="362" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#24395a"/>
+      <stop offset="1" stop-color="#101b2b"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-2" x1="256" y1="168" x2="308" y2="258" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#a59c8a"/>
+      <stop offset="0.35" stop-color="#ded6c6"/>
+      <stop offset="1" stop-color="#fffaf0"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-3" x1="332.21" y1="212" x2="280.268" y2="302.033" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#a59c8a"/>
+      <stop offset="0.35" stop-color="#ded6c6"/>
+      <stop offset="1" stop-color="#fffaf0"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-4" x1="332.21" y1="300" x2="228.268" y2="300.033" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#a59c8a"/>
+      <stop offset="0.35" stop-color="#ded6c6"/>
+      <stop offset="1" stop-color="#fffaf0"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-5" x1="256" y1="344" x2="204" y2="254" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#a59c8a"/>
+      <stop offset="0.35" stop-color="#ded6c6"/>
+      <stop offset="1" stop-color="#fffaf0"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-6" x1="179.79" y1="300" x2="231.732" y2="209.967" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#a59c8a"/>
+      <stop offset="0.35" stop-color="#ded6c6"/>
+      <stop offset="1" stop-color="#fffaf0"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-7" x1="179.79" y1="212" x2="283.732" y2="211.967" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#a59c8a"/>
+      <stop offset="0.35" stop-color="#ded6c6"/>
+      <stop offset="1" stop-color="#fffaf0"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-8" x1="215" y1="195" x2="297" y2="317" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ff8d66"/>
+      <stop offset="0.5" stop-color="#e2603f"/>
+      <stop offset="1" stop-color="#c23f22"/>
+    </linearGradient>
+  </defs>
+  <title>Glassbook</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <rect x="0" y="0" width="512" height="512" fill="url(#linear-gradient-1)"/>
+    <path d="M259.6 168 L366.652 106.194 C417.69 143.953 447.587 206.62 441.434 272.982 Z" fill="url(#linear-gradient-2)"/>
+    <path d="M334.01 215.118 L441.062 276.924 C433.88 340.004 394.558 397.229 334.01 425.082 Z" fill="url(#linear-gradient-3)"/>
+    <path d="M330.41 303.118 L330.41 426.731 C272.191 452.051 202.971 446.609 148.576 408.1 Z" fill="url(#linear-gradient-4)"/>
+    <path d="M252.4 344 L145.348 405.806 C94.31 368.047 64.413 305.38 70.566 239.018 Z" fill="url(#linear-gradient-5)"/>
+    <path d="M177.99 296.882 L70.938 235.076 C78.12 171.996 117.442 114.771 177.99 86.918 Z" fill="url(#linear-gradient-6)"/>
+    <path d="M181.59 208.882 L181.59 85.269 C239.809 59.949 309.029 65.391 363.424 103.9 Z" fill="url(#linear-gradient-7)"/>
+    <path d="M259 183.732 L317.086 217.268 C318.942 218.34 320.086 220.321 320.086 222.464 L320.086 289.536 C320.086 291.679 318.942 293.66 317.086 294.732 L259 328.268 C257.144 329.34 254.856 329.34 253 328.268 L194.914 294.732 C193.058 293.66 191.914 291.679 191.914 289.536 L191.914 222.464 C191.914 220.321 193.058 218.34 194.914 217.268 L253 183.732 C254.856 182.66 257.144 182.66 259 183.732 Z" fill="url(#linear-gradient-8)"/>
+  </g>
+</svg>

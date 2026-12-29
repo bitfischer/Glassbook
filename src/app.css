@@ -192,31 +192,17 @@ a {
   height: 1.16em;
   overflow: visible;
 }
-.gb-ring {
-  stroke: currentColor;
-  stroke-width: 2;
-  opacity: 0.9;
-}
-.gb-blades path {
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  opacity: 0.9;
-}
 .gb-logo-mark {
   gap: 0;
 }
 .gb-iris {
   fill: var(--accent);
-  stroke: var(--accent);
-  stroke-width: 1.4;
-  stroke-linejoin: round;
 }
 /* The aperture eases closed a touch when you head back home */
 .brand:hover .gb-iris,
 .brand:focus-visible .gb-iris {
   transform: scale(0.82) rotate(20deg);
-  transform-origin: 24px 24px;
+  transform-origin: 256px 256px;
   transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .gb-iris {

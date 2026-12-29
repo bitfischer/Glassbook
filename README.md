@@ -403,8 +403,9 @@ tests/unit/          Vitest unit tests
 scripts/             Brand asset generation and maintenance scripts
 ```
 
-The source logo is `Glassbook_Logo.png` (palette-optimized to about 120 KB); generated brand assets live under `static/brand/` and
-`static/icons/`.
+The logo sources are the VectorCraft files in `design/brand/`, exported as SVG to `static/brand/glassbook-mark.svg`,
+`static/favicon.svg` and `design/brand/glassbook-mark-full.svg`. Run `node scripts/optimize-brand.mjs` after changing them to
+rebuild `static/favicon.ico` and `static/icons/`.
 
 ### Tech stack
 

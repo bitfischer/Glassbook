@@ -38,7 +38,7 @@ Docker (`docker compose up`) with SQLite-backed persistent storage under `DATA_D
 
 ## Brand Commitments
 
-- The name Glassbook and the current mark (`static/brand/glassbook-mark.svg`) stay as they are.
+- The name Glassbook and the layered iris mark (`static/brand/glassbook-mark.svg`) stay as they are.
 - No cloud and no tracking: no external fonts, CDNs, analytics or third-party network calls; fully self-contained.
 - The installable PWA with offline support is a product capability to preserve.
 

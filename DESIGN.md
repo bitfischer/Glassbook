@@ -264,7 +264,7 @@ Drop shadows are navy in both themes. Hairlines, hover tints, badge tints and fo
 
 ## Shapes
 
-Drafted, not bubbly. Inputs and badges use 2px corners, buttons 3px, cards and panels 4px. The exceptions are the navigation tabs (7px, and 9px in the phone bar), the larger stage panels (6px) and chart bars (4-5px). Pills (999px) are reserved for small counters such as the filter count. Photos sit in 4:3 stages with a hairline bottom edge. The logo is an iris aperture: a ring with blades and an orange center.
+Drafted, not bubbly. Inputs and badges use 2px corners, buttons 3px, cards and panels 4px. The exceptions are the navigation tabs (7px, and 9px in the phone bar), the larger stage panels (6px) and chart bars (4-5px). Pills (999px) are reserved for small counters such as the filter count. Photos sit in 4:3 stages with a hairline bottom edge. The logo is an iris aperture: six overlapping, shaded blades around an orange hexagonal opening.
 
 ## Components
 
@@ -307,7 +307,7 @@ A lens without a photo gets a typeset plate on tinted paper: focal length in the
 
 ### Brand mark
 
-The iris-aperture mark with a serif wordmark. On hover of the brand link the orange iris closes slightly and rotates 20°.
+The layered iris mark with a serif wordmark. In the app it is drawn in the ink color without a tile; the app icon sets it in cream on a navy tile. The favicon (`static/favicon.svg`) is a simplified cut with wider gaps between the blades, so they stay visible at 16px. On hover of the brand link the orange iris closes slightly and rotates 20°.
 
 ### Challenge Wheel (signature)
 
