@@ -1199,6 +1199,9 @@ textarea {
   text-transform: uppercase;
   cursor: pointer;
 }
+.manage-photos:not([open]) {
+  padding-bottom: 0;
+}
 .manage-list {
   display: grid;
   gap: 0.7rem;
@@ -2077,8 +2080,11 @@ body {
 .form-more > summary::-webkit-details-marker {
   display: none;
 }
+.form-more + .form-actions {
+  margin-top: 1.25rem;
+}
 .form-more:not([open]) {
-  padding-bottom: 0.5rem;
+  padding-block: 0.5rem;
 }
 .form-filled {
   margin-left: auto;
@@ -2773,7 +2779,7 @@ h3 {
 .angle svg {
   flex: none;
   width: 4.5rem;
-  height: 6.7rem;
+  height: auto;
 }
 .angle-wide {
   fill: color-mix(in srgb, var(--accent) 22%, transparent);
@@ -3443,7 +3449,7 @@ h3 {
 }
 .focal-detail a {
   display: grid;
-  grid-template-columns: 6.5rem minmax(0, 1fr);
+  grid-template-columns: 4rem minmax(0, 1fr);
   gap: 0.75rem;
   align-items: center;
   min-height: 44px;
@@ -3598,6 +3604,15 @@ h3 {
     margin-bottom: 0.2rem;
     font-size: 0.75rem;
     letter-spacing: 0;
+    white-space: nowrap;
+  }
+  /* Beside "Edit several" there is no room to name the format; screen readers still hear it. */
+  .results-format {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
   }
 
   .lens-grid .lens-card:hover {
@@ -3630,7 +3645,12 @@ h3 {
   }
   .ledger tbody th small {
     display: inline;
-    margin-left: 0.4rem;
+    margin-inline: 0.4rem;
+  }
+  .ledger tbody th .badge {
+    margin: 0.1rem 0;
+    padding-block: 0;
+    vertical-align: middle;
   }
   .ledger tbody td {
     font-size: 0.75rem;
@@ -3685,6 +3705,7 @@ h3 {
   }
   .band-heading h2,
   .lens-section h2,
+  .journal-section > h2,
   .overview h2,
   .focal-detail h3 {
     margin-bottom: 0.3rem;
@@ -3742,13 +3763,24 @@ h3 {
     margin-top: 1.25rem;
   }
   .spec-columns {
-    gap: 0.6rem;
+    gap: 1.5rem;
+    margin-top: 0.6rem;
+  }
+  .spec-group {
+    margin: 0;
   }
   .spec-list {
     column-gap: 0.6rem;
   }
   .spec-list > div {
     padding-block: 0.3rem;
+  }
+  .journal-section {
+    margin-top: 1.75rem;
+  }
+  .journal-section h3 {
+    margin: 0 0 0.4rem;
+    font-size: 1rem;
   }
   .journal-columns {
     gap: 0.75rem;
@@ -3819,6 +3851,7 @@ h3 {
   .challenge-ingredients > div {
     gap: 0 0.3rem;
     min-height: 52px;
+    padding-block: 0.3rem;
   }
   .challenge-ingredients dd {
     font-size: 0.85rem;
@@ -4019,8 +4052,10 @@ main#content:focus {
   font-size: 0.8rem;
   text-align: center;
 }
+/* Pulled out by the links' own padding, so their text lines up with the page. */
 .lens-pager {
   display: flex;
+  margin-inline: -0.6rem;
   justify-content: space-between;
   gap: 1rem;
   font-size: 0.8rem;

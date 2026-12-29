@@ -346,7 +346,9 @@
       >
     {/if}
     {#if !selecting || currentView !== 'list'}
-      <a href="/export.csv" data-sveltekit-reload data-online-only>Export all as spreadsheet</a>
+      <a href="/export.csv" data-sveltekit-reload data-online-only
+        >Export all<span class="results-format">&nbsp;as spreadsheet</span></a
+      >
     {/if}
     {#if data.lenses.length !== data.summary.total}<span>{data.summary.total} in archive</span>{/if}
   </div>

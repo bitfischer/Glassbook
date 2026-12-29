@@ -25,11 +25,13 @@
     const dy = r * Math.sin(half);
     return `M8 80 L${x} ${80 - dy} A${r} ${r} 0 0 1 ${x} ${80 + dy} Z`;
   }
+  // Only as tall as the widest wedge, so a long lens leaves no empty room around it.
+  const halfHeight = $derived(Math.max(92 * Math.sin((wide / 2) * (Math.PI / 180)), 6) + 2);
   const round = (n: number) => Math.round(n * (n < 10 ? 10 : 1)) / (n < 10 ? 10 : 1);
 </script>
 
 <figure class="angle">
-  <svg viewBox="0 0 108 160" aria-hidden="true">
+  <svg viewBox={`0 ${80 - halfHeight} 108 ${2 * halfHeight}`} aria-hidden="true">
     <path class="angle-wide" d={wedge(wide)} />
     {#if zoom}<path class="angle-tight" d={wedge(tight)} />{/if}
     <circle cx="8" cy="80" r="4" />
