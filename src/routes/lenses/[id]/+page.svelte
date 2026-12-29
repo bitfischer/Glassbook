@@ -14,6 +14,7 @@
   import { deleteLater } from '$lib/later.svelte';
   import { keepPlace, openAtStart } from '$lib/keep-place';
   import AngleOfView from '$lib/components/AngleOfView.svelte';
+  import ApertureRing from '$lib/components/ApertureRing.svelte';
   import ApertureScale from '$lib/components/ApertureScale.svelte';
   import FocalRange from '$lib/components/FocalRange.svelte';
   import Gallery from '$lib/components/Gallery.svelte';
@@ -190,7 +191,15 @@
         <strong>{focal}</strong>
         {#if data.lens.apertureMin}<strong>ƒ/{data.lens.apertureMin}</strong>{/if}
       </p>
-      {#if widest}<ApertureScale {widest} {smallest} />{/if}
+      {#if widest && smallest && smallest > widest}
+        <ApertureRing
+          {widest}
+          {smallest}
+          focalMm={data.lens.focalMinMm}
+          zoom={data.lens.focalMaxMm !== data.lens.focalMinMm}
+          mount={data.lens.mount}
+        />
+      {:else if widest}<ApertureScale {widest} {smallest} />{/if}
       {#if data.lens.focalMinMm}
         <AngleOfView
           min={data.lens.focalMinMm}

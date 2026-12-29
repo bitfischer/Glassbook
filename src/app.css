@@ -2408,6 +2408,25 @@ h3 {
   font-size: 0.8rem;
 }
 
+/* A memory or purchase that is some years old to the day. Most days there is none. */
+.anniversary p {
+  max-width: 60ch;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  line-height: 1.55;
+}
+.anniversary a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent-ink);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* Collection */
 .collection-actions .quick-search {
   flex: 1 1 14rem;
@@ -2656,6 +2675,94 @@ h3 {
   font-family: var(--font-mono);
   font-size: 0.75rem;
   transform: translateX(-50%);
+}
+
+/* The aperture ring: the engraved scale is the track, and the iris answers it. */
+.aperture-ring {
+  display: grid;
+  gap: 1rem;
+}
+.aperture-dial {
+  position: relative;
+}
+.aperture-ring .aperture-track i {
+  z-index: 1;
+  top: -3px;
+  width: 12px;
+  height: 20px;
+  border: 1px solid var(--surface);
+  border-radius: 2px;
+  background: var(--ink);
+}
+.aperture-dial:has(input:focus-visible) .aperture-track i {
+  outline: 3px solid var(--accent-ink);
+  outline-offset: 2px;
+}
+/* The real control lies unseen over the scale. Its thumb travels its own width less than the track,
+   so it is that much wider, and sits on the marker at both ends. */
+.aperture-dial input {
+  --thumb: 28px;
+  position: absolute;
+  z-index: 2;
+  top: -15px;
+  left: calc(0.4rem + (100% - 0.8rem) * var(--from-share) - var(--thumb) / 2);
+  width: calc((100% - 0.8rem) * var(--span-share) + var(--thumb));
+  height: 44px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  appearance: none;
+  background: none;
+  cursor: grab;
+  opacity: 0;
+}
+.aperture-dial input:active {
+  cursor: grabbing;
+}
+.aperture-dial input::-webkit-slider-thumb {
+  width: var(--thumb);
+  height: 44px;
+  appearance: none;
+}
+.aperture-dial input::-moz-range-thumb {
+  width: var(--thumb);
+  height: 44px;
+  border: 0;
+}
+.iris {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+.iris svg {
+  flex: none;
+  width: 4.5rem;
+  height: 4.5rem;
+}
+.iris-barrel {
+  fill: var(--stage);
+  stroke: var(--line-strong);
+}
+.iris-opening {
+  fill: #f6f3eb;
+}
+.iris-blades {
+  fill: none;
+  stroke: rgb(246 243 235 / 38%);
+  stroke-width: 0.8;
+}
+.iris p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+.iris strong {
+  display: block;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
 }
 .angle {
   display: flex;
@@ -3626,7 +3733,8 @@ h3 {
   .angle {
     margin: 0;
   }
-  .angle svg {
+  .angle svg,
+  .iris svg {
     width: 3.2rem;
     height: auto;
   }
@@ -4357,6 +4465,20 @@ input[type='radio'] {
   .angle-wide,
   .angle-tight {
     stroke: CanvasText;
+  }
+  .aperture-ring .aperture-track i {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+  .iris-barrel,
+  .iris-blades {
+    stroke: CanvasText;
+  }
+  .iris-barrel {
+    fill: Canvas;
+  }
+  .iris-opening {
+    fill: CanvasText;
   }
   .dial-rim,
   .dial-scale,

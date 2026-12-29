@@ -10,7 +10,7 @@
 import { apiJson } from '$lib/server/api';
 import { sqlite } from '$lib/server/db';
 import { listLensEntries } from '$lib/server/lens-entries';
-import { getLensOfTheDay, listLenses } from '$lib/server/lenses';
+import { getLensOfTheDay, listLenses, localDayKey } from '$lib/server/lenses';
 import { homeArchive, pickStory } from '$lib/offline/catalogue';
 import type { CollectionSummary } from '$lib/catalogue-types';
 
@@ -25,5 +25,5 @@ export const GET = () => {
   const story = lensOfTheDay ? pickStory(lensOfTheDay, listLensEntries(lensOfTheDay.id)) : null;
   const lenses = listLenses(new URLSearchParams());
   const entries = lenses.flatMap((lens) => listLensEntries(lens.id));
-  return apiJson({ lensOfTheDay, story, summary, ...homeArchive(lenses, entries) });
+  return apiJson({ lensOfTheDay, story, summary, ...homeArchive(lenses, entries, localDayKey()) });
 };

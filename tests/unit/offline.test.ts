@@ -11,12 +11,14 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import type { LensView } from '../../src/lib/catalogue-types';
 import { lensEntrySchema, lensSchema } from '../../src/lib/domain';
 import {
   buildFacets,
   filterLenses,
   ownedChallengeLenses as mirrorOwnedLenses,
   neighboursOf,
+  onThisDay,
   peersOf,
   pickStory,
   summarize
@@ -236,6 +238,37 @@ describe('offline catalogue', () => {
     expect(pickStory(prime, entries)).toEqual({ text: 'Newest dated memory', date: '2023-08-09' });
     expect(pickStory({ notes: '  Only   notes ' }, [])).toEqual({ text: 'Only notes', date: null });
     expect(pickStory({ notes: null }, [])).toBeNull();
+  });
+});
+
+describe('on this day', () => {
+  const bought = (id: number, purchaseDate: string | null, ownership = 'owned') =>
+    ({ id, manufacturer: 'Zeiss', model: `Lens ${id}`, purchaseDate, ownership }) as LensView;
+  const memory = (lensId: number, eventDate: string | null) => ({
+    lensId,
+    type: 'memory' as const,
+    body: 'Fog on the pier.',
+    eventDate
+  });
+
+  it('prefers a memory, then the longest ago', () => {
+    const lenses = [bought(1, '2015-12-29'), bought(2, '2020-12-29')];
+    expect(onThisDay(lenses, [memory(2, '2023-12-29')], '2026-12-29')).toEqual({
+      lensId: 2,
+      lensName: 'Zeiss Lens 2',
+      years: 3,
+      memory: 'Fog on the pier.'
+    });
+    expect(onThisDay(lenses, [], '2026-12-29')).toMatchObject({ lensId: 1, years: 11 });
+  });
+
+  it('stays silent about today, other days, undated memories and lenses no longer owned', () => {
+    const lenses = [
+      bought(1, '2026-12-29'),
+      bought(2, '2020-11-29'),
+      bought(3, '2020-12-29', 'sold')
+    ];
+    expect(onThisDay(lenses, [memory(1, null)], '2026-12-29')).toBeNull();
   });
 });
 

@@ -36,6 +36,17 @@
       day: 'numeric'
     });
 
+  const NUMBERS = 'One Two Three Four Five Six Seven Eight Nine Ten'.split(' ');
+  const yearsAgo = (n: number) => `${NUMBERS[n - 1] ?? n} ${n === 1 ? 'year' : 'years'} ago today`;
+
+  // The card may already be telling the memory; then its own date line says how long ago it was.
+  const storyIsToday = $derived(
+    data.anniversary !== null &&
+      data.anniversary.memory !== null &&
+      data.anniversary.lensId === lens?.id &&
+      data.anniversary.memory === data.story?.text
+  );
+
   function scheduleNext() {
     clearTimeout(timer);
     timer = setTimeout(() => {
@@ -133,7 +144,11 @@
         {#if data.story}
           <figure class="home-story">
             <blockquote>{data.story.text}</blockquote>
-            {#if data.story.date}<figcaption>{day(data.story.date)}</figcaption>{/if}
+            {#if data.story.date}<figcaption>
+                {storyIsToday && data.anniversary
+                  ? `${yearsAgo(data.anniversary.years)}, `
+                  : ''}{day(data.story.date)}
+              </figcaption>{/if}
           </figure>
         {:else}
           <p class="home-prompt">
@@ -153,6 +168,19 @@
     </div>
   {/if}
 </section>
+
+{#if data.anniversary && !storyIsToday}
+  {@const { lensId, lensName, years, memory } = data.anniversary}
+  <section class="home-band anniversary" aria-labelledby="anniversary-heading">
+    <div class="band-heading">
+      <h2 id="anniversary-heading">{yearsAgo(years)}</h2>
+    </div>
+    {#if memory}<p>{memory}</p>{/if}
+    <a href={`/lenses/${lensId}${memory ? '#memories-heading' : ''}`}
+      >{memory ? lensName : `You bought the ${lensName}`}</a
+    >
+  </section>
+{/if}
 
 {#if data.peers.length > 1}
   <section class="home-band" aria-labelledby="range-heading">

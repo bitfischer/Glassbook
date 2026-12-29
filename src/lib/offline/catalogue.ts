@@ -162,16 +162,53 @@ export function peersOf(lenses: LensView[]): PeerLens[] {
     .sort((a, b) => a.focalMinMm * a.crop - b.focalMinMm * b.crop || a.id - b.id);
 }
 
+// What happened on this calendar day in an earlier year: a memory first, else a lens bought. The
+// oldest wins, since the longest-ago one is the least likely to be fresh in mind.
+export function onThisDay(
+  lenses: LensView[],
+  entries: Pick<LensEntryView, 'lensId' | 'type' | 'body' | 'eventDate'>[],
+  today: string
+): { lensId: number; lensName: string; years: number; memory: string | null } | null {
+  const isAnniversary = (date: string | null): date is string =>
+    date !== null && date.slice(4) === today.slice(4) && date < today;
+  const found = [
+    ...entries
+      .filter((entry) => entry.type === 'memory')
+      .map(({ lensId, eventDate, body }) => ({ lensId, date: eventDate, memory: clip(body) })),
+    ...lenses
+      .filter((lens) => lens.ownership === 'owned')
+      .map((lens) => ({ lensId: lens.id, date: lens.purchaseDate, memory: null }))
+  ]
+    .filter((event) => isAnniversary(event.date))
+    .sort(
+      (a, b) =>
+        Number(a.memory === null) - Number(b.memory === null) || a.date!.localeCompare(b.date!)
+    );
+  for (const { lensId, date, memory } of found) {
+    const lens = lenses.find((candidate) => candidate.id === lensId);
+    if (!lens) continue;
+    return {
+      lensId,
+      lensName: `${lens.manufacturer} ${lens.model}`,
+      years: Number(today.slice(0, 4)) - Number(date!.slice(0, 4)),
+      memory
+    };
+  }
+  return null;
+}
+
 // Everything the home page shows besides the lens of the day.
 export function homeArchive(
   lenses: LensView[],
-  entries: Pick<LensEntryView, 'id' | 'lensId' | 'type' | 'body' | 'eventDate' | 'createdAt'>[]
+  entries: Pick<LensEntryView, 'id' | 'lensId' | 'type' | 'body' | 'eventDate' | 'createdAt'>[],
+  today: string
 ) {
   const byId = new Map(lenses.map((lens) => [lens.id, lens]));
   const when = (entry: (typeof entries)[number]) =>
     entry.eventDate ?? new Date(entry.createdAt).toISOString().slice(0, 10);
   return {
     peers: peersOf(lenses),
+    anniversary: onThisDay(lenses, entries, today),
     recent: lenses
       .filter((lens) => lens.ownership === 'owned')
       .sort((a, b) => b.createdAt - a.createdAt || b.id - a.id)

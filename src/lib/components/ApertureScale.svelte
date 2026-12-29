@@ -10,7 +10,8 @@
 <script lang="ts">
   import { APERTURE_STOPS, apertureScale } from '$lib/optics';
 
-  let { widest, smallest }: { widest: number; smallest: number | null } = $props();
+  // `at` places the marker while a ring is turned; the ring then speaks for the drawing.
+  let { widest, smallest, at }: { widest: number; smallest: number | null; at?: number } = $props();
   const from = $derived(apertureScale(widest));
   const to = $derived(smallest ? apertureScale(smallest) : from);
 </script>
@@ -18,13 +19,14 @@
 <div
   class="aperture-scale"
   role="img"
+  aria-hidden={at ? 'true' : undefined}
   aria-label={smallest
     ? `Aperture range f/${widest} to f/${smallest}`
     : `Maximum aperture f/${widest}`}
 >
   <div class="aperture-track">
     <span style:left={`${from}%`} style:width={`${Math.max(to - from, 0)}%`}></span>
-    <i style:left={`${from}%`}></i>
+    <i style:left={`${at ? apertureScale(at) : from}%`}></i>
   </div>
   <div class="aperture-stops" aria-hidden="true">
     {#each APERTURE_STOPS as stop}
