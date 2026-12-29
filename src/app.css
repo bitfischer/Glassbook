@@ -2478,41 +2478,6 @@ h3 {
 .overview-wide {
   grid-column: 1 / -1;
 }
-.bars {
-  display: grid;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.bar-row {
-  display: grid;
-  grid-template-columns: minmax(7rem, 11rem) 1fr 2ch;
-  gap: 0.8rem;
-  align-items: center;
-  min-height: 44px;
-  font-size: 0.875rem;
-}
-a.bar-row:hover > span:first-child {
-  text-decoration: underline;
-}
-a.bar-row:hover .bar i {
-  background: var(--accent);
-}
-.bar {
-  height: 10px;
-  border-radius: 5px;
-  background: var(--line);
-}
-.bar i {
-  display: block;
-  height: 100%;
-  border-radius: 5px;
-  background: var(--ink-soft);
-}
-.bars strong {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
 .chart-note {
   margin: -0.6rem 0 1rem;
   color: var(--muted);
@@ -2616,6 +2581,112 @@ a.bar-row:hover .bar i {
     transform: rotate(-90deg);
   }
 }
+/* Mounts: the back of the lens with the cap off, all to one scale, one screw for every lens. */
+.mount-faces {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 1.75rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mount-face {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  text-decoration: none;
+}
+.mount-face svg {
+  width: min(11rem, 100%);
+  margin-bottom: 0.5rem;
+  overflow: visible;
+}
+.mount-grip,
+.mount-knurl,
+.mount-lugs,
+.mount-thread,
+.mount-blank {
+  fill: none;
+}
+.mount-rim {
+  stroke: #6d6d6a;
+  stroke-width: 0.4;
+}
+.mount-grip {
+  stroke: #24272c;
+  stroke-width: 3;
+}
+.mount-knurl {
+  stroke: #5b6068;
+  stroke-width: 3;
+}
+.mount-screw {
+  fill: #55575a;
+  stroke: #f6f4ee;
+  stroke-width: 0.25;
+}
+.mount-slot {
+  stroke: #d9d7d0;
+  stroke-width: 0.45;
+}
+.mount-lugs {
+  stroke: #75767a;
+  stroke-width: 3.2;
+}
+.mount-tube {
+  fill: #2a2e34;
+  stroke: #dcdad3;
+  stroke-width: 0.7;
+}
+.mount-thread {
+  stroke: #a5a6a5;
+  stroke-width: 0.4;
+}
+.mount-contact {
+  fill: #d9b25f;
+}
+.mount-count {
+  fill: #f1ede3;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+.mount-blank {
+  stroke: var(--line-strong);
+  stroke-dasharray: 3 3;
+}
+.mount-name {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.mount-size {
+  margin-top: 0.2rem;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+/* Under the pointer the lens twists out of its lock. */
+.mount-turn {
+  transition: transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+a.mount-face:hover .mount-turn {
+  transform: rotate(60deg);
+}
+a.mount-face:hover .mount-screw {
+  fill: var(--accent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mount-turn {
+    transition: none;
+  }
+  a.mount-face:hover .mount-turn {
+    transform: none;
+  }
+}
 /* Released: a skyline of single years, tapped by the decade. */
 .release-timeline {
   display: grid;
@@ -2697,6 +2768,12 @@ a.bar-row:hover .bar i {
   min-height: 44px;
   align-items: center;
   cursor: pointer;
+}
+.gaps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  gap: 0 4rem;
+  align-items: start;
 }
 .gap summary strong {
   margin: 0 0.75rem 0 auto;
@@ -4148,7 +4225,19 @@ a.bar-row:hover .bar i {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1rem 0.6rem;
   }
-  .maker-name {
+  .mount-faces {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem 0.6rem;
+  }
+  .mount-face svg {
+    margin-bottom: 0.25rem;
+  }
+  .mount-size {
+    font-size: 0.75rem;
+    line-height: 1.35;
+  }
+  .maker-name,
+  .mount-name {
     font-size: 0.95rem;
   }
   .release-label {
@@ -4672,9 +4761,6 @@ input[type='radio'] {
     min-width: 0;
     overflow-wrap: anywhere;
   }
-  .bar-row {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
-  }
   .lens-pager a {
     overflow-wrap: anywhere;
   }
@@ -4735,7 +4821,6 @@ input[type='radio'] {
   .focal-plot i,
   .focal-columns button i.prime,
   .focal-track i,
-  .bar i,
   .release-years i,
   .aperture-track i {
     forced-color-adjust: none;
@@ -4750,9 +4835,6 @@ input[type='radio'] {
   .aperture-track span {
     forced-color-adjust: none;
     background: Highlight;
-  }
-  .bar {
-    border: 1px solid GrayText;
   }
 
   /* Drawings keep their own paint unless told otherwise. */
@@ -4769,7 +4851,8 @@ input[type='radio'] {
   }
   .iris-barrel,
   .iris-blades,
-  .maker-ring .filled {
+  .maker-ring .filled,
+  .mount-blank {
     stroke: CanvasText;
   }
   .iris-barrel {

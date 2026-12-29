@@ -12,8 +12,9 @@
   import LensShelf from '$lib/components/LensShelf.svelte';
   import FocalRange from '$lib/components/FocalRange.svelte';
   import MakerRings from '$lib/components/MakerRings.svelte';
+  import MountFaces from '$lib/components/MountFaces.svelte';
   import ReleaseTimeline from '$lib/components/ReleaseTimeline.svelte';
-  import { collectionInsights, NO_MOUNT } from '$lib/insights';
+  import { collectionInsights } from '$lib/insights';
   import { peersOf } from '$lib/offline/catalogue';
   import { equivalent } from '$lib/focal-columns';
   import { parseAperture } from '$lib/optics';
@@ -39,7 +40,6 @@
   // Folding away a single row would save nothing.
   const shownMakers = $derived(insights.makers.length === 10 ? 10 : 9);
   const topMaker = $derived(insights.makers[0]?.count ?? 1);
-  const topMount = $derived(insights.mounts[0]?.count ?? 1);
   // The charts count owned lenses, so a filter from them must find the same ones.
   const linkTo = (filter: Record<string, string>) =>
     filterHref(insights.owned < lenses.length ? { ...filter, ownership: 'owned' } : filter);
@@ -98,40 +98,29 @@
     </section>
   {/if}
 
-  <section>
-    <h2>Mounts</h2>
-    <ul class="bars">
-      {#each insights.mounts as { label, count } (label)}
-        <li>
-          <svelte:element
-            this={label === NO_MOUNT ? 'span' : 'a'}
-            class="bar-row"
-            href={label === NO_MOUNT ? undefined : linkTo({ mount: label })}
-          >
-            <span>{label}</span>
-            <span class="bar" aria-hidden="true"
-              ><i style:width={`${(count / topMount) * 100}%`}></i></span
-            >
-            <strong>{count}</strong>
-          </svelte:element>
-        </li>
-      {/each}
-    </ul>
-  </section>
+  {#if insights.mounts.length}
+    <section class="overview-wide">
+      <h2>Mounts</h2>
+      <p class="chart-note">The back of the lens, sizes to scale. Each screw is one lens.</p>
+      <MountFaces mounts={insights.mounts} href={(mount) => linkTo({ mount })} />
+    </section>
+  {/if}
 
   {#if insights.gaps.length}
-    <section>
+    <section class="overview-wide">
       <h2>Still to record</h2>
-      {#each insights.gaps as gap}
-        <details class="gap">
-          <summary><span>{gap.label}</span><strong>{gap.lenses.length}</strong></summary>
-          <ul>
-            {#each gap.lenses as lens}
-              <li><a href={`/lenses/${lens.id}`}>{lens.manufacturer} {lens.model}</a></li>
-            {/each}
-          </ul>
-        </details>
-      {/each}
+      <div class="gaps">
+        {#each insights.gaps as gap}
+          <details class="gap">
+            <summary><span>{gap.label}</span><strong>{gap.lenses.length}</strong></summary>
+            <ul>
+              {#each gap.lenses as lens}
+                <li><a href={`/lenses/${lens.id}`}>{lens.manufacturer} {lens.model}</a></li>
+              {/each}
+            </ul>
+          </details>
+        {/each}
+      </div>
     </section>
   {/if}
 </div>
