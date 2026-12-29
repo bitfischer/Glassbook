@@ -132,11 +132,11 @@ A restrained, warm palette: paper and ink do the work, orange is the signature, 
 
 ### Secondary
 
-- **Optic Teal** (#1b6974; dark #4bb0bd): eyebrow labels, input focus border and ring, spec badges, and soft background glows. It signals state and metadata, never primary action.
+- **Optic Teal** (#1b6974; dark #4bb0bd): eyebrow labels, input focus border and ring, spec badges, and the soft glow behind the sign-in card. It signals state and metadata, never primary action.
 
 ### Neutral
 
-- **Paper** (#f6f3eb) and **Paper Deep** (#ece9e0): page and canvas, with radial orange and teal glows on the body.
+- **Paper** (#f6f3eb) and **Paper Deep** (#ece9e0): page and canvas, both flat.
 - **Surface** (#fffdf8): cards, panels and the glass top bar (88% opaque).
 - **Navy Ink** (#17263a): primary text. **Soft Ink** (#425064) for labels and secondary text. **Muted Sage** (#596159) for metadata.
 - **Pencil Line** (#d8d3c8) for hairlines, **Graphite Line** (#aaa69d) for stronger dividers and ghost borders.
@@ -164,8 +164,10 @@ A restrained, warm palette: paper and ink do the work, orange is the signature, 
 - **Display** (600, clamp(2.45rem, 5vw, 4.65rem), 1.08, -0.055em): page titles and the hero lens name.
 - **Headline** (600, ~1.35rem, 1.08, -0.025em): section headings, panel titles and the challenge rule.
 - **Body** (400, 0.91rem, 1.65): working text and form values. Keep prose to 65-75ch.
-- **Label** (800, 0.7-0.78rem, 0.035-0.18em, uppercase for eyebrows and badges): eyebrows, form labels, badges.
-- **Mono** (400, 0.74rem): lens metadata strings separated by a faint slash (e.g. focal length / aperture / mount).
+- **Label** (800, 0.75-0.78rem, 0.035-0.18em, uppercase for eyebrows and badges): eyebrows, form labels, badges.
+- **Mono** (400, 0.75-0.8rem): lens metadata such as focal length, aperture and mount, spaced apart.
+
+The roles above are not a closed ramp. Supporting text steps through 0.75, 0.8, 0.85 and 0.875rem, and nothing is smaller than 0.75rem. Section and card titles run from 0.95 to 1.6rem. Page and lens titles each have their own `clamp()`. Reuse an existing size before adding one.
 
 ### Named Rules
 
@@ -185,7 +187,9 @@ A hybrid: surfaces sit on the page by hairline border first, and shadows are sof
 - **Lifted card** (`box-shadow: 0 22px 46px rgb(23 38 58 / 13%)`): lens cards and rows on hover, with a 4px rise.
 - **Button glow** (`box-shadow: 0 7px 16px rgb(186 67 41 / 12%)`, hover `0 9px 20px … / 18%`): primary buttons only.
 - **Top bar** (`box-shadow: 0 12px 32px rgb(23 38 58 / 7%)` with `backdrop-filter: blur(18px) saturate(130%)`): the glass nav strip.
-- **Focus ring** (`0 0 0 3px rgb(27 105 116 / 12%)` for fields; a 3px orange 35% outline for keyboard focus).
+- **Focus ring** (`0 0 0 3px` of teal at 12% around a focused field, plus a 2px teal outline for keyboard focus; a 3px Aperture Ink outline on other controls).
+
+Drop shadows are navy in both themes. Hairlines, hover tints, badge tints and focus rings are not shadows: mix them from the theme tokens (`color-mix(in srgb, var(--ink) 16%, transparent)`) so that they follow dark mode.
 
 ### Named Rules
 
@@ -193,7 +197,7 @@ A hybrid: surfaces sit on the page by hairline border first, and shadows are sof
 
 ## Shapes
 
-Drafted, not bubbly. Inputs and badges use 2px corners, buttons 3px, cards and panels 4px. Pills (999px) are reserved for small counters such as the filter count. Photos sit in 4:3 stages with a hairline bottom edge. The logo is an iris aperture: a ring with blades and an orange center.
+Drafted, not bubbly. Inputs and badges use 2px corners, buttons 3px, cards and panels 4px. The exceptions are the navigation tabs (7px, and 9px in the phone bar), the larger stage panels (6px) and chart bars (4-5px). Pills (999px) are reserved for small counters such as the filter count. Photos sit in 4:3 stages with a hairline bottom edge. The logo is an iris aperture: a ring with blades and an orange center.
 
 ## Components
 
@@ -244,12 +248,12 @@ A nine-blade iris dial on the dark stage turns on each spin and reads out the fo
 
 ### Lens of the day (home)
 
-A two-column feature card: a bounded 4:3 photo stage (max 68vh) with arrows, dots and pause over the image, beside the maker, name, specs, the latest memory or note in the serif, and the one filled `Open lens` button. It stacks under 760px.
+A two-column feature card: a bounded 4:3 photo stage (max 68vh) with arrows, dots and pause over the image (revealed on hover or keyboard focus; on touch screens the arrows and Pause stay visible and the dots are left out), beside the maker, name, specs, the latest memory or note in the serif, and the one filled `Open lens` button. It stacks under 760px.
 
 ## Archive surfaces
 
 - **Stage** (`--stage` #121418, `--stage-ink`, `--stage-soft`, `--stage-line`): home feature, grid covers, thumbnails. The same in light and dark.
-- **Focal range:** column chart of lens counts by classic focal length (≤17 to 200+). Primes solid, zooms a lighter step of the same ink, counted in each range they cover. The column in question is orange. Choosing a column lists its lenses below. Used on home, overview, lens and challenge pages; home shows the primes and sums up the zooms in one line.
+- **Focal range:** column chart of lens counts by classic focal length (≤17 to 200+). Primes solid, zooms a lighter step of the same ink, counted in each range they cover. The column in question is orange. Choosing a column lists its lenses below. Up to 375px wide the columns run to the screen edges. Used on home, overview, lens and challenge pages; home shows the primes and sums up the zooms in one line.
 - **Aperture scale and angle of view:** on the lens page plate only.
 - **Ledger:** the list view is a table with mono values; on phones each row becomes a labelled block.
 - **Global search:** in the top bar from 1200px; the collection page has its own field. `/` focuses it.

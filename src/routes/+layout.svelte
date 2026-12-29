@@ -228,36 +228,6 @@
 {#if data.user}
   <div class="app-shell">
     <a class="skip-link" href="#content">Skip to content</a>
-    <nav class="main-nav" class:form-route={isFormRoute} aria-label="Main navigation">
-      <a
-        href="/"
-        class:active={pathname === '/'}
-        aria-current={pathname === '/' ? 'page' : undefined}
-        ><NavIcon name="home" /><span>Home</span></a
-      >
-      <a
-        href="/lenses"
-        class:active={pathname.startsWith('/lenses')}
-        aria-current={pathname.startsWith('/lenses') ? 'page' : undefined}
-        ><NavIcon name="collection" /><span>Collection</span></a
-      >
-      <a class="nav-add" href="/lenses/new" aria-label="Add lens" data-online-only
-        ><span class="nav-add-disc"><NavIcon name="add" /></span><span>Add</span></a
-      >
-      <a
-        href="/challenge"
-        class:active={pathname.startsWith('/challenge')}
-        aria-current={pathname.startsWith('/challenge') ? 'page' : undefined}
-        ><NavIcon name="challenge" /><span>Challenge</span></a
-      >
-      <a
-        class="nav-settings"
-        href="/settings"
-        class:active={pathname.startsWith('/settings')}
-        aria-current={pathname.startsWith('/settings') ? 'page' : undefined}
-        ><NavIcon name="settings" /><span>Settings</span></a
-      >
-    </nav>
     <header class="topbar">
       <div class="topbar-left">
         {#if backLink}
@@ -272,6 +242,37 @@
           <BrandLogo variant="mark" class="brand-logo-compact" />
         </a>
       </div>
+      <!-- Here in the source so that Tab runs logo, tabs, search. CSS places it. -->
+      <nav class="main-nav" class:form-route={isFormRoute} aria-label="Main navigation">
+        <a
+          href="/"
+          class:active={pathname === '/'}
+          aria-current={pathname === '/' ? 'page' : undefined}
+          ><NavIcon name="home" /><span>Home</span></a
+        >
+        <a
+          href="/lenses"
+          class:active={pathname.startsWith('/lenses')}
+          aria-current={pathname.startsWith('/lenses') ? 'page' : undefined}
+          ><NavIcon name="collection" /><span>Collection</span></a
+        >
+        <a class="nav-add" href="/lenses/new" aria-label="Add lens" data-online-only
+          ><span class="nav-add-disc"><NavIcon name="add" /></span><span>Add</span></a
+        >
+        <a
+          href="/challenge"
+          class:active={pathname.startsWith('/challenge')}
+          aria-current={pathname.startsWith('/challenge') ? 'page' : undefined}
+          ><NavIcon name="challenge" /><span>Challenge</span></a
+        >
+        <a
+          class="nav-settings"
+          href="/settings"
+          class:active={pathname.startsWith('/settings')}
+          aria-current={pathname.startsWith('/settings') ? 'page' : undefined}
+          ><NavIcon name="settings" /><span>Settings</span></a
+        >
+      </nav>
       <div class="topbar-navigation">
         {#if pathname !== '/lenses' && !isFormRoute}
           <form class="global-search" action="/lenses" method="GET" role="search">
