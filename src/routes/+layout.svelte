@@ -256,9 +256,6 @@
           aria-current={pathname.startsWith('/lenses') ? 'page' : undefined}
           ><NavIcon name="collection" /><span>Collection</span></a
         >
-        <a class="nav-add" href="/lenses/new" aria-label="Add lens" data-online-only
-          ><NavIcon name="add" /><span>Add</span></a
-        >
         <a
           href="/challenge"
           class:active={pathname.startsWith('/challenge')}
@@ -291,6 +288,15 @@
         <a href="/lenses/new" class="button ghost small topbar-add-lens" data-online-only
           >Add lens</a
         >
+        {#if pathname === '/lenses'}
+          <a
+            class="button ghost small theme-toggle topbar-add"
+            href="/lenses/new"
+            aria-label="Add lens"
+            title="Add lens"
+            data-online-only><NavIcon name="add" /></a
+          >
+        {/if}
         <a
           class="button ghost small theme-toggle topbar-settings"
           href="/settings"

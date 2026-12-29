@@ -1921,9 +1921,9 @@ body {
   align-items: center;
 }
 .main-nav .nav-icon,
+.topbar-add,
 .topbar-settings,
-.topbar-back,
-.main-nav > a.nav-add:not(.button) {
+.topbar-back {
   display: none;
 }
 .nav-icon {
@@ -1952,6 +1952,7 @@ body {
   .topbar-left {
     grid-area: brand;
   }
+  .topbar-add,
   .topbar-settings,
   .topbar-back {
     display: inline-flex;
@@ -1959,14 +1960,11 @@ body {
   .main-nav .nav-icon {
     display: block;
   }
-  .main-nav > a.nav-add:not(.button) {
-    display: flex;
-  }
   .main-nav > a.nav-settings:not(.button) {
     display: none;
   }
   .main-nav {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .main-nav > a:not(.button) {
     display: flex;
@@ -4398,8 +4396,7 @@ input[type='radio'] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     min-height: 0;
   }
-  .main-nav > a:not(.button),
-  .main-nav > a.nav-add:not(.button) {
+  .main-nav > a:not(.button) {
     flex-direction: row;
     justify-content: center;
     gap: 0.25rem;
