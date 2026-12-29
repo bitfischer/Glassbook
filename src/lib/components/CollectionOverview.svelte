@@ -17,6 +17,8 @@
   let { lenses }: { lenses: LensView[] } = $props();
   const insights = $derived(collectionInsights(lenses));
   const peers = $derived(peersOf(lenses));
+  // Folding away a single row would save nothing.
+  const shownMakers = $derived(insights.makers.length === 9 ? 9 : 8);
 </script>
 
 {#snippet bars(rows: Tally[], top = Math.max(1, ...rows.map((row) => row.count)))}
@@ -34,6 +36,12 @@
 {/snippet}
 
 <div class="overview">
+  {#if insights.owned < lenses.length}
+    <p class="muted overview-wide">
+      Charts and totals count your {insights.owned} owned
+      {insights.owned === 1 ? 'lens' : 'lenses'}. Sold, wishlist and borrowed lenses are left out.
+    </p>
+  {/if}
   <section class="overview-wide">
     <h2>Focal range</h2>
     {#if peers.length}
@@ -74,11 +82,17 @@
 
   <section>
     <h2>Makers</h2>
-    {@render bars(insights.makers.slice(0, 8))}
-    {#if insights.makers.length > 8}
+    {@render bars(insights.makers.slice(0, shownMakers))}
+    {#if insights.makers.length > shownMakers}
       <details class="gap">
-        <summary><span>{insights.makers.length - 8} more makers</span></summary>
-        {@render bars(insights.makers.slice(8), insights.makers[0].count)}
+        <summary
+          ><span
+            >{insights.makers.length - shownMakers} more {insights.makers.length - shownMakers === 1
+              ? 'maker'
+              : 'makers'}</span
+          ></summary
+        >
+        {@render bars(insights.makers.slice(shownMakers), insights.makers[0].count)}
       </details>
     {/if}
   </section>

@@ -50,3 +50,6 @@ export function cropFactor(mount: string | null): number | null {
   if (/micro\s*(four|4\/3)|\bmft\b|\bm43\b/i.test(mount)) return 2;
   return null;
 }
+
+// Keeps a zoom range such as 70-210 from breaking at its hyphen.
+export const unbroken = (name: string) => name.replace(/(\d)-(?=\d)/g, '$1\u2011');

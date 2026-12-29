@@ -23,7 +23,8 @@ import {
   chooseNewLensOfTheDay,
   createLens,
   getLensOfTheDay,
-  listLenses
+  listLenses,
+  updateLenses
 } from '../../src/lib/server/lenses';
 
 const suiteId = `Collection Test ${Date.now()}`;
@@ -77,6 +78,27 @@ describe('collection filters', () => {
 
   afterAll(() => {
     closeDatabase();
+  });
+
+  it('changes only what was filled in and adds the tag once', () => {
+    const id = createTestLens({
+      manufacturer: 'Codex Optics',
+      model: `Bulk ${Date.now()}`,
+      focalType: 'prime',
+      focalMinMm: '35',
+      storageLocation: 'Drawer',
+      tags: 'street'
+    });
+    const read = () =>
+      sqlite
+        .prepare('SELECT storage_location AS at, ownership, tags FROM lenses WHERE id = ?')
+        .get(id);
+
+    expect(updateLenses([id, 999999], { tag: 'Street' })).toBe(1);
+    expect(read()).toEqual({ at: 'Drawer', ownership: 'owned', tags: 'street' });
+
+    updateLenses([id], { storageLocation: 'Cabinet', ownership: 'sold', tag: 'travel' });
+    expect(read()).toEqual({ at: 'Cabinet', ownership: 'sold', tags: 'street, travel' });
   });
 
   it('filters prime lenses by exact focal length', () => {

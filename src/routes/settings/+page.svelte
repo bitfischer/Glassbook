@@ -8,16 +8,32 @@
 -->
 
 <script lang="ts">
+  import { enhance } from '$app/forms';
+  import { page } from '$app/state';
+  import { onMount } from 'svelte';
+  import { keepPlace } from '$lib/keep-place';
+
   let { data, form } = $props();
-  let reportFields = $state([
-    'lensName',
-    'vendor',
-    'serialNumber',
-    'purchasePrice',
-    'estimatedValue'
-  ]);
+  const allFields = ['lensName', 'vendor', 'serialNumber', 'purchasePrice', 'estimatedValue'];
+  let reportFields = $state(allFields);
+  // The report is usually exported the same way each time.
+  const REMEMBERED = 'glassbook-report-fields';
+  let remembered = $state(false);
+  onMount(() => {
+    const saved = localStorage.getItem(REMEMBERED);
+    if (saved !== null)
+      reportFields = saved.split(',').filter((field) => allFields.includes(field));
+    remembered = true;
+  });
+  $effect(() => {
+    if (remembered) localStorage.setItem(REMEMBERED, reportFields.join(','));
+  });
+  let changed = $state(false);
+  const checked = $derived(
+    !changed && Boolean(form?.report && !form.report.applied && !form.report.errors.length)
+  );
   const catalogueOpen = $derived(
-    /added\.|Value deleted|already exists|used by a lens|valid (name|value)/.test(
+    /added\.|(Maker|Mount) deleted|already exists|used by a lens|valid (name|value)/.test(
       form?.message ?? ''
     )
   );
@@ -32,12 +48,7 @@
 </div>
 
 {#if form?.message}<p
-    class={form.restoreError ||
-    form.authError ||
-    form.message.includes('cannot') ||
-    form.message.includes('exists')
-      ? 'error-banner'
-      : 'card settings-notice'}
+    class={page.status >= 400 ? 'error-banner' : 'card settings-notice'}
     role="status"
   >
     {form.message}
@@ -51,6 +62,7 @@
     <a href="#daily">Lens of the day</a>
     <a href="#access">Sign-in</a>
     <a href="#values">Makers and mounts</a>
+    <a href="#help">Help</a>
   </nav>
 
   <div class="settings-sections">
@@ -96,7 +108,9 @@
               required
             />
           </label>
-          <button class="danger" type="submit">Restore and replace data</button>
+          <button class="danger" data-busy="Restoring, keep this page open…" type="submit"
+            >Restore and replace data</button
+          >
         </form>
       </details>
     </section>
@@ -114,13 +128,39 @@
           >Download an empty template</a
         >
       </div>
-      <form method="POST" action="?/importCsv" enctype="multipart/form-data" class="import-form">
+      <form
+        method="POST"
+        action="?/importCsv"
+        use:enhance={keepPlace({ reset: false })}
+        enctype="multipart/form-data"
+        class="import-form"
+      >
         <label>
           CSV file
-          <input name="file" type="file" accept=".csv,text/csv" required />
+          <input
+            name="file"
+            type="file"
+            accept=".csv,text/csv"
+            required
+            onchange={() => (changed = true)}
+          />
         </label>
-        <button class="ghost" type="submit" name="mode" value="check">Check file</button>
-        <button class="ghost" type="submit" name="mode" value="import">Import</button>
+        <button
+          class="ghost"
+          type="submit"
+          name="mode"
+          value="check"
+          data-busy="Checking…"
+          onclick={() => (changed = false)}>Check file</button
+        >
+        <button
+          class="ghost"
+          type="submit"
+          name="mode"
+          value="import"
+          data-busy="Importing…"
+          disabled={!checked}>Import</button
+        >
       </form>
       {#if form?.importError}<p class="error-banner" role="alert">{form.importError}</p>{/if}
       {#if form?.report}
@@ -131,7 +171,7 @@
                 ? `Imported ${form.report.added}.`
                 : form.report.errors.length
                   ? 'Nothing imported. Fix these rows and try again.'
-                  : `Ready to import ${form.report.added}. Choose the file again and press Import.`}</strong
+                  : `Ready to import ${form.report.added}. Press Import to add them.`}</strong
             >
             {#if form.report.skipped}{form.report.skipped} already catalogued.{/if}
             {#if form.report.ignoredColumns.length}
@@ -190,7 +230,7 @@
         The home page shows a different lens each day, and none repeats until all have had a turn.
         You can swap today’s now; the current one stays in the history.
       </p>
-      <form method="POST" action="?/chooseAgain">
+      <form method="POST" action="?/chooseAgain" use:enhance={keepPlace()}>
         <button class="ghost" type="submit">Choose another lens</button>
       </form>
     </section>
@@ -241,7 +281,7 @@
           {/if}
         </p>
         <div class="form-actions">
-          <button class="ghost" type="submit">Save authentication settings</button>
+          <button class="ghost" type="submit">Save sign-in settings</button>
         </div>
       </form>
     </section>
@@ -258,7 +298,12 @@
           {#each [{ kind: 'manufacturer', title: 'Manufacturers', items: data.manufacturers }, { kind: 'mount', title: 'Mounts', items: data.mounts }] as group}
             <section class="settings-value-panel">
               <h3>{group.title}</h3>
-              <form method="POST" action="?/add" class="settings-value-add">
+              <form
+                method="POST"
+                action="?/add"
+                class="settings-value-add"
+                use:enhance={keepPlace()}
+              >
                 <input type="hidden" name="kind" value={group.kind} />
                 <label>New {group.kind}<input name="name" required maxlength="100" /></label>
                 <button class="ghost" type="submit">Add</button>
@@ -269,9 +314,7 @@
                     method="POST"
                     action="?/delete"
                     class="settings-value-item"
-                    onsubmit={(event) => {
-                      if (!confirm(`Delete ${item.name}?`)) event.preventDefault();
-                    }}
+                    use:enhance={keepPlace({ ask: () => `Delete ${item.name}?` })}
                   >
                     <input type="hidden" name="kind" value={group.kind} />
                     <input type="hidden" name="id" value={item.id} />
@@ -283,6 +326,47 @@
             </section>
           {/each}
         </div>
+      </details>
+    </section>
+
+    <section id="help" aria-labelledby="help-heading">
+      <h2 id="help-heading">Help</h2>
+      <details>
+        <summary>Keyboard shortcuts</summary>
+        <p>
+          <kbd>/</kbd> jumps to search. On a lens page, <kbd>←</kbd> and <kbd>→</kbd> step to the
+          previous and next lens. <kbd>Esc</kbd> closes the photo viewer.
+        </p>
+      </details>
+      <details>
+        <summary>Changing several lenses, and undoing a delete</summary>
+        <p>
+          In the collection, open List and press Edit several to move lenses to a shelf, set their
+          status or add a tag in one go. A deleted memory, photo or document can be brought back
+          with Undo until you leave the page, dismiss the bar or delete something else. Deleting a
+          whole lens cannot be undone.
+        </p>
+      </details>
+      <details>
+        <summary>Backup and restore</summary>
+        <p>
+          A backup is one file with your catalogue, settings, original photos and documents.
+          Restoring it replaces what is in Glassbook now, so download a fresh backup first.
+        </p>
+      </details>
+      <details>
+        <summary>Which lenses are counted</summary>
+        <p>
+          Charts, totals and the insurance report count owned lenses only. APS-C lenses are placed
+          at 1.5× their focal length and Micro Four Thirds at 2×, to compare them on full frame.
+        </p>
+      </details>
+      <details>
+        <summary>Without the server</summary>
+        <p>
+          You can browse the copy saved on this device. Adding, editing and exports wait until
+          Glassbook can reach the server again.
+        </p>
       </details>
     </section>
   </div>

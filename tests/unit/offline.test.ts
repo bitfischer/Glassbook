@@ -16,6 +16,7 @@ import {
   buildFacets,
   filterLenses,
   ownedChallengeLenses as mirrorOwnedLenses,
+  neighboursOf,
   peersOf,
   pickStory,
   summarize
@@ -207,6 +208,14 @@ describe('offline catalogue', () => {
     expect(buildFacets(snapshot.manufacturers, snapshot.mounts, snapshot.lenses)).toEqual(
       server.lenses.catalogueFacets()
     );
+  });
+
+  it('steps through lenses by name', () => {
+    const byName = server.lenses.listLenses(new URLSearchParams('sort=name'));
+    const [first, second] = byName;
+    expect(neighboursOf(byName, first.id).previous).toBeUndefined();
+    expect(neighboursOf(byName, first.id).next?.id).toBe(second.id);
+    expect(neighboursOf(byName, byName.at(-1)!.id).next).toBeUndefined();
   });
 
   it('charts owned lenses only', () => {

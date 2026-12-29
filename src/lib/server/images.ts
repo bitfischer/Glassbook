@@ -43,7 +43,10 @@ export async function addPhoto(lensId: number, file: File): Promise<number> {
 
   const source = Buffer.from(await file.arrayBuffer());
   const image = sharp(source, { failOn: 'warning', limitInputPixels: 80_000_000 });
-  const metadata = await image.metadata();
+  const unreadable = 'That file could not be read as a photo. Use a JPEG, PNG or WebP image.';
+  const metadata = await image.metadata().catch(() => {
+    throw new Error(unreadable);
+  });
   const type = formats[metadata.format as keyof typeof formats];
   if (!type || !metadata.width || !metadata.height) {
     throw new Error('Only valid JPEG, PNG, and WebP images are accepted.');
@@ -55,7 +58,9 @@ export async function addPhoto(lensId: number, file: File): Promise<number> {
   const originalPath = path.join(paths.originals, originalName);
   const galleryPath = path.join(paths.gallery, thumbnailName);
   const thumbnailPath = path.join(paths.thumbnails, thumbnailName);
-  const { gallery, thumbnail } = await buildImageDerivatives(source);
+  const { gallery, thumbnail } = await buildImageDerivatives(source).catch(() => {
+    throw new Error(unreadable);
+  });
 
   const written: string[] = [];
   try {

@@ -12,6 +12,8 @@
   import { connection } from '$lib/offline/connection.svelte';
 </script>
 
+<svelte:head><title>{page.status === 404 ? 'Not found' : 'Error'} · Glassbook</title></svelte:head>
+
 <section class="card stack error-page">
   {#if connection.offline && page.status !== 404}
     <h1>This page needs the server</h1>
@@ -26,7 +28,14 @@
     <p><a class="button" href="/lenses">Back to the collection</a></p>
   {:else}
     <h1>Something went wrong</h1>
-    <p>{page.error?.message} (error {page.status})</p>
-    <p><a class="button" href="/">Back home</a></p>
+    <p>
+      Glassbook could not finish that. Try again, and if it keeps happening, look at the server’s
+      log.
+    </p>
+    <p class="muted">{page.error?.message} (error {page.status})</p>
+    <p>
+      <button class="button" type="button" onclick={() => location.reload()}>Try again</button>
+      <a class="button ghost" href="/">Back home</a>
+    </p>
   {/if}
 </section>

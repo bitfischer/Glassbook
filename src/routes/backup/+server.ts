@@ -25,29 +25,36 @@ export const GET = async () => {
   pack.on('error', (cause) => gzip.destroy(cause));
   gzip.on('close', () => void fs.rm(snapshot, { force: true }));
 
+  // Cancelling the download destroys the archive mid-entry. Every entry has its own error event,
+  // and an unheard one would take the whole server down.
+  const add = (name: string, body: string | Buffer) =>
+    new Promise<void>((resolve, reject) => {
+      pack
+        .entry({ name, mode: 0o600 }, body, (cause) => (cause ? reject(cause) : resolve()))
+        .on('error', reject);
+    });
+
   void (async () => {
     try {
-      pack.entry(
-        { name: 'manifest.json', mode: 0o600 },
+      await add(
+        'manifest.json',
         JSON.stringify({
           format: 'glassbook-backup',
           version: 1,
           createdAt: new Date().toISOString()
         })
       );
-      pack.entry({ name: 'glassbook.db', mode: 0o600 }, await fs.readFile(snapshot));
+      await add('glassbook.db', await fs.readFile(snapshot));
       const names = await fs.readdir(paths.originals);
       for (const name of names) {
         const filename = path.join(paths.originals, name);
         const stat = await fs.stat(filename);
-        if (stat.isFile()) {
-          pack.entry({ name: `originals/${name}`, mode: 0o600 }, await fs.readFile(filename));
-        }
+        if (stat.isFile()) await add(`originals/${name}`, await fs.readFile(filename));
       }
       for (const name of await fs.readdir(paths.documents)) {
         const filename = path.join(paths.documents, name);
         if ((await fs.stat(filename)).isFile()) {
-          pack.entry({ name: `documents/${name}`, mode: 0o600 }, await fs.readFile(filename));
+          await add(`documents/${name}`, await fs.readFile(filename));
         }
       }
       pack.finalize();

@@ -8,10 +8,13 @@
 -->
 
 <script lang="ts">
-  import { goto } from '$app/navigation';
+  import { page } from '$app/state';
+  import { titled } from '$lib/domain';
+  import { afterNavigate, goto } from '$app/navigation';
+  import BulkEdit from '$lib/components/BulkEdit.svelte';
   import CollectionOverview from '$lib/components/CollectionOverview.svelte';
   import LensCardPhotos from '$lib/components/LensCardPhotos.svelte';
-  import { focalLabel, money } from '$lib/optics';
+  import { focalLabel, money, unbroken } from '$lib/optics';
   import { onDestroy } from 'svelte';
 
   let { data } = $props();
@@ -22,6 +25,7 @@
   const currentView = $derived(
     data.query.view === 'list' || data.query.view === 'overview' ? data.query.view : 'grid'
   );
+  let selecting = $state(false);
   // A column nobody has filled in only costs width.
   const recorded = $derived({
     serial: data.lenses.some((lens) => lens.serialNumber),
@@ -31,14 +35,21 @@
   });
   const dateSortActive = $derived(!data.query.sort || data.query.sort === 'added');
   const dateOrder = $derived(data.query.order === 'asc' ? 'asc' : 'desc');
+  const sortNames: Record<string, string> = {
+    name: 'Name',
+    era: 'Era',
+    year: 'Year',
+    weight: 'Weight',
+    price: 'Price'
+  };
   const filterChips = $derived(
     (
       [
         ['q', data.query.q ? `Search: ${data.query.q}` : ''],
         ['manufacturer', data.query.manufacturer ?? ''],
         ['mount', data.query.mount ?? ''],
-        ['ownership', data.query.ownership ? `Status: ${data.query.ownership}` : ''],
-        ['condition', data.query.condition ? `Condition: ${data.query.condition}` : ''],
+        ['ownership', data.query.ownership ? `Status: ${titled(data.query.ownership)}` : ''],
+        ['condition', data.query.condition ? `Condition: ${titled(data.query.condition)}` : ''],
         ['tag', data.query.tag ? `Tag: ${data.query.tag}` : ''],
         [
           'focalType',
@@ -49,6 +60,10 @@
         ['photo', data.query.photo === 'none' ? 'No photo' : data.query.photo ? 'With photo' : '']
       ] as [string, string][]
     ).filter(([, label]) => label)
+  );
+  const moreActive = $derived(
+    ['ownership', 'condition', 'tag', 'era', 'photo'].some((key) => data.query[key]) ||
+      (data.query.sort ?? 'added') !== 'added'
   );
   const activeFilterCount = $derived(filterChips.filter(([key]) => key !== 'q').length);
   const queryHref = (updates: Record<string, string>) => {
@@ -79,6 +94,16 @@
     });
   }
 
+  function applyFilters(event: Event) {
+    const fields = new FormData(event.currentTarget as HTMLFormElement);
+    const chosen = [...fields].filter((entry): entry is [string, string] => Boolean(entry[1]));
+    void goto(`?${new URLSearchParams(chosen)}`, {
+      keepFocus: true,
+      noScroll: true,
+      replaceState: true
+    });
+  }
+
   function scheduleSearch(event: Event) {
     quickSearch = (event.currentTarget as HTMLInputElement).value;
     clearTimeout(searchTimer);
@@ -88,6 +113,19 @@
   }
 
   onDestroy(() => clearTimeout(searchTimer));
+
+  const VIEW = 'glassbook-collection-view';
+  afterNavigate(() => {
+    sessionStorage.setItem('glassbook-collection-search', page.url.search);
+    if (data.query.view) localStorage.setItem(VIEW, data.query.view);
+    else if (!page.url.searchParams.has('done')) {
+      // (A redirect with a notice stays put, or the notice would be cleared at once.)
+      const view = localStorage.getItem(VIEW);
+      if (view === 'list' || view === 'overview') {
+        void goto(queryHref({ view }), { replaceState: true });
+      }
+    }
+  });
 </script>
 
 <svelte:head><title>Collection · Glassbook</title></svelte:head>
@@ -100,7 +138,7 @@
       class="quick-search"
       type="search"
       aria-label="Search the archive"
-      placeholder="Search model, serial, shelf, memory"
+      placeholder="Search lenses"
       value={quickSearch}
       oninput={scheduleSearch}
       onkeydown={(event) => {
@@ -130,14 +168,15 @@
       <a class:active={currentView === 'overview'} href={viewHref('overview')}>Overview</a>
     </div>
     <a
+      hidden={currentView === 'overview'}
       class="sort-toggle button ghost"
       href={dateSortHref()}
       aria-label={dateSortActive
         ? `Date added: ${dateOrder === 'desc' ? 'newest first; show oldest first' : 'oldest first; show newest first'}`
-        : 'Sort by date added, newest first'}
+        : `Sorted by ${sortNames[data.query.sort]}; sort by date added, newest first`}
       title={dateSortActive
         ? `Date added: ${dateOrder === 'desc' ? 'newest first' : 'oldest first'}`
-        : 'Sort by date added'}
+        : `Sorted by ${sortNames[data.query.sort]}; sort by date added`}
     >
       <svg viewBox="0 0 24 24" aria-hidden="true">
         {#if !dateSortActive || dateOrder === 'desc'}
@@ -147,7 +186,11 @@
         {/if}
       </svg>
       <span class="sort-label">
-        {dateSortActive ? (dateOrder === 'desc' ? 'Newest' : 'Oldest') : 'Date added'}
+        {dateSortActive
+          ? dateOrder === 'desc'
+            ? 'Last added'
+            : 'First added'
+          : sortNames[data.query.sort]}
       </span>
     </a>
   </div>
@@ -163,7 +206,14 @@
     </ul>
   {/if}
   {#if filtersOpen}
-    <form id="collection-filters" class="filters card" method="GET" aria-label="Collection filters">
+    <form
+      id="collection-filters"
+      class="filters card"
+      method="GET"
+      aria-label="Collection filters"
+      onsubmit={() => (filtersOpen = false)}
+      onchange={applyFilters}
+    >
       <input type="hidden" name="view" value={currentView} />
       <input type="hidden" name="order" value={dateOrder} />
       <input type="hidden" name="q" value={data.query.q ?? ''} />
@@ -188,56 +238,11 @@
         </select>
       </label>
       <label>
-        <span class="muted">Condition</span>
-        <select name="condition">
-          <option value="">All</option>
-          {#each ['mint', 'excellent', 'good', 'fair', 'poor'] as value}
-            <option {value} selected={data.query.condition === value}>{value}</option>
-          {/each}
-        </select>
-      </label>
-      <label>
-        <span class="muted">Tag</span>
-        <select name="tag">
-          <option value="">All</option>
-          {#each data.facets.tags as value}
-            <option {value} selected={data.query.tag?.toLowerCase() === value.toLowerCase()}
-              >{value}</option
-            >
-          {/each}
-        </select>
-      </label>
-      <label>
-        <span class="muted">Status</span>
-        <select name="ownership">
-          <option value="">All</option>
-          {#each ['owned', 'sold', 'wishlist', 'borrowed'] as value}
-            <option {value} selected={data.query.ownership === value}>{value}</option>
-          {/each}
-        </select>
-      </label>
-      <label>
         <span class="muted">Lens type</span>
         <select name="focalType">
           <option value="">All</option>
           <option value="prime" selected={data.query.focalType === 'prime'}>Prime</option>
           <option value="zoom" selected={data.query.focalType === 'zoom'}>Zoom</option>
-        </select>
-      </label>
-      <label>
-        <span class="muted">Era</span>
-        <select name="era">
-          <option value="">All</option>
-          <option value="vintage" selected={data.query.era === 'vintage'}>Vintage</option>
-          <option value="modern" selected={data.query.era === 'modern'}>Modern</option>
-        </select>
-      </label>
-      <label>
-        <span class="muted">Photos</span>
-        <select name="photo">
-          <option value="">All</option>
-          <option value="has" selected={data.query.photo === 'has'}>With photo</option>
-          <option value="none" selected={data.query.photo === 'none'}>No photo yet</option>
         </select>
       </label>
       <label>
@@ -251,21 +256,78 @@
           value={data.query.focal ?? ''}
         />
       </label>
-      <label>
-        <span class="muted">Sort by</span>
-        <select name="sort">
-          <option value="added" selected={data.query.sort === 'added'}>Date added</option>
-          <option value="name" selected={data.query.sort === 'name'}>Name</option>
-          <option value="era" selected={data.query.sort === 'era'}>Vintage vs Modern</option>
-          <option value="year" selected={data.query.sort === 'year'}>Release year</option>
-          <option value="weight" selected={data.query.sort === 'weight'}>Weight</option>
-          <option value="price" selected={data.query.sort === 'price'}>Purchase price</option>
-        </select>
-      </label>
-      <button type="submit">Apply</button>
+      <details class="filters-more" open={moreActive}>
+        <summary>More filters and sorting</summary>
+        <div>
+          <label>
+            <span class="muted">Status</span>
+            <select name="ownership">
+              <option value="">All</option>
+              {#each ['owned', 'sold', 'wishlist', 'borrowed'] as value}
+                <option {value} selected={data.query.ownership === value}>{titled(value)}</option>
+              {/each}
+            </select>
+          </label>
+          <label>
+            <span class="muted">Condition</span>
+            <select name="condition">
+              <option value="">All</option>
+              {#each ['mint', 'excellent', 'good', 'fair', 'poor'] as value}
+                <option {value} selected={data.query.condition === value}>{titled(value)}</option>
+              {/each}
+            </select>
+          </label>
+          <label>
+            <span class="muted">Tag</span>
+            <select name="tag">
+              <option value="">All</option>
+              {#each data.facets.tags as value}
+                <option {value} selected={data.query.tag?.toLowerCase() === value.toLowerCase()}
+                  >{value}</option
+                >
+              {/each}
+            </select>
+          </label>
+          <label>
+            <span class="muted">Era</span>
+            <select name="era">
+              <option value="">All</option>
+              <option value="vintage" selected={data.query.era === 'vintage'}>Vintage</option>
+              <option value="modern" selected={data.query.era === 'modern'}>Modern</option>
+            </select>
+          </label>
+          <label>
+            <span class="muted">Photos</span>
+            <select name="photo">
+              <option value="">All</option>
+              <option value="has" selected={data.query.photo === 'has'}>With photo</option>
+              <option value="none" selected={data.query.photo === 'none'}>No photo yet</option>
+            </select>
+          </label>
+          <label>
+            <span class="muted">Sort by</span>
+            <select name="sort">
+              <option value="added" selected={data.query.sort === 'added'}>Date added</option>
+              <option value="name" selected={data.query.sort === 'name'}>Name</option>
+              <option value="era" selected={data.query.sort === 'era'}>Vintage vs Modern</option>
+              <option value="year" selected={data.query.sort === 'year'}>Release year</option>
+              <option value="weight" selected={data.query.sort === 'weight'}>Weight</option>
+              <option value="price" selected={data.query.sort === 'price'}>Purchase price</option>
+            </select>
+          </label>
+        </div>
+      </details>
+      <button class="ghost" type="submit">Done</button>
     </form>
   {/if}
 </div>
+
+<!-- Always on the page, so that a new count is announced while searching and filtering. -->
+<p class="sr-only" role="status">
+  {data.lenses.length
+    ? `${data.lenses.length} ${data.lenses.length === 1 ? 'lens' : 'lenses'} shown`
+    : 'No lenses found'}
+</p>
 
 {#if data.lenses.length}
   <div class="results-bar">
@@ -273,9 +335,24 @@
       ><strong>{data.lenses.length}</strong>
       {data.lenses.length === 1 ? 'lens' : 'lenses'} shown</span
     >
-    <a href="/export.csv" data-sveltekit-reload data-online-only>Export all as spreadsheet</a>
+    {#if currentView === 'list' && data.lenses.length}
+      <button
+        class="ghost small"
+        type="button"
+        data-online-only
+        aria-pressed={selecting}
+        onclick={() => (selecting = !selecting)}
+        >{selecting ? 'Finish editing' : 'Edit several'}</button
+      >
+    {/if}
+    {#if !selecting || currentView !== 'list'}
+      <a href="/export.csv" data-sveltekit-reload data-online-only>Export all as spreadsheet</a>
+    {/if}
     {#if data.lenses.length !== data.summary.total}<span>{data.summary.total} in archive</span>{/if}
   </div>
+  {#if selecting && currentView === 'list'}
+    <BulkEdit error={page.form?.bulkError} total={data.lenses.length} />
+  {/if}
   {#if currentView === 'overview'}
     <CollectionOverview lenses={data.lenses} />
   {:else if currentView === 'grid'}
@@ -296,7 +373,7 @@
           </div>
           <div class="lens-content">
             <span class="maker">{lens.manufacturer}</span>
-            <h2>{lens.model}</h2>
+            <h2>{unbroken(lens.model)}</h2>
             <div class="engraving">
               {#if focalLabel(lens)}<span>{focalLabel(lens)}</span>{/if}
               {#if lens.apertureMin}<span>ƒ/{lens.apertureMin}</span>{/if}
@@ -309,7 +386,7 @@
     </section>
   {:else}
     <div class="ledger-wrap" data-swipe-navigation-exempt>
-      <table class="ledger">
+      <table class="ledger" class:selecting>
         <thead>
           <tr>
             <th scope="col">Lens</th>
@@ -327,15 +404,25 @@
           {#each data.lenses as lens (lens.id)}
             <tr>
               <th scope="row">
+                {#if selecting}
+                  <label class="bulk-pick">
+                    <input type="checkbox" name="id" value={lens.id} form="bulk-edit" />
+                    <span class="sr-only">Tick {lens.manufacturer} {lens.model}</span>
+                  </label>
+                {/if}
                 <a href={`/lenses/${lens.id}`}>
                   <span class="ledger-thumb">
                     {#if lens.coverId}
                       <img src={`/images/${lens.coverId}/thumbnail`} alt="" loading="lazy" />
                     {:else}
-                      <span class="lens-placeholder aperture-mark" aria-hidden="true"></span>
+                      <span class="focal-stand-in" aria-hidden="true">{focalLabel(lens)}</span>
                     {/if}
                   </span>
-                  <span><strong>{lens.model}</strong><small>{lens.manufacturer}</small></span>
+                  <span
+                    ><strong>{lens.model}</strong><small>{lens.manufacturer}</small>
+                    {#if lens.ownership !== 'owned'}<span class="badge">{lens.ownership}</span
+                      >{/if}</span
+                  >
                 </a>
               </th>
               <td data-label="Focal length">{focalLabel(lens) ?? ''}</td>
@@ -344,7 +431,9 @@
               {#if recorded.serial}<td data-label="Serial number">{lens.serialNumber ?? ''}</td
                 >{/if}
               {#if recorded.stored}<td data-label="Stored in">{lens.storageLocation ?? ''}</td>{/if}
-              <td data-label="Condition">{lens.condition}</td>
+              <td data-label="Condition"
+                >{lens.ownership === 'wishlist' ? '' : titled(lens.condition)}</td
+              >
               {#if recorded.paid}
                 <td data-label="Paid" class="amount"
                   >{lens.purchasePriceMinor === null

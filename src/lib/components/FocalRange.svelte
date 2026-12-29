@@ -21,13 +21,16 @@
     lenses,
     current,
     highlight = [],
-    target
+    target,
+    compact = false
   }: {
     lenses: PeerLens[];
     current?: number;
     highlight?: number[];
     /** A focal length whose column is marked and opened first. */
     target?: number;
+    /** Primes only until a column is chosen, with the zooms summed up in one line. */
+    compact?: boolean;
   } = $props();
 
   const columns = $derived(focalColumns(lenses));
@@ -93,7 +96,7 @@
             type="button"
             class:marked={holds(index)}
             aria-pressed={index === selected}
-            aria-label={`${columnRange(column)}: ${count} primes`}
+            aria-label={`${columnRange(column)}: ${count} ${count === 1 ? 'prime' : 'primes'}`}
             onclick={() => select(index)}
           >
             <span class="focal-plot">
@@ -108,7 +111,12 @@
       </div>
     </section>
   {/if}
-  {#if zooms.length}
+  {#if zooms.length && compact}
+    <p class="muted">
+      {zooms.length === 1 ? '1 zoom is' : `${zooms.length} zooms are`} charted in the
+      <a href="/lenses?view=overview">collection overview</a>.
+    </p>
+  {:else if zooms.length}
     <section class="focal-chart">
       <h3>Zooms <span>{zooms.length}</span> <small>each bar is one lens</small></h3>
       <div class="focal-columns focal-scale" role="group" aria-label="Zooms by focal length">
@@ -116,7 +124,7 @@
           <button
             type="button"
             aria-pressed={index === selected}
-            aria-label={`${columnRange(column)}: ${column.zooms.length} zooms`}
+            aria-label={`${columnRange(column)}: ${column.zooms.length} ${column.zooms.length === 1 ? 'zoom' : 'zooms'}`}
             onclick={() => select(index)}><span class="focal-label">{column.label}</span></button
           >
         {/each}
@@ -156,12 +164,12 @@
     </section>
   {/if}
   <p class="focal-axis">
-    Full-frame equivalent in mm: APS-C lenses count at 1.5×. Choose a range to see its primes and
-    the zooms that reach it.
+    Full-frame equivalent in mm: APS-C lenses count at 1.5×. Each column covers the focal lengths
+    around its number; choose one to see which lenses those are.
   </p>
 
-  <div class="focal-detail" aria-live="polite">
-    <h3>{open.title} <span>{columnRange(open)}</span></h3>
+  <div class="focal-detail" hidden={compact && picked === undefined}>
+    <h3 aria-live="polite">{open.title} <span>{columnRange(open)}</span></h3>
     {#if shown.length}
       <h4>Primes</h4>
       <ul>

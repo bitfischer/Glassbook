@@ -8,8 +8,10 @@
 -->
 
 <script lang="ts">
+  import { tick } from 'svelte';
+
   type Photo = { id: number; originalName: string };
-  let { photos, alt }: { photos: Photo[]; alt: string } = $props();
+  let { photos, alt, onadd }: { photos: Photo[]; alt: string; onadd?: () => void } = $props();
 
   let active = $state(0);
   let lightboxOpen = $state(false);
@@ -32,7 +34,7 @@
   }
   function closeLightbox() {
     lightboxOpen = false;
-    stageButton?.focus();
+    void tick().then(() => stageButton?.focus());
   }
   function onKeydown(event: KeyboardEvent) {
     if (!lightboxOpen) return;
@@ -51,7 +53,7 @@
     if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
   }
 
-  // The page wrapper is animated (transform / will-change), which turns it into the containing
+  // The page wrapper is animated (transform) during swipes, which turns it into the containing
   // block for fixed children. Mounting the lightbox on <body> keeps it viewport-sized.
   function portal(node: HTMLElement) {
     document.body.appendChild(node);
@@ -64,7 +66,11 @@
       closeButton?.focus();
       const previous = document.body.style.overflow;
       document.body.style.overflow = 'hidden';
+      // The viewer sits outside the app shell, so this keeps Tab and screen readers inside it.
+      const shell = document.querySelector<HTMLElement>('.app-shell');
+      if (shell) shell.inert = true;
       return () => {
+        if (shell) shell.inert = false;
         document.body.style.overflow = previous;
       };
     }
@@ -85,7 +91,12 @@
 {#if count === 0}
   <div class="gallery-empty card">
     <span class="lens-placeholder aperture-mark" aria-hidden="true"></span>
-    <p class="muted">No photos yet. Add the first photo of this lens below.</p>
+    <p class="muted">No photos yet.</p>
+    {#if onadd}
+      <button class="ghost" type="button" data-online-only onclick={onadd}
+        >Add the first photo</button
+      >
+    {/if}
   </div>
 {:else}
   <div class="gallery">
@@ -133,6 +144,11 @@
           </button>
         {/each}
       </div>
+    {/if}
+    {#if onadd}
+      <button class="ghost small gallery-add" type="button" data-online-only onclick={onadd}
+        >Add or arrange photos</button
+      >
     {/if}
   </div>
 

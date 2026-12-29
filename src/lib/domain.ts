@@ -48,6 +48,7 @@ const optionalFocalLength = z.preprocess(
 
 export const conditions = ['mint', 'excellent', 'good', 'fair', 'poor'] as const;
 export const ownerships = ['owned', 'sold', 'wishlist', 'borrowed'] as const;
+export type Ownership = (typeof ownerships)[number];
 export const focalTypes = ['prime', 'zoom'] as const;
 export const lensEntryTypes = ['note', 'memory'] as const;
 export const documentKinds = ['receipt', 'manual', 'service', 'other'] as const;
@@ -57,6 +58,10 @@ const optionalText = (max: number) =>
   limited(max)
     .optional()
     .transform((value) => value || undefined);
+
+// The same rule for the browser, so a typo is caught before chosen photos are sent and lost.
+export const aperturePattern =
+  '\\s*(1:|[fFƒ]\\/?)?\\s*\\d+([.,]\\d+)?(\\s*[\\-–]\\s*\\d+([.,]\\d+)?)?\\s*';
 
 // Accepts the ways it is engraved and typed (f/1.4, 1:1,4, 4.5–6.7) and stores the bare number.
 const optionalAperture = limited(lensLimits.aperture)
@@ -82,6 +87,9 @@ const optionalMoney = z.preprocess(
     .max(100_000_000, 'This amount is too large')
     .optional()
 );
+
+// Stored values are lowercase; people read them capitalised.
+export const titled = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
 
 export function splitTags(value: string | null | undefined): string[] {
   const seen = new Map<string, string>();
