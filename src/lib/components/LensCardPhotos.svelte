@@ -17,6 +17,8 @@
   }
 
   function forwardVerticalWheel(event: WheelEvent) {
+    // Ctrl or Cmd with the wheel, and a trackpad pinch, are the browser's zoom.
+    if (event.ctrlKey || event.metaKey) return;
     if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
 
     event.preventDefault();
