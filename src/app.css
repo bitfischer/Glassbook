@@ -1974,28 +1974,6 @@ body {
     justify-content: center;
     font-size: 0.75rem;
   }
-  .main-nav > a.nav-add:not(.button) {
-    background: none;
-    color: var(--ink-soft);
-  }
-  /* The fill reaches 1px past the icon without taking room, so Add lines up with the other tabs. */
-  .nav-add-fill {
-    display: grid;
-    width: 2.75rem;
-    height: 24px;
-    margin-block: -1px;
-    place-items: center;
-    border-radius: 7px;
-    background: var(--accent-fill);
-    color: var(--on-accent);
-    transition: transform 120ms ease;
-  }
-  .main-nav > a.nav-add:active {
-    transform: none;
-  }
-  .main-nav > a.nav-add:active .nav-add-fill {
-    transform: scale(0.94);
-  }
   .main-nav.form-route {
     display: none;
   }
@@ -2020,12 +1998,10 @@ body {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .main-nav > a:not(.button),
-  .nav-add-fill {
+  .main-nav > a:not(.button) {
     transition: none;
   }
-  .main-nav > a:not(.button):active,
-  .main-nav > a.nav-add:active .nav-add-fill {
+  .main-nav > a:not(.button):active {
     transform: none;
   }
 }
@@ -4452,8 +4428,7 @@ input[type='radio'] {
   }
   /* Surfaces that were set apart by fill or shadow get an edge. */
   .notice,
-  .filter-count,
-  .nav-add-fill {
+  .filter-count {
     border: 1px solid CanvasText;
   }
 
