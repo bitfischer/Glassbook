@@ -78,7 +78,7 @@ export const actions = {
       if (enabled) throw redirect(303, '/login');
     }
     return {
-      message: enabled ? 'Authentication settings updated.' : 'Authentication is disabled.'
+      message: enabled ? 'Sign-in settings updated.' : 'Sign-in is off.'
     };
   },
   restore: async ({ request }) => {
@@ -147,7 +147,7 @@ export const actions = {
     if (!tables[kind] || !Number.isSafeInteger(id)) return fail(400, { message: 'Invalid value.' });
     try {
       sqlite.prepare(`DELETE FROM ${tables[kind]} WHERE id = ?`).run(id);
-      return { message: 'Value deleted.' };
+      return { message: `${kind === 'mount' ? 'Mount' : 'Maker'} deleted.` };
     } catch {
       return fail(409, { message: 'This value is used by a lens and cannot be deleted.' });
     }

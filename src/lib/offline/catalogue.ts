@@ -137,6 +137,18 @@ export function collectTags(lenses: Pick<LensView, 'tags'>[]): string[] {
 const HOME_RECENT = 4;
 const HOME_MEMORIES = 3;
 
+// The lenses either side of one, in name order.
+export function neighboursOf(lenses: LensView[], id: number) {
+  const ordered = [...lenses].sort((a, b) => byName(a, b) || a.id - b.id);
+  const at = ordered.findIndex((lens) => lens.id === id);
+  const link = (lens: LensView | undefined) =>
+    lens && { id: lens.id, name: `${lens.manufacturer} ${lens.model}` };
+  return {
+    previous: at > 0 ? link(ordered[at - 1]) : undefined,
+    next: at >= 0 ? link(ordered[at + 1]) : undefined
+  };
+}
+
 export function peersOf(lenses: LensView[]): PeerLens[] {
   return lenses
     .filter((lens) => lens.ownership === 'owned' && lens.focalMinMm !== null)
@@ -160,7 +172,8 @@ export function homeArchive(
     entry.eventDate ?? new Date(entry.createdAt).toISOString().slice(0, 10);
   return {
     peers: peersOf(lenses),
-    recent: [...lenses]
+    recent: lenses
+      .filter((lens) => lens.ownership === 'owned')
       .sort((a, b) => b.createdAt - a.createdAt || b.id - a.id)
       .slice(0, HOME_RECENT),
     memories: entries

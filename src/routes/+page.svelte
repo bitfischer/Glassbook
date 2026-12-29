@@ -10,7 +10,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import FocalRange from '$lib/components/FocalRange.svelte';
-  import { focalLabel } from '$lib/optics';
+  import { focalLabel, unbroken } from '$lib/optics';
 
   let { data } = $props();
   let active = $state(0);
@@ -23,6 +23,9 @@
 
   const sinceLabel = $derived.by(() => {
     if (!lens) return '';
+    if (lens.ownership === 'sold') return 'No longer in the collection';
+    if (lens.ownership === 'wishlist') return 'On your wishlist';
+    if (lens.ownership === 'borrowed') return 'Borrowed';
     if (lens.purchaseDate) return `In the collection since ${lens.purchaseDate.slice(0, 4)}`;
     return `Added ${new Date(lens.createdAt).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}`;
   });
@@ -153,7 +156,8 @@
       </div>
       <div class="home-body">
         <p class="maker">{lens.manufacturer}</p>
-        <h2>{lens.model}</h2>
+        <h2>{unbroken(lens.model)}</h2>
+        {#if lens.ownership !== 'owned'}<p><span class="badge">{lens.ownership}</span></p>{/if}
         <p class="engraving">
           {#if focalLabel(lens)}<span>{focalLabel(lens)}</span>{/if}
           {#if lens.apertureMin}<span>ƒ/{lens.apertureMin}</span>{/if}
@@ -170,7 +174,7 @@
             <a href={'/lenses/' + lens.id + '#journal-heading'}>Add a memory</a>
           </p>
         {/if}
-        <a class="button" href={'/lenses/' + lens.id}>Open lens</a>
+        <a class="button quiet-on-phone" href={'/lenses/' + lens.id}>Open lens</a>
         <p class="home-since">{sinceLabel}</p>
       </div>
     </article>
@@ -189,7 +193,7 @@
       <h2 id="range-heading">Your range</h2>
       <a href="/lenses?view=overview">Collection overview</a>
     </div>
-    <FocalRange lenses={data.peers} current={lens?.id} />
+    <FocalRange lenses={data.peers} current={lens?.id} compact />
   </section>
 {/if}
 
@@ -207,11 +211,13 @@
               {#if item.coverId}
                 <img src={`/images/${item.coverId}/thumbnail`} alt="" loading="lazy" />
               {:else}
-                <span class="lens-placeholder aperture-mark" aria-hidden="true"></span>
+                <span class="focal-stand-in" aria-hidden="true"
+                  >{item.focalMinMm ? focalLabel(item) : ''}</span
+                >
               {/if}
             </span>
             <strong>{item.model}</strong>
-            <span>{item.manufacturer}</span>
+            <span class="recent-maker">{item.manufacturer}</span>
           </a>
         </li>
       {/each}

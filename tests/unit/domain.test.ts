@@ -8,7 +8,13 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { lensEntrySchema, lensSchema, priceFromMinor, priceToMinor } from '../../src/lib/domain';
+import {
+  aperturePattern,
+  lensEntrySchema,
+  lensSchema,
+  priceFromMinor,
+  priceToMinor
+} from '../../src/lib/domain';
 
 const valid = {
   manufacturer: 'Nikon',
@@ -113,6 +119,14 @@ describe('lens entry validation', () => {
       expect(parse(typed).data?.apertureMin).toBe(stored);
     }
     for (const typed of ['banana', '0', 'f/']) expect(parse(typed).success).toBe(false);
+  });
+
+  it('gives the browser the same aperture rule', () => {
+    const browser = new RegExp(`^(?:${aperturePattern})$`, 'v');
+    for (const typed of ['1.4', 'f/1.4', 'ƒ 1,4', '1:2', '4,5–6,7', '4.5-6.7']) {
+      expect(browser.test(typed)).toBe(true);
+    }
+    for (const typed of ['banana', 'f/', 'T1.5']) expect(browser.test(typed)).toBe(false);
   });
 
   it('explains a rejected field in plain words', () => {

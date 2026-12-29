@@ -12,7 +12,7 @@ import { apiJson } from '$lib/server/api';
 import { sqlite } from '$lib/server/db';
 import { listDocuments } from '$lib/server/documents';
 import { listLensEntries } from '$lib/server/lens-entries';
-import { peersOf } from '$lib/offline/catalogue';
+import { neighboursOf, peersOf } from '$lib/offline/catalogue';
 import { getLens, listLenses } from '$lib/server/lenses';
 import type { LensPhotoView } from '$lib/catalogue-types';
 
@@ -27,11 +27,13 @@ export const GET = ({ params }) => {
         is_cover AS isCover FROM lens_photos WHERE lens_id = ? ORDER BY position, id`
     )
     .all(id) as LensPhotoView[];
+  const all = listLenses(new URLSearchParams());
   return apiJson({
     lens,
     photos,
     entries: listLensEntries(id),
     documents: listDocuments(id),
-    peers: peersOf(listLenses(new URLSearchParams()))
+    peers: peersOf(all),
+    neighbours: neighboursOf(all, id)
   });
 };

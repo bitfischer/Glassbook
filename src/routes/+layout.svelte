@@ -23,6 +23,8 @@
     syncMirror,
     syncMirrorSoon
   } from '$lib/offline/sync';
+  import { markBusy } from '$lib/busy';
+  import UndoBar from '$lib/components/UndoBar.svelte';
   import { applyTheme, readThemePreference, type Theme } from '$lib/theme';
 
   let { data, children } = $props();
@@ -106,6 +108,14 @@
   const isFormRoute = $derived(
     pathname === '/lenses/new' || /^\/lenses\/\d+\/edit$/.test(pathname)
   );
+  let collectionSearch = $state('');
+  afterNavigate(() => {
+    // A throwaway, used only to drop one parameter.
+    // eslint-disable-next-line svelte/prefer-svelte-reactivity
+    const search = new URLSearchParams(sessionStorage.getItem('glassbook-collection-search') ?? '');
+    search.delete('done');
+    collectionSearch = search.size ? `?${search}` : '';
+  });
   const backLink = $derived.by(() => {
     const edit = pathname.match(/^\/lenses\/(\d+)\/edit$/);
     if (edit) return { href: `/lenses/${edit[1]}`, label: 'Back to lens' };
@@ -113,7 +123,7 @@
     if (pathname === '/lenses/new' && from)
       return { href: `/lenses/${from}`, label: 'Back to lens' };
     if (pathname === '/lenses/new' || /^\/lenses\/\d+$/.test(pathname)) {
-      return { href: '/lenses', label: 'Back to collection' };
+      return { href: `/lenses${collectionSearch}`, label: 'Back to collection' };
     }
     return undefined;
   });
@@ -179,6 +189,7 @@
   }
 
   let searchInput = $state<HTMLInputElement>();
+  let releaseBusy: (() => void) | undefined;
 
   // "/" jumps to the search field, as long as nothing else is being typed into.
   function shortcut(event: KeyboardEvent) {
@@ -193,7 +204,18 @@
   }
 </script>
 
-<svelte:window onkeydown={shortcut} />
+<svelte:window
+  onkeydown={shortcut}
+  onpageshow={() => releaseBusy?.()}
+  onsubmit={(event) => {
+    // Full-page posts; forms that keep their place mark themselves. A download never leaves.
+    const { target, submitter } = event;
+    if (event.defaultPrevented || !(target instanceof HTMLFormElement)) return;
+    if (target.method !== 'post') return;
+    // A tick later, or the button's own name and value would be left out of the request.
+    setTimeout(() => (releaseBusy = markBusy(submitter)));
+  }}
+/>
 
 <svelte:head>
   <title>Glassbook</title>
@@ -205,6 +227,37 @@
 
 {#if data.user}
   <div class="app-shell">
+    <a class="skip-link" href="#content">Skip to content</a>
+    <nav class="main-nav" class:form-route={isFormRoute} aria-label="Main navigation">
+      <a
+        href="/"
+        class:active={pathname === '/'}
+        aria-current={pathname === '/' ? 'page' : undefined}
+        ><NavIcon name="home" /><span>Home</span></a
+      >
+      <a
+        href="/lenses"
+        class:active={pathname.startsWith('/lenses')}
+        aria-current={pathname.startsWith('/lenses') ? 'page' : undefined}
+        ><NavIcon name="collection" /><span>Collection</span></a
+      >
+      <a class="nav-add" href="/lenses/new" aria-label="Add lens" data-online-only
+        ><span class="nav-add-disc"><NavIcon name="add" /></span><span>Add</span></a
+      >
+      <a
+        href="/challenge"
+        class:active={pathname.startsWith('/challenge')}
+        aria-current={pathname.startsWith('/challenge') ? 'page' : undefined}
+        ><NavIcon name="challenge" /><span>Challenge</span></a
+      >
+      <a
+        class="nav-settings"
+        href="/settings"
+        class:active={pathname.startsWith('/settings')}
+        aria-current={pathname.startsWith('/settings') ? 'page' : undefined}
+        ><NavIcon name="settings" /><span>Settings</span></a
+      >
+    </nav>
     <header class="topbar">
       <div class="topbar-left">
         {#if backLink}
@@ -240,9 +293,8 @@
         <a
           class="button ghost small theme-toggle topbar-settings"
           href="/settings"
-          aria-label="Settings"
           aria-current={pathname.startsWith('/settings') ? 'page' : undefined}
-          ><NavIcon name="settings" /></a
+          ><NavIcon name="settings" />Settings</a
         >
         <button
           class="ghost small theme-toggle"
@@ -261,37 +313,9 @@
         server is reachable.
       </p>
     {/if}
-    <nav class="main-nav" class:form-route={isFormRoute} aria-label="Main navigation">
-      <a
-        href="/"
-        class:active={pathname === '/'}
-        aria-current={pathname === '/' ? 'page' : undefined}
-        ><NavIcon name="home" /><span>Home</span></a
-      >
-      <a
-        href="/lenses"
-        class:active={pathname.startsWith('/lenses')}
-        aria-current={pathname.startsWith('/lenses') ? 'page' : undefined}
-        ><NavIcon name="collection" /><span>Collection</span></a
-      >
-      <a class="nav-add" href="/lenses/new" aria-label="Add lens" data-online-only
-        ><span class="nav-add-disc"><NavIcon name="add" /></span><span>Add</span></a
-      >
-      <a
-        href="/challenge"
-        class:active={pathname.startsWith('/challenge')}
-        aria-current={pathname.startsWith('/challenge') ? 'page' : undefined}
-        ><NavIcon name="challenge" /><span>Challenge</span></a
-      >
-      <a
-        class="nav-settings"
-        href="/settings"
-        class:active={pathname.startsWith('/settings')}
-        aria-current={pathname.startsWith('/settings') ? 'page' : undefined}
-        ><NavIcon name="settings" /><span>Settings</span></a
-      >
-    </nav>
     <main
+      id="content"
+      tabindex="-1"
       class:form-main={isFormRoute}
       class:collection-main={page.url.pathname === '/' || page.url.pathname.startsWith('/lenses')}
       class:page-leaving={pageTransition === 'leaving'}
@@ -305,6 +329,7 @@
       {@render children()}
     </main>
     <Notice />
+    <UndoBar />
   </div>
 {:else}
   <main class="auth-main">{@render children()}</main>

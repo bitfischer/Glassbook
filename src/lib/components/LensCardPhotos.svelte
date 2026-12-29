@@ -26,10 +26,9 @@
 
 <div
   class="lens-card-gallery"
-  role="group"
   tabindex="-1"
   data-swipe-navigation-exempt
-  aria-label={`${photoIds.length} lens photos`}
+  aria-hidden="true"
   onscroll={updateActive}
   onwheel={forwardVerticalWheel}
 >
@@ -44,5 +43,4 @@
       <span class:active={photoId === photoIds[active]}></span>
     {/each}
   </div>
-  <span class="sr-only" aria-live="polite">Photo {active + 1} of {photoIds.length}</span>
 {/if}

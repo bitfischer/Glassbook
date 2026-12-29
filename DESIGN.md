@@ -17,7 +17,7 @@ colors:
   line-strong: "#aaa69d"
   danger: "#a93b35"
   field-bg: "#fffefa"
-  field-border: "#c8c3b8"
+  field-border: "#878378"
   stage-bg: "#e9e6dc"
   night-paper: "#17191e"
   night-paper-deep: "#0f1013"
@@ -141,7 +141,7 @@ A restrained, warm palette: paper and ink do the work, orange is the signature, 
 - **Navy Ink** (#17263a): primary text. **Soft Ink** (#425064) for labels and secondary text. **Muted Sage** (#596159) for metadata.
 - **Pencil Line** (#d8d3c8) for hairlines, **Graphite Line** (#aaa69d) for stronger dividers and ghost borders.
 - **Stage Gray** (#e9e6dc): the photo stage behind a lens image.
-- **Field** (#fffefa) with **Field Border** (#c8c3b8): inputs.
+- **Field** (#fffefa) with **Field Border** (#878378): inputs.
 - **Brick Red** (#a93b35; dark #e0736c): destructive actions and errors only.
 - Dark theme neutrals: night paper (#17191e), deep (#0f1013), surface (#1c1f24), ink (#ece7db).
 
@@ -173,7 +173,7 @@ A restrained, warm palette: paper and ink do the work, orange is the signature, 
 
 ## Layout
 
-A content column of about 1240px, centered, with at least 1.25rem side padding. The sticky top bar holds the brand, a flexible search/context area and navigation. The collection is a card grid (grid or list view) with a collapsible filter panel above it. Responsive steps happen at 1080px (grid to two columns, topbar chips hide), 760px (topbar becomes two rows, tighter padding) and 520/400px (single column, compact controls; the lens grid stays two columns on phones). Interactive targets are at least 44-46px tall on primary controls. Spacing is rem-based and comfortable rather than tight, around 0.45-1.2rem between related items and larger rhythm between sections.
+A content column of about 1240px, centered, with at least 1.25rem side padding. The sticky top bar holds the brand, a flexible search/context area and navigation. The collection is a card grid (grid or list view) with a collapsible filter panel above it. Responsive steps happen at 1080px (grid to two columns, topbar chips hide), 760px (topbar becomes two rows, tighter padding) and 520/400px (single column, compact controls; the lens grid stays two columns on phones). The width breakpoints are written in em (760px is `47.5em`), so a larger default text size moves a wide window onto the narrower layouts, and rows wrap rather than clip. Interactive targets are at least 44-46px tall on primary controls. Spacing is rem-based and comfortable rather than tight, around 0.45-1.2rem between related items and larger rhythm between sections.
 
 ## Elevation & Depth
 
@@ -249,7 +249,7 @@ A two-column feature card: a bounded 4:3 photo stage (max 68vh) with arrows, dot
 ## Archive surfaces
 
 - **Stage** (`--stage` #121418, `--stage-ink`, `--stage-soft`, `--stage-line`): home feature, grid covers, thumbnails. The same in light and dark.
-- **Focal range:** column chart of lens counts by classic focal length (≤17 to 200+). Primes solid, zooms a lighter step of the same ink, counted in each range they cover. The column in question is orange. Choosing a column lists its lenses below. Used on home, overview, lens and challenge pages.
+- **Focal range:** column chart of lens counts by classic focal length (≤17 to 200+). Primes solid, zooms a lighter step of the same ink, counted in each range they cover. The column in question is orange. Choosing a column lists its lenses below. Used on home, overview, lens and challenge pages; home shows the primes and sums up the zooms in one line.
 - **Aperture scale and angle of view:** on the lens page plate only.
 - **Ledger:** the list view is a table with mono values; on phones each row becomes a labelled block.
 - **Global search:** in the top bar from 1200px; the collection page has its own field. `/` focuses it.

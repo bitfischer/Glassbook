@@ -29,9 +29,9 @@
     <circle cx="12" cy="12" r="2.2" />
     <path d="M12 4v5.8M12 14.2V20M4 12h5.8M14.2 12H20" />
   {:else if name === 'settings'}
-    <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
-    <circle cx="16" cy="7" r="2" />
-    <circle cx="8" cy="17" r="2" />
+    <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
+    <circle cx="15" cy="7" r="2" />
+    <circle cx="9" cy="17" r="2" />
   {:else if name === 'search'}
     <circle cx="11" cy="11" r="6" />
     <path d="m16 16 4 4" />

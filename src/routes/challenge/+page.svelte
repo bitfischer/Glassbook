@@ -8,6 +8,7 @@
 -->
 
 <script lang="ts">
+  import { onMount } from 'svelte';
   import { SvelteSet } from 'svelte/reactivity';
   import FocalRange from '$lib/components/FocalRange.svelte';
   import {
@@ -26,6 +27,29 @@
   let turns = $state(0);
   let locked = new SvelteSet<ChallengeDimension>();
   let announcement = $state('');
+
+  const article = $derived(/^[aeiou]/i.test(challenge.style.label) ? 'an' : 'a');
+  // A free spin and its locks stay for this tab, so opening a matching lens does not lose them.
+  const KEPT = 'glassbook-free-spin';
+  onMount(() => {
+    const kept = sessionStorage.getItem(KEPT);
+    if (!kept) return;
+    const { spun, locks } = JSON.parse(kept) as {
+      spun?: PhotographyChallenge;
+      locks: ChallengeDimension[];
+    };
+    for (const dimension of locks) locked.add(dimension);
+    if (spun) {
+      challenge = spun;
+      daily = false;
+    }
+  });
+  function keep() {
+    sessionStorage.setItem(
+      KEPT,
+      JSON.stringify({ spun: daily ? undefined : challenge, locks: [...locked] })
+    );
+  }
   const labels: Record<ChallengeDimension, string> = {
     subject: 'Subject',
     technique: 'Technique',
@@ -37,6 +61,7 @@
   function toggleLock(dimension: ChallengeDimension) {
     if (locked.has(dimension)) locked.delete(dimension);
     else locked.add(dimension);
+    keep();
   }
   function spin() {
     if (spinning) return;
@@ -52,6 +77,7 @@
         challenge = result;
         daily = false;
         spinning = false;
+        keep();
         announcement = `New challenge: photograph ${result.subject.label} in a ${result.style.label} style.`;
       },
       window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1150
@@ -63,6 +89,7 @@
     challenge = data.dailyChallenge;
     daily = true;
     announcement = 'Showing the challenge of the day.';
+    keep();
   }
 </script>
 
@@ -104,8 +131,11 @@
         </div>
         <p class="dial-reading" aria-hidden="true">{challenge.focalLength.label}</p>
       </div>
-      <button class="button spin-button" type="button" onclick={spin} disabled={spinning}
-        >{spinning ? 'Spinning…' : 'Spin a new challenge'}</button
+      <button
+        class="button spin-button quiet-on-phone"
+        type="button"
+        onclick={spin}
+        disabled={spinning}>{spinning ? 'Spinning…' : 'Spin a new challenge'}</button
       >
       <p class="wheel-note">
         Lock a part to keep it through the next spin. Free spins never replace today’s challenge.
@@ -114,7 +144,8 @@
     <section class="challenge-result" aria-labelledby="result-title" aria-busy={spinning}>
       <h2 id="result-title">Photograph {challenge.subject.label.toLowerCase()}.</h2>
       <p class="challenge-intro">
-        Use <strong>{challenge.technique.label.toLowerCase()}</strong> with a
+        Use <strong>{challenge.technique.label.toLowerCase()}</strong> with
+        {article}
         <strong>{challenge.style.label.toLowerCase()}</strong>
         feeling. Work at <strong>{challenge.focalLength.label}</strong> in
         <strong>{challenge.lighting.label.toLowerCase()}</strong>.
@@ -133,10 +164,10 @@
               <button
                 class="ghost small lock-button"
                 type="button"
-                aria-pressed={locked.has(dimension)}
-                aria-label={`${locked.has(dimension) ? 'Unlock' : 'Lock'} ${labels[dimension]}`}
                 onclick={() => toggleLock(dimension)}
-                >{locked.has(dimension) ? 'Locked' : 'Lock'}</button
+                >{locked.has(dimension) ? 'Locked' : 'Lock'}<span class="sr-only">
+                  {labels[dimension]}</span
+                ></button
               >
             </dd>
           </div>

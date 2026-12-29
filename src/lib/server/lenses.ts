@@ -8,7 +8,14 @@
  */
 
 import { sqlite } from '$lib/server/db';
-import { lensSchema, priceToMinor, splitTags, type LensInput } from '$lib/domain';
+import {
+  lensLimits,
+  lensSchema,
+  priceToMinor,
+  splitTags,
+  type LensInput,
+  type Ownership
+} from '$lib/domain';
 import { matchesSearch } from '$lib/search';
 import { collectTags } from '$lib/offline/catalogue';
 import type { LensView } from '$lib/catalogue-types';
@@ -279,6 +286,34 @@ export function updateLens(id: number, input: LensInput): void {
   if (input.notes !== undefined) {
     sqlite.prepare('UPDATE lenses SET notes = ? WHERE id = ?').run(input.notes || null, id);
   }
+}
+
+// Changes what is written the same way on several lenses; anything left out stays as it was.
+export function updateLenses(
+  ids: number[],
+  change: { storageLocation?: string; ownership?: Ownership; tag?: string }
+): number {
+  const read = sqlite.prepare('SELECT tags FROM lenses WHERE id = ?');
+  const write = sqlite.prepare(
+    `UPDATE lenses SET storage_location = COALESCE(?, storage_location),
+      ownership = COALESCE(?, ownership), tags = ?, updated_at = ? WHERE id = ?`
+  );
+  return sqlite.transaction(() => {
+    let changed = 0;
+    for (const id of ids) {
+      const lens = read.get(id) as { tags: string | null } | undefined;
+      if (!lens) continue;
+      let tags = lens.tags;
+      if (change.tag) {
+        const next = splitTags([lens.tags, change.tag].filter(Boolean).join(',')).join(', ');
+        if (next.length > lensLimits.tags) throw new RangeError('Too many tags on one lens.');
+        tags = next;
+      }
+      write.run(change.storageLocation ?? null, change.ownership ?? null, tags, Date.now(), id);
+      changed += 1;
+    }
+    return changed;
+  })();
 }
 
 export function parseLensForm(formData: FormData) {

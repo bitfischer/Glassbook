@@ -9,8 +9,16 @@
 
 <script lang="ts">
   import { beforeNavigate } from '$app/navigation';
-  import { onMount } from 'svelte';
-  import { conditions, focalTypes, lensLimits, ownerships, priceFromMinor } from '$lib/domain';
+  import { onMount, tick } from 'svelte';
+  import {
+    conditions,
+    focalTypes,
+    lensLimits,
+    ownerships,
+    priceFromMinor,
+    titled,
+    aperturePattern
+  } from '$lib/domain';
 
   let {
     value = {},
@@ -34,7 +42,9 @@
 
   const field = (name: string, fallback: unknown = '') =>
     form?.values?.[name] ?? value[name] ?? fallback;
-  const error = (name: string) => form?.errors?.[name]?.[0];
+  // What the browser rejects is shown the same way as what the server rejects.
+  let caught = $state<Record<string, string | undefined>>({});
+  const error = (name: string) => caught[name] ?? form?.errors?.[name]?.[0];
   const inferredFocalType = () =>
     value.focalMaxMm !== undefined &&
     value.focalMaxMm !== null &&
@@ -44,7 +54,7 @@
 
   const groups: Record<string, string[]> = {
     physical: ['elements', 'groups', 'weightGrams', 'lengthMm', 'diameterMm', 'filterThreadMm'],
-    storage: ['ownership', 'condition', 'storageLocation', 'serialNumber', 'tags'],
+    storage: ['condition', 'storageLocation', 'serialNumber', 'tags'],
     money: ['purchaseDate', 'purchasePrice', 'estimatedValue', 'currency']
   };
   const hasError = (group: string) => groups[group].some((name) => error(name));
@@ -98,10 +108,34 @@
     notes: 'About this lens'
   };
   const problems = $derived(
-    Object.entries(form?.errors ?? {}).flatMap(([name, messages]) =>
-      messages?.[0] ? [{ name, message: messages[0] }] : []
-    )
+    Object.keys({ ...form?.errors, ...caught }).flatMap((name) => {
+      const message = error(name);
+      return message ? [{ name, message }] : [];
+    })
   );
+  function plain(input: HTMLInputElement) {
+    const { validity, min, max } = input;
+    if (validity.patternMismatch)
+      return 'Enter an f-number such as 1.4, or a range such as 4.5-6.7';
+    if (validity.valueMissing) return 'This is required';
+    if (validity.badInput) return 'Enter a number';
+    if (validity.rangeUnderflow) return `Enter ${min} or more`;
+    if (validity.rangeOverflow) return `Enter ${max} or less`;
+    if (validity.stepMismatch) return 'Use fewer decimal places';
+    return input.validationMessage;
+  }
+  async function reject(event: Event) {
+    event.preventDefault();
+    revealInvalid(event);
+    const input = event.target as HTMLInputElement;
+    // Every invalid field fires in turn; focus moves once they are all listed.
+    const first = !Object.values(caught).some(Boolean);
+    caught[input.name] = plain(input);
+    if (!first) return;
+    await tick();
+    summary?.focus();
+    summary?.scrollIntoView({ block: 'center' });
+  }
   // Ties a control to its message, and gives the summary something to jump to.
   const control = (name: string) => ({
     id: `field-${name}`,
@@ -139,15 +173,21 @@
         </li>
       {/each}
     </ul>
-    {#if !value.id}<p>If you had picked photos, choose them again.</p>{/if}
+    {#if !value.id && (form?.errors || form?.message)}<p>
+        If you had picked photos, choose them again.
+      </p>{/if}
   </div>
 {/if}
 <form
   method="POST"
   enctype="multipart/form-data"
   class="lens-form card"
-  oninvalidcapture={revealInvalid}
-  oninput={() => (edited = true)}
+  oninvalidcapture={reject}
+  oninput={(event) => {
+    edited = true;
+    const { name } = event.target as HTMLInputElement;
+    if (caught[name]) caught[name] = undefined;
+  }}
   onsubmit={() => (submitting = true)}
 >
   <section class="form-section">
@@ -204,6 +244,17 @@
           value={field('releaseYear')}
         />
         {@render problem('releaseYear')}
+      </label>
+      <label>
+        Status
+        <select name="ownership" {...control('ownership')}>
+          {#each ownerships as option}
+            <option value={option} selected={field('ownership', 'owned') === option}
+              >{titled(option)}</option
+            >
+          {/each}
+        </select>
+        {@render problem('ownership')}
       </label>
     </div>
   </section>
@@ -272,6 +323,7 @@
           name="apertureMin"
           {...control('apertureMin')}
           maxlength={lensLimits.aperture}
+          pattern={aperturePattern}
           placeholder="e.g. 1.4"
           value={field('apertureMin')}
         />
@@ -283,6 +335,7 @@
           name="apertureMax"
           {...control('apertureMax')}
           maxlength={lensLimits.aperture}
+          pattern={aperturePattern}
           placeholder="e.g. 16"
           value={field('apertureMax')}
         />
@@ -380,21 +433,11 @@
     </summary>
     <div class="form-fields">
       <label>
-        Status
-        <select name="ownership" {...control('ownership')}>
-          {#each ownerships as option}
-            <option value={option} selected={field('ownership', 'owned') === option}
-              >{option}</option
-            >
-          {/each}
-        </select>
-        {@render problem('ownership')}
-      </label>
-      <label>
         Condition
         <select name="condition" {...control('condition')}>
           {#each conditions as option}
-            <option value={option} selected={field('condition', 'good') === option}>{option}</option
+            <option value={option} selected={field('condition', 'good') === option}
+              >{titled(option)}</option
             >
           {/each}
         </select>
@@ -507,7 +550,7 @@
   {/if}
 
   <div class="form-actions">
-    <button type="submit">{submitLabel}</button>
+    <button type="submit" data-busy="Saving…">{submitLabel}</button>
     <a class="button ghost" href={value.id ? `/lenses/${value.id}` : cancelHref}>Cancel</a>
   </div>
 </form>
