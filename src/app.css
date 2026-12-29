@@ -224,7 +224,7 @@ a {
 }
 
 .brand-logo {
-  font-size: 1.62rem;
+  font-size: 1.6rem;
 }
 .brand-logo-compact {
   display: none;
@@ -285,7 +285,7 @@ nav > a:not(.button) {
   padding: 0.62rem 0.7rem;
   border-radius: 7px;
   color: var(--ink-soft);
-  font-size: 0.84rem;
+  font-size: 0.85rem;
   font-weight: 700;
 }
 nav > a:not(.button):hover,
@@ -423,7 +423,7 @@ button {
   color: var(--on-accent);
   box-shadow: 0 7px 16px rgb(186 67 41 / 12%);
   cursor: pointer;
-  font-size: 0.88rem;
+  font-size: 0.875rem;
   font-weight: 800;
   letter-spacing: 0.015em;
   transition:
@@ -454,7 +454,7 @@ button:disabled {
 .small {
   min-height: 44px;
   padding: 0.42rem 0.72rem;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
 }
 .ghost {
   border-color: var(--line-strong);
@@ -501,7 +501,7 @@ label {
   display: grid;
   gap: 0.45rem;
   color: var(--ink-soft);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 800;
   letter-spacing: 0.035em;
 }
@@ -515,7 +515,7 @@ textarea {
   border-radius: 2px;
   background: var(--field-bg);
   color: var(--ink);
-  font-size: 0.91rem;
+  font-size: 0.9rem;
   letter-spacing: 0;
   transition:
     border-color 140ms ease,
@@ -651,7 +651,7 @@ textarea {
 .settings-report-fields legend {
   margin-bottom: 0.65rem;
   color: var(--ink-soft);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 800;
   letter-spacing: 0.035em;
 }
@@ -763,7 +763,7 @@ textarea {
   min-height: 38px;
   margin: 0.3rem 0 0.8rem;
   color: var(--muted);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -864,7 +864,7 @@ textarea {
   display: flex;
   gap: 0.32rem;
   padding: 0.35rem 0.45rem;
-  border-radius: 1rem;
+  border-radius: 999px;
   background: rgb(12 18 25 / 45%);
   backdrop-filter: blur(5px);
   pointer-events: none;
@@ -1171,7 +1171,7 @@ textarea {
 .lightbox-counter {
   color: rgb(246 243 235 / 85%);
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
 }
 .lightbox-original {
@@ -1269,7 +1269,7 @@ textarea {
   margin: 0.3rem 0 0;
   color: var(--ink);
   font-family: var(--font-mono);
-  font-size: 0.84rem;
+  font-size: 0.85rem;
 }
 @keyframes fade-in {
   from {
@@ -1400,7 +1400,7 @@ textarea {
   .filter-toggle {
     min-height: 44px;
     padding: 0.5rem 0.65rem;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
   }
   .collection-actions .view-toggle a {
     min-height: 44px;
@@ -1587,15 +1587,6 @@ textarea {
     right: -3rem;
   }
 }
-@keyframes carousel-progress {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
 .journal-section {
   margin-top: 3rem;
 }
@@ -1697,7 +1688,7 @@ textarea {
 
 .field-hint {
   color: var(--muted);
-  font-size: 0.82rem;
+  font-size: 0.8rem;
 }
 
 .memory-images {
@@ -1715,7 +1706,7 @@ textarea {
   display: block;
   width: 100%;
   aspect-ratio: 4 / 3;
-  border-radius: 0.45rem;
+  border-radius: 4px;
   object-fit: cover;
 }
 
@@ -1820,31 +1811,6 @@ textarea {
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-.home-progress {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 3px;
-  background: rgb(20 36 55 / 24%);
-}
-.home-progress span {
-  display: block;
-  width: 100%;
-  height: 100%;
-  background: #fffaf3;
-  transform-origin: left;
-  animation: carousel-progress 10s linear infinite;
-}
-.home-progress span.is-paused {
-  animation-play-state: paused;
-}
-@media (prefers-reduced-motion: reduce) {
-  .home-progress span {
-    animation: none;
-  }
-}
-
 .eyebrow-danger {
   color: var(--danger);
 }
@@ -1872,7 +1838,7 @@ input[type='file']::file-selector-button {
   color: var(--ink-soft);
   cursor: pointer;
   font: inherit;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 800;
   transition:
     background 150ms ease,
@@ -1908,7 +1874,7 @@ input[type='file']::file-selector-button:hover {
   border-radius: 999px;
   background: var(--surface);
   color: var(--ink);
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 700;
   transition:
     border-color 150ms ease,
@@ -1959,8 +1925,7 @@ input[type='file']::file-selector-button:hover {
 
 /* Home carousel: the photo stands alone; controls appear only on hover or keyboard focus */
 .home-arrow,
-.home-dots,
-.home-progress {
+.home-dots {
   opacity: 0;
   transition: opacity 180ms ease;
 }
@@ -3935,7 +3900,7 @@ h3 {
   min-height: 44px;
   line-height: 44px;
   color: var(--ink-soft);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 800;
   cursor: pointer;
 }
@@ -4479,8 +4444,7 @@ input[type='radio'] {
     background: Canvas;
   }
   .home-dots button.active::before,
-  .lens-card-gallery-position span.active,
-  .home-progress span {
+  .lens-card-gallery-position span.active {
     forced-color-adjust: none;
     background: Highlight;
   }
