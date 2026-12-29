@@ -16,10 +16,8 @@
   let active = $state(0);
   let manualPaused = $state(false);
   let timer: ReturnType<typeof setTimeout>;
-  let progressKey = $state(0);
   const lens = $derived(data.lensOfTheDay);
   const carouselCount = $derived(lens ? Math.max(lens.photoIds.length, 1) : 0);
-  const animationPaused = $derived(manualPaused);
 
   const sinceLabel = $derived.by(() => {
     if (!lens) return '';
@@ -41,9 +39,8 @@
   function scheduleNext() {
     clearTimeout(timer);
     timer = setTimeout(() => {
-      if (!animationPaused && carouselCount > 1) {
+      if (!manualPaused && carouselCount > 1) {
         active = (active + 1) % carouselCount;
-        progressKey += 1;
       }
       scheduleNext();
     }, 10000);
@@ -51,14 +48,12 @@
 
   function goTo(index: number) {
     active = (index + carouselCount) % carouselCount;
-    progressKey += 1;
     manualPaused = true;
     scheduleNext();
   }
 
   function togglePause() {
     manualPaused = !manualPaused;
-    if (!manualPaused) progressKey += 1;
     scheduleNext();
   }
 
@@ -92,7 +87,6 @@
         data-swipe-navigation-exempt
         role="region"
         aria-label="Lens of the day photos"
-        class:is-paused={animationPaused}
       >
         <div class="home-slides">
           {#each lens.photoIds.length ? lens.photoIds : [null] as photoId, index}
@@ -119,9 +113,6 @@
           {/each}
         </div>
         {#if carouselCount > 1}
-          <div class="home-progress" aria-hidden="true">
-            {#key progressKey}<span class:is-paused={animationPaused}></span>{/key}
-          </div>
           <button
             class="home-arrow previous"
             type="button"

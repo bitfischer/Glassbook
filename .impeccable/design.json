@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-17T21:44:20.394Z",
+  "generatedAt": "2026-12-29T09:22:44.000Z",
   "title": "Design System: Glassbook",
   "extensions": {
     "colorMeta": {
@@ -22,16 +22,16 @@
       "accent-hover": {
         "role": "primary",
         "displayName": "Burnt Aperture",
-        "canonical": "#ba4329",
+        "canonical": "#a63a20",
         "tonalRamp": [
           "#0c0e12",
-          "#3e1d19",
-          "#6f2c1f",
-          "#a13b26",
-          "#c25942",
-          "#d18573",
-          "#e1b1a4",
-          "#f0ddd5"
+          "#371a17",
+          "#612519",
+          "#8a301b",
+          "#ad4a32",
+          "#c37a68",
+          "#d8ab9f",
+          "#eedad3"
         ]
       },
       "teal": {
@@ -272,7 +272,7 @@
       "refersTo": "button-primary",
       "description": "The one main action on a screen.",
       "html": "<button class=\"ds-btn-primary\">Save lens</button>",
-      "css": ".ds-btn-primary{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:.68rem 1.05rem;border-radius:3px;font:800 .88rem/1 var(--font-body,system-ui);letter-spacing:.015em;cursor:pointer;transition:background 150ms ease,border-color 150ms ease,transform 150ms ease;border:1px solid #c24427;background:#c24427;color:#fff;box-shadow:0 7px 16px rgb(186 67 41 / 12%)}.ds-btn-primary:hover{background:#a63a20;border-color:#a63a20;color:#fff;transform:translateY(-1px)}.ds-btn-primary:focus-visible{outline:3px solid rgb(220 88 57 / 35%);outline-offset:3px}"
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:.68rem 1.05rem;border-radius:3px;font:800 .875rem/1 var(--font-body,system-ui);letter-spacing:.015em;cursor:pointer;transition:background 150ms ease,border-color 150ms ease,transform 150ms ease;border:1px solid #c24427;background:#c24427;color:#fff;box-shadow:0 7px 16px rgb(186 67 41 / 12%)}.ds-btn-primary:hover{background:#a63a20;border-color:#a63a20;color:#fff;transform:translateY(-1px)}.ds-btn-primary:focus-visible{outline:3px solid #b13d22;outline-offset:3px}"
     },
     {
       "name": "Ghost Button",
@@ -280,7 +280,7 @@
       "refersTo": "button-ghost",
       "description": "Secondary actions: cancel, filter, sort.",
       "html": "<button class=\"ds-btn-ghost\">Cancel</button>",
-      "css": ".ds-btn-ghost{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:.68rem 1.05rem;border-radius:3px;font:800 .88rem/1 var(--font-body,system-ui);letter-spacing:.015em;cursor:pointer;transition:background 150ms ease,border-color 150ms ease,transform 150ms ease;border:1px solid #aaa69d;background:transparent;color:#425064}.ds-btn-ghost:hover{background:#17263a;border-color:#17263a;color:#fffdf8}.ds-btn-ghost:focus-visible{outline:3px solid rgb(220 88 57 / 35%);outline-offset:3px}"
+      "css": ".ds-btn-ghost{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:.68rem 1.05rem;border-radius:3px;font:800 .875rem/1 var(--font-body,system-ui);letter-spacing:.015em;cursor:pointer;transition:background 150ms ease,border-color 150ms ease,transform 150ms ease;border:1px solid #aaa69d;background:transparent;color:#425064}.ds-btn-ghost:hover{background:#17263a;border-color:#17263a;color:#fffdf8}.ds-btn-ghost:focus-visible{outline:3px solid #b13d22;outline-offset:3px}"
     },
     {
       "name": "Danger Button",
@@ -288,7 +288,7 @@
       "refersTo": "button-danger",
       "description": "Destructive actions such as delete or restore.",
       "html": "<button class=\"ds-btn-danger\">Delete lens</button>",
-      "css": ".ds-btn-danger{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:.68rem 1.05rem;border-radius:3px;font:800 .88rem/1 var(--font-body,system-ui);letter-spacing:.015em;cursor:pointer;transition:background 150ms ease,border-color 150ms ease,transform 150ms ease;border:1px solid rgb(169 59 53 / 48%);background:transparent;color:#a93b35}.ds-btn-danger:hover{background:#a93b35;border-color:#a93b35;color:#fff}"
+      "css": ".ds-btn-danger{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:.68rem 1.05rem;border-radius:3px;font:800 .875rem/1 var(--font-body,system-ui);letter-spacing:.015em;cursor:pointer;transition:background 150ms ease,border-color 150ms ease,transform 150ms ease;border:1px solid rgb(169 59 53 / 48%);background:transparent;color:#a93b35}.ds-btn-danger:hover{background:#a93b35;border-color:#a93b35;color:#fff}"
     },
     {
       "name": "Text Field",
@@ -296,7 +296,7 @@
       "refersTo": "input",
       "description": "Form input with a teal focus ring.",
       "html": "<label class=\"ds-label\">Model<input class=\"ds-input\" placeholder=\"Summicron 50mm f/2\"></label>",
-      "css": ".ds-label{display:grid;gap:.45rem;color:#425064;font:800 .78rem/1 system-ui;letter-spacing:.035em}.ds-input{min-height:46px;padding:.65rem .75rem;border:1px solid #c8c3b8;border-radius:2px;background:#fffefa;color:#17263a;font-size:.91rem;transition:border-color 140ms ease,box-shadow 140ms ease}.ds-input:hover{border-color:#97958f}.ds-input:focus{outline:0;border-color:#1b6974;box-shadow:0 0 0 3px rgb(27 105 116 / 12%)}"
+      "css": ".ds-label{display:grid;gap:.45rem;color:#425064;font:800 .8rem/1 system-ui;letter-spacing:.035em}.ds-input{min-height:46px;padding:.65rem .75rem;border:1px solid #878378;border-radius:2px;background:#fffefa;color:#17263a;font-size:.9rem;transition:border-color 140ms ease,box-shadow 140ms ease}.ds-input:hover{border-color:#6a665c}.ds-input:focus{outline:0;border-color:#1b6974;box-shadow:0 0 0 3px rgb(27 105 116 / 12%)}.ds-input:focus-visible{outline:2px solid #1b6974;outline-offset:1px}"
     },
     {
       "name": "Spec Badge",
@@ -304,29 +304,29 @@
       "refersTo": "badge",
       "description": "Uppercase teal tag for lens type and status.",
       "html": "<span class=\"ds-badge\">Prime</span>",
-      "css": ".ds-badge{display:inline-flex;padding:.28rem .52rem;border:1px solid rgb(27 105 116 / 25%);border-radius:2px;background:rgb(27 105 116 / 8%);color:#1b6974;font:800 .67rem/1 system-ui;letter-spacing:.08em;text-transform:uppercase}"
+      "css": ".ds-badge{display:inline-flex;padding:.28rem .52rem;border:1px solid rgb(27 105 116 / 25%);border-radius:2px;background:rgb(27 105 116 / 8%);color:#1b6974;font:800 .75rem/1 system-ui;letter-spacing:.08em;text-transform:uppercase}"
     },
     {
       "name": "Filter Count",
       "kind": "chip",
       "description": "Orange pill showing the number of active filters.",
       "html": "<span class=\"ds-count\">3</span>",
-      "css": ".ds-count{display:inline-grid;min-width:1.4rem;height:1.4rem;padding:0 .35rem;place-items:center;border-radius:999px;background:#dc5839;color:#fffaf3;font:800 .72rem/1 system-ui;font-variant-numeric:tabular-nums}"
+      "css": ".ds-count{display:inline-grid;min-width:1.4rem;height:1.4rem;padding:0 .35rem;place-items:center;border-radius:999px;background:#c24427;color:#fff;font:800 .75rem/1 system-ui;font-variant-numeric:tabular-nums}"
     },
     {
       "name": "Lens Card",
       "kind": "card",
       "refersTo": "card",
-      "description": "Catalogue card: photo stage, serif name, mono meta, badges. Lifts on hover.",
-      "html": "<article class=\"ds-card\"><div class=\"ds-stage\"></div><div class=\"ds-body\"><h3>Summicron 50mm</h3><p class=\"ds-meta\">50mm / f2 / M mount</p><span class=\"ds-badge\">Prime</span></div></article>",
-      "css": ".ds-card{overflow:hidden;width:260px;border:1px solid #d8d3c8;border-radius:4px;background:#fffdf8;box-shadow:0 18px 45px rgb(23 38 58 / 7%);transition:border-color 180ms ease,box-shadow 180ms ease,transform 180ms ease}.ds-card:hover{border-color:#a9a49a;box-shadow:0 22px 46px rgb(23 38 58 / 13%);transform:translateY(-4px)}.ds-stage{aspect-ratio:4/3;border-bottom:1px solid #d8d3c8;background:radial-gradient(circle at 50% 48%,rgb(27 105 116 / 12%),transparent 35%),linear-gradient(145deg,#e9e6dc,#fffdf8)}.ds-body{padding:1rem}.ds-body h3{margin:0;font:600 1.35rem/1.08 'Iowan Old Style',Palatino,Georgia,serif;letter-spacing:-.025em;color:#17263a}.ds-meta{margin:.6rem 0;color:#6f776f;font:.74rem ui-monospace,monospace}.ds-badge{display:inline-flex;padding:.28rem .52rem;border:1px solid rgb(27 105 116 / 25%);border-radius:2px;background:rgb(27 105 116 / 8%);color:#1b6974;font:800 .67rem/1 system-ui;letter-spacing:.08em;text-transform:uppercase}"
+      "description": "Catalogue card: dark photo stage, maker, serif name, mono specs. Lifts on hover.",
+      "html": "<article class=\"ds-card\"><div class=\"ds-stage\"></div><div class=\"ds-body\"><span class=\"ds-maker\">Leica</span><h3>Summicron 50mm</h3><p class=\"ds-meta\"><span>50 mm</span><span>ƒ/2</span><span>M</span></p></div></article>",
+      "css": ".ds-card{overflow:hidden;width:260px;border:1px solid #d8d3c8;border-radius:4px;background:#fffdf8;box-shadow:0 18px 45px rgb(23 38 58 / 7%);transition:border-color 180ms ease,box-shadow 180ms ease,transform 180ms ease}.ds-card:hover{border-color:#aaa69d;box-shadow:0 22px 46px rgb(23 38 58 / 13%);transform:translateY(-4px)}.ds-stage{aspect-ratio:4/3;border-bottom:1px solid #d8d3c8;background:#121418}.ds-body{padding:1.2rem 1.25rem 1.35rem}.ds-maker{display:block;color:#596159;font:700 .875rem system-ui}.ds-body h3{margin:.15rem 0 0;font:600 1.35rem/1.08 'Iowan Old Style',Palatino,Georgia,serif;letter-spacing:-.025em;color:#17263a}.ds-meta{display:flex;gap:1.1rem;margin:.4rem 0 0;color:#425064;font:.8rem ui-monospace,monospace}"
     },
     {
       "name": "Challenge Rule",
       "kind": "custom",
-      "description": "Wheel result block with an orange left edge (known debt: side stripe).",
-      "html": "<div class=\"ds-rule\"><span class=\"ds-eyebrow\">Your assignment</span><strong>Shoot a reflection at 35mm</strong></div>",
-      "css": ".ds-rule{padding:1rem 1.1rem;border-left:4px solid #dc5839;background:color-mix(in srgb,#fffdf8 86%,#dc5839);color:#17263a}.ds-eyebrow{display:block;color:#dc5839;font:800 .7rem/1 system-ui;letter-spacing:.18em;text-transform:uppercase}.ds-rule strong{display:block;margin-top:.4rem;font:600 1.35rem 'Iowan Old Style',Palatino,Georgia,serif}"
+      "description": "The assignment: a serif heading over ruled rows of parts that can be locked.",
+      "html": "<div class=\"ds-rule\"><h3>Shoot a reflection</h3><dl><dt>Focal length</dt><dd>35 mm</dd></dl></div>",
+      "css": ".ds-rule{color:#17263a}.ds-rule h3{margin:0 0 .75rem;font:600 2rem/1.08 'Iowan Old Style',Palatino,Georgia,serif}.ds-rule dl{display:grid;grid-template-columns:8rem 1fr;gap:1rem;align-items:center;min-height:56px;margin:0;border-block:1px solid #d8d3c8}.ds-rule dt{color:#596159;font-size:.8rem}.ds-rule dd{margin:0;font-weight:700}"
     }
   ],
   "narrative": {
@@ -364,7 +364,7 @@
     "dos": [
       "Do use Aperture Orange for the single primary action or notice on a screen.",
       "Do set lens names and headings in the serif, labels in the sans and measurements in mono.",
-      "Do keep corners to 2-4px and borders to hairlines; use shadow for response, not decoration.",
+      "Do keep corners to 2-4px (see Shapes for the few exceptions) and borders to hairlines; use shadow for response, not decoration.",
       "Do keep both light and dark themes equally finished.",
       "Do use only system fonts and local assets.",
       "Do keep primary controls at least 44px tall and honor prefers-reduced-motion."

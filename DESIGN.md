@@ -19,6 +19,12 @@ colors:
   field-bg: "#fffefa"
   field-border: "#878378"
   stage-bg: "#e9e6dc"
+  stage: "#121418"
+  button-glow: "rgb(186 67 41 / 18%)"
+  stage-blade: "#23262d"
+  lightbox-scrim: "rgb(6 7 10 / 93%)"
+  shadow-on-dark: "rgb(0 0 0 / 55%)"
+  shadow-bar: "rgb(0 0 0 / 22%)"
   night-paper: "#17191e"
   night-paper-deep: "#0f1013"
   night-surface: "#1c1f24"
@@ -40,22 +46,83 @@ typography:
     letterSpacing: "-0.025em"
   body:
     fontFamily: "'Avenir Next', Avenir, 'Segoe UI', 'Century Gothic', system-ui, sans-serif"
-    fontSize: "0.91rem"
+    fontSize: "0.9rem"
     fontWeight: 400
     lineHeight: 1.65
   label:
     fontFamily: "'Avenir Next', Avenir, 'Segoe UI', 'Century Gothic', system-ui, sans-serif"
-    fontSize: "0.7rem"
+    fontSize: "0.75rem"
     fontWeight: 800
     letterSpacing: "0.18em"
   mono:
     fontFamily: "'SFMono-Regular', 'Cascadia Mono', 'JetBrains Mono', 'Roboto Mono', ui-monospace, 'Courier New', monospace"
-    fontSize: "0.74rem"
+    fontSize: "0.75rem"
     fontWeight: 400
+  step-0-8:
+    fontSize: "0.8rem"
+  step-0-85:
+    fontSize: "0.85rem"
+  step-0-875:
+    fontSize: "0.875rem"
+  step-0-95:
+    fontSize: "0.95rem"
+  step-1:
+    fontSize: "1rem"
+  step-1-05:
+    fontSize: "1.05rem"
+  step-1-1:
+    fontSize: "1.1rem"
+  step-1-15:
+    fontSize: "1.15rem"
+  step-1-2:
+    fontSize: "1.2rem"
+  step-1-25:
+    fontSize: "1.25rem"
+  step-1-3:
+    fontSize: "1.3rem"
+  step-1-4:
+    fontSize: "1.4rem"
+  step-1-5:
+    fontSize: "1.5rem"
+  step-1-6:
+    fontSize: "1.6rem"
+  step-1-8:
+    fontSize: "1.8rem"
+  step-1-85:
+    fontSize: "1.85rem"
+  step-1-9:
+    fontSize: "1.9rem"
+  step-2:
+    fontSize: "2rem"
+  step-2-1:
+    fontSize: "2.1rem"
+  step-2-2:
+    fontSize: "2.2rem"
+  step-2-35:
+    fontSize: "2.35rem"
+  step-4-4:
+    fontSize: "4.4rem"
+  step-2-5:
+    fontSize: "2.5rem"
+  step-2-6:
+    fontSize: "2.6rem"
+  step-2-8:
+    fontSize: "2.8rem"
+  step-3:
+    fontSize: "3rem"
+  step-3-1:
+    fontSize: "3.1rem"
+  step-3-8:
+    fontSize: "3.8rem"
 rounded:
   xs: "2px"
   sm: "3px"
   md: "4px"
+  hairline: "1px"
+  bar: "5px"
+  panel: "6px"
+  tab: "7px"
+  tab-phone: "9px"
   pill: "999px"
 components:
   button-primary:
@@ -163,7 +230,7 @@ A restrained, warm palette: paper and ink do the work, orange is the signature, 
 
 - **Display** (600, clamp(2.45rem, 5vw, 4.65rem), 1.08, -0.055em): page titles and the hero lens name.
 - **Headline** (600, ~1.35rem, 1.08, -0.025em): section headings, panel titles and the challenge rule.
-- **Body** (400, 0.91rem, 1.65): working text and form values. Keep prose to 65-75ch.
+- **Body** (400, 0.9rem, 1.65): working text and form values. Keep prose to 65-75ch.
 - **Label** (800, 0.75-0.78rem, 0.035-0.18em, uppercase for eyebrows and badges): eyebrows, form labels, badges.
 - **Mono** (400, 0.75-0.8rem): lens metadata such as focal length, aperture and mount, spaced apart.
 
