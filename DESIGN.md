@@ -315,7 +315,7 @@ A nine-blade iris dial on the dark stage turns on each spin and reads out the fo
 
 ### Lens of the day (home)
 
-A two-column feature card: a bounded 4:3 photo stage (max 68vh) with arrows, dots and pause over the image (revealed on hover or keyboard focus; on touch screens the arrows and Pause stay visible and the dots are left out), beside the maker, name, specs, the latest memory or note in the serif, and the one filled `Open lens` button. It stacks under 760px.
+A two-column feature card: a bounded 4:3 photo stage (max 68vh) with dots over the image (revealed on hover or keyboard focus; left out on touch screens), no arrows or pause button, beside the maker, name, specs, the latest memory or note in the serif, and the one filled `Open lens` button. It stacks under 760px.
 
 ## Archive surfaces
 

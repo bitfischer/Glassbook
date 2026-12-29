@@ -47,18 +47,13 @@
   }
 
   function goTo(index: number) {
-    active = (index + carouselCount) % carouselCount;
+    active = index;
     manualPaused = true;
     scheduleNext();
   }
 
-  function togglePause() {
-    manualPaused = !manualPaused;
-    scheduleNext();
-  }
-
   onMount(() => {
-    // Asked for less motion: start paused, with Resume still offered.
+    // Asked for less motion: the photos stay put; the dots still change them.
     manualPaused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     scheduleNext();
     return () => clearTimeout(timer);
@@ -113,18 +108,6 @@
           {/each}
         </div>
         {#if carouselCount > 1}
-          <button
-            class="home-arrow previous"
-            type="button"
-            onclick={() => goTo(active - 1)}
-            aria-label="Previous photo">‹</button
-          >
-          <button
-            class="home-arrow next"
-            type="button"
-            onclick={() => goTo(active + 1)}
-            aria-label="Next photo">›</button
-          >
           <div class="home-dots" role="group" aria-label="Choose photo">
             {#each lens.photoIds, index}
               <button
@@ -135,13 +118,6 @@
                 onclick={() => goTo(index)}
               ></button>
             {/each}
-            <button
-              class="home-pause"
-              type="button"
-              aria-pressed={manualPaused}
-              aria-label={manualPaused ? 'Resume carousel animation' : 'Pause carousel animation'}
-              onclick={togglePause}>{manualPaused ? 'Resume' : 'Pause'}</button
-            >
           </div>
         {/if}
       </div>
