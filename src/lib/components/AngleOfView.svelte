@@ -10,12 +10,19 @@
 <script lang="ts">
   import { cropFactor, diagonalAngle } from '$lib/optics';
 
-  let { min, max, mount }: { min: number; max: number; mount: string | null } = $props();
+  // `at` is where the zoom ring stands; a prime only ever has the one angle.
+  let {
+    min,
+    max,
+    at = min,
+    mount
+  }: { min: number; max: number; at?: number; mount: string | null } = $props();
 
   // A smaller sensor sees less of the image, so the mount decides the real angle.
   const crop = $derived(cropFactor(mount));
   const wide = $derived(diagonalAngle(min * (crop ?? 1)));
   const tight = $derived(diagonalAngle(max * (crop ?? 1)));
+  const now = $derived(diagonalAngle(at * (crop ?? 1)));
   const zoom = $derived(max !== min);
 
   function wedge(angle: number) {
@@ -33,16 +40,17 @@
 <figure class="angle">
   <svg viewBox={`0 ${80 - halfHeight} 108 ${2 * halfHeight}`} aria-hidden="true">
     <path class="angle-wide" d={wedge(wide)} />
-    {#if zoom}<path class="angle-tight" d={wedge(tight)} />{/if}
+    {#if zoom}<path class="angle-tight" d={wedge(now)} />{/if}
     <circle cx="8" cy="80" r="4" />
   </svg>
-  <figcaption>
-    <strong>{zoom ? `${round(wide)}°–${round(tight)}°` : `${round(wide)}°`}</strong>
+  <figcaption id="angle-of-view">
+    <strong>{round(now)}°{zoom ? ` at ${at}\u00a0mm` : ''}</strong>
     angle of view, diagonal {crop ? 'on this mount’s smaller sensor' : 'on full frame'}
     {#if crop}
       <span>
-        Frames like {Math.round(min * crop)}{zoom ? `–${Math.round(max * crop)}` : ''} mm on full frame.
+        Frames like {Math.round(at * crop)}&nbsp;mm on full frame.
       </span>
     {/if}
+    {#if zoom}<span>The whole zoom covers {round(wide)}° to {round(tight)}°.</span>{/if}
   </figcaption>
 </figure>

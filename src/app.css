@@ -2665,7 +2665,7 @@ h3 {
 .aperture-dial {
   position: relative;
 }
-.aperture-ring .aperture-track i {
+.aperture-dial .aperture-track i {
   z-index: 1;
   top: -3px;
   width: 12px;
@@ -2709,6 +2709,10 @@ h3 {
   width: var(--thumb);
   height: 44px;
   border: 0;
+}
+/* A zoom always spans its whole scale, so the bar stays quiet and the wedge below has the orange. */
+.focal-dial .aperture-track span {
+  background: var(--scale-ink);
 }
 .iris {
   display: flex;
@@ -2754,6 +2758,10 @@ h3 {
   flex: none;
   width: 4.5rem;
   height: auto;
+}
+/* On a zoom the wedge moves with the ring, so it is drawn larger. */
+.focal-dial + .angle svg {
+  width: 7rem;
 }
 .angle-wide {
   fill: color-mix(in srgb, var(--accent) 22%, transparent);
@@ -3733,6 +3741,9 @@ h3 {
     width: 3.2rem;
     height: auto;
   }
+  .focal-dial + .angle svg {
+    width: 5rem;
+  }
   .lens-section {
     margin-top: 1.25rem;
   }
@@ -4463,7 +4474,7 @@ input[type='radio'] {
   .angle-tight {
     stroke: CanvasText;
   }
-  .aperture-ring .aperture-track i {
+  .aperture-dial .aperture-track i {
     forced-color-adjust: none;
     background: CanvasText;
   }

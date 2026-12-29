@@ -8,7 +8,13 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { apertureClicks, distanceLabel, hyperfocalMetres, irisPaths } from '../../src/lib/optics';
+import {
+  apertureClicks,
+  distanceLabel,
+  hyperfocalMetres,
+  irisPaths,
+  zoomMarks
+} from '../../src/lib/optics';
 
 describe('aperture ring', () => {
   it('clicks in third stops between the ends of the lens', () => {
@@ -37,5 +43,17 @@ describe('aperture ring', () => {
     expect(irisPaths(1).blades).toBe('');
     expect(irisPaths(0.1).blades.match(/M/g)).toHaveLength(9);
     expect(irisPaths(0.1).blades + irisPaths(0.999).blades).not.toContain('NaN');
+  });
+});
+
+describe('zoom ring', () => {
+  it('engraves both ends and the classic focal lengths between them', () => {
+    expect(zoomMarks(70, 210)).toEqual([70, 100, 135, 210]);
+    expect(zoomMarks(18, 50)).toEqual([18, 24, 28, 35, 50]);
+  });
+
+  it('leaves out marks that would run into each other', () => {
+    expect(zoomMarks(18, 300)).toEqual([18, 70, 135, 200, 300]);
+    expect(zoomMarks(28, 30)).toEqual([28, 30]);
   });
 });

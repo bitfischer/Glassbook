@@ -13,6 +13,7 @@
   import { page } from '$app/state';
   import { deleteLater } from '$lib/later.svelte';
   import { keepPlace, openAtStart } from '$lib/keep-place';
+  import FocalRing from '$lib/components/FocalRing.svelte';
   import AngleOfView from '$lib/components/AngleOfView.svelte';
   import ApertureRing from '$lib/components/ApertureRing.svelte';
   import ApertureScale from '$lib/components/ApertureScale.svelte';
@@ -33,6 +34,11 @@
   const display = (value: unknown, suffix = '') =>
     value === null || value === '' ? '—' : `${value}${suffix}`;
 
+  // Where the zoom ring stands. It rests at the wide end and starts over with each lens.
+  let focalMm = $derived(data.lens.focalMinMm);
+  const zoom = $derived(
+    data.lens.focalMaxMm !== null && data.lens.focalMaxMm !== data.lens.focalMinMm
+  );
   const focal = $derived(focalLabel(data.lens) ?? '—');
   const widest = $derived(parseAperture(data.lens.apertureMin));
   const smallest = $derived(parseAperture(data.lens.apertureMax));
@@ -192,18 +198,16 @@
         {#if data.lens.apertureMin}<strong>ƒ/{data.lens.apertureMin}</strong>{/if}
       </p>
       {#if widest && smallest && smallest > widest}
-        <ApertureRing
-          {widest}
-          {smallest}
-          focalMm={data.lens.focalMinMm}
-          zoom={data.lens.focalMaxMm !== data.lens.focalMinMm}
-          mount={data.lens.mount}
-        />
+        <ApertureRing {widest} {smallest} {focalMm} {zoom} mount={data.lens.mount} />
       {:else if widest}<ApertureScale {widest} {smallest} />{/if}
       {#if data.lens.focalMinMm}
+        {#if zoom && data.lens.focalMaxMm}
+          <FocalRing min={data.lens.focalMinMm} max={data.lens.focalMaxMm} bind:focalMm />
+        {/if}
         <AngleOfView
           min={data.lens.focalMinMm}
           max={data.lens.focalMaxMm ?? data.lens.focalMinMm}
+          at={focalMm ?? undefined}
           mount={data.lens.mount}
         />
       {/if}

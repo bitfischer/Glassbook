@@ -63,6 +63,20 @@ export function distanceLabel(metres: number): string {
   return `${metres < 10 ? Math.round(metres * 10) / 10 : Math.round(metres)}\u00a0m`;
 }
 
+const CLASSIC_FOCALS = [
+  10, 12, 14, 16, 18, 21, 24, 28, 35, 50, 70, 85, 100, 135, 200, 300, 400, 500, 600, 800
+];
+
+// The focal lengths engraved on a zoom ring: both ends, and the classics that have room between.
+export function zoomMarks(min: number, max: number): number[] {
+  const room = (max - min) * 0.12;
+  const marks = [min];
+  for (const mm of CLASSIC_FOCALS) {
+    if (mm - marks[marks.length - 1] >= room && max - mm >= room) marks.push(mm);
+  }
+  return [...marks, max];
+}
+
 const BLADES = 9;
 const BARREL = 42;
 

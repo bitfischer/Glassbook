@@ -323,11 +323,15 @@ When a memory or purchase is a whole number of years old to the day, a band unde
 
 The aperture scale on the plate is a ring to turn: an ink marker clicks through third stops between the lens's own two ends. A nine-blade iris opens and closes to scale beside it, with the distance to focus at for the deepest sharpness. It rests wide open, moves in 180ms (at once with reduced motion), and works with arrow keys. A lens with only one aperture recorded keeps the plain scale.
 
+### Zoom ring (lens page)
+
+Zooms get a second ring of the same make above the angle of view, engraved with the lens's own two ends and the classic focal lengths that fit between. Turning it narrows the solid wedge inside the faint widest one, and the angle, the framing on full frame and the focusing distance follow. It rests at the wide end. Its bar is quiet ink, because the wedge carries the orange. Primes have no ring.
+
 ## Archive surfaces
 
 - **Stage** (`--stage` #121418, `--stage-ink`, `--stage-soft`, `--stage-line`): home feature, grid covers, thumbnails. The same in light and dark.
 - **Focal range:** column chart of lens counts by classic focal length (≤17 to 200+). Primes solid, zooms a lighter step of the same ink, counted in each range they cover. The column in question is orange. Choosing a column lists its lenses below. Up to 375px wide the columns run to the screen edges. Used on home, overview, lens and challenge pages; home shows the primes and sums up the zooms in one line.
-- **Aperture ring, aperture scale and angle of view:** on the lens page plate only.
+- **Aperture ring, zoom ring, aperture scale and angle of view:** on the lens page plate only.
 - **Ledger:** the list view is a table with mono values; on phones each row becomes a labelled block.
 - **Global search:** in the top bar from 1200px; the collection page has its own field. `/` focuses it.
 - No tracked uppercase kicker above a page heading; makers are shown in sentence case (`.maker`).
