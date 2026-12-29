@@ -3300,6 +3300,97 @@ h3 {
 .focal-plot strong + i {
   border-radius: 4px 4px 0 0;
 }
+/* One block per prime, as each zoom has a bar of its own. */
+.focal-plot i.block,
+.focal-plot strong + i.block {
+  border-radius: 1px;
+}
+.shelf-title {
+  margin: 1rem 0 0.5rem;
+  font-size: 1.05rem;
+}
+.shelf-title span {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+/* The chosen primes, side by side on the dark stage. */
+.prime-shelf {
+  border-radius: 4px;
+  background: var(--stage);
+  color: var(--stage-ink);
+}
+.prime-shelf ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 1.25rem 1rem;
+  margin: 0;
+  padding: 1rem;
+  list-style: none;
+}
+.prime-shelf p {
+  margin: 0;
+  padding: 1.5rem 1rem;
+  color: var(--stage-soft);
+}
+.prime-shelf a {
+  display: grid;
+  align-content: start;
+  height: 100%;
+  font-size: 0.85rem;
+  line-height: 1.3;
+}
+.prime-shelf a:hover .shelf-name {
+  text-decoration: underline;
+}
+.prime-shelf a:focus-visible {
+  outline-color: var(--stage-accent);
+}
+.shelf-photo {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  margin-bottom: 0.5rem;
+  border-radius: 2px;
+}
+.shelf-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.shelf-photo .focal-stand-in {
+  border: 1px solid var(--stage-line);
+  border-radius: 2px;
+  background: none;
+  color: var(--stage-ink);
+  font-size: 1.4rem;
+}
+.shelf-figures {
+  color: var(--stage-soft);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+.shelf-name {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.prime-shelf small {
+  color: var(--stage-soft);
+  font-size: 0.75rem;
+}
+/* Another focal length brings its own lenses in, like the next lens clicking into the mount. */
+@media (prefers-reduced-motion: no-preference) {
+  .prime-shelf.turned ul {
+    animation: shelf-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+@keyframes shelf-in {
+  from {
+    opacity: 0.4;
+    transform: translateX(14px);
+  }
+}
 .focal-label {
   display: flex;
   align-items: center;
@@ -3643,6 +3734,36 @@ h3 {
   .focal-plot {
     height: 3.5rem;
     padding-top: 1.2rem;
+  }
+  .overview .focal-plot {
+    height: 8rem;
+    padding-top: 1.5rem;
+  }
+  .overview h3 + .focal-columns:not(.focal-scale) {
+    margin-top: 0.4rem;
+  }
+  /* A strip to push along by thumb; the cut-off lens at the edge says there is more. */
+  .prime-shelf {
+    overflow: hidden;
+  }
+  .prime-shelf ul {
+    grid-template-columns: none;
+    grid-auto-columns: 8.75rem;
+    grid-auto-flow: column;
+    gap: 0.75rem;
+    min-height: 12.5rem;
+    padding: 0.75rem;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-padding-inline: 0.75rem;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .prime-shelf ul::-webkit-scrollbar {
+    display: none;
+  }
+  .prime-shelf li {
+    scroll-snap-align: start;
   }
   .focal-axis {
     margin: 0.2rem 0 0.6rem;

@@ -8,15 +8,23 @@
 -->
 
 <script lang="ts">
-  import type { LensView } from '$lib/catalogue-types';
+  import type { LensView, PeerLens } from '$lib/catalogue-types';
   import FocalRange from '$lib/components/FocalRange.svelte';
   import { collectionInsights, type Tally } from '$lib/insights';
   import { peersOf } from '$lib/offline/catalogue';
-  import { money } from '$lib/optics';
+  import { equivalent } from '$lib/focal-columns';
+  import { focalLabel, money, parseAperture, unbroken } from '$lib/optics';
 
   let { lenses }: { lenses: LensView[] } = $props();
   const insights = $derived(collectionInsights(lenses));
   const peers = $derived(peersOf(lenses));
+  const byId = $derived(new Map(lenses.map((lens) => [lens.id, lens])));
+  // By focal length, and the fastest first among equals: a row of fifties differs by its aperture.
+  const speed = (lens: LensView) => parseAperture(lens.apertureMin) ?? Infinity;
+  const shelved = (primes: PeerLens[]) =>
+    primes
+      .map((peer) => ({ mm: equivalent(peer).min, lens: byId.get(peer.id)! }))
+      .sort((a, b) => a.mm - b.mm || speed(a.lens) - speed(b.lens) || a.lens.id - b.lens.id);
   // Folding away a single row would save nothing.
   const shownMakers = $derived(insights.makers.length === 9 ? 9 : 8);
 </script>
@@ -35,6 +43,29 @@
   </ul>
 {/snippet}
 
+{#snippet shelf(primes: PeerLens[])}
+  <ul>
+    {#each shelved(primes) as { lens, mm } (lens.id)}
+      <li>
+        <a href={`/lenses/${lens.id}`}>
+          <span class="shelf-photo">
+            {#if lens.coverId}
+              <img src={`/images/${lens.coverId}/thumbnail`} alt="" loading="lazy" />
+            {:else}
+              <span class="focal-stand-in" aria-hidden="true">{focalLabel(lens)}</span>
+            {/if}
+          </span>
+          <span class="shelf-figures"
+            >{focalLabel(lens)}{#if lens.apertureMin}&ensp;ƒ/{lens.apertureMin}{/if}</span
+          >
+          <span class="shelf-name">{lens.manufacturer} {unbroken(lens.model)}</span>
+          {#if mm !== lens.focalMinMm}<small>Frames like {mm}&nbsp;mm</small>{/if}
+        </a>
+      </li>
+    {/each}
+  </ul>
+{/snippet}
+
 <div class="overview">
   {#if insights.owned < lenses.length}
     <p class="muted overview-wide">
@@ -45,7 +76,7 @@
   <section class="overview-wide">
     <h2>Focal range</h2>
     {#if peers.length}
-      <FocalRange lenses={peers} />
+      <FocalRange lenses={peers} {shelf} />
     {:else}
       <p class="muted">No owned lens here has a focal length.</p>
     {/if}
